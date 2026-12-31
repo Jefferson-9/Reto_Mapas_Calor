@@ -6,6 +6,7 @@ import { Bar, CartesianGrid, Cell, ComposedChart, Line, Pie, PieChart, Responsiv
 import { BarraProgreso, ChartCard, ChartLegend, ChartTooltip } from '../components/charts/ChartParts'
 import { KpiCard } from '../components/charts/Kpi'
 import { EmptyState, ErrorState, EtiquetaProvisional, InsigniaDemo, LoadingState } from '../components/feedback/Estados'
+import { SiluetaGrafico } from '../components/feedback/Siluetas'
 import { BotonExportar } from '../components/feedback/ExportarReporte'
 import { Chip, GlassPanel } from '../components/glass/Glass'
 import { Ensamblado, EncabezadoPagina, Grupo, Pieza } from '../components/layout/Ensamblado'
@@ -94,7 +95,7 @@ export default function Panel() {
           <ChartLegend items={[{ etiqueta: 'Monto de cartera (USD)', color: ORO }, { etiqueta: 'Tasa de morosidad (%)', color: MORA, linea: true }]} />
           <div className="mt-3 h-[300px]">
             {!listo ? (
-              <LoadingState filas={5} alto="h-12" />
+              <SiluetaGrafico />
             ) : grafica.length === 0 ? (
               <EmptyState titulo="Sin datos" texto="No hay indicadores para el período y la zona elegidos." />
             ) : (
@@ -174,7 +175,7 @@ export default function Panel() {
         <ChartCard className="xl:col-span-7" titulo="Evolución mensual" subtitulo="Cartera vigente y tasa de morosidad de los períodos disponibles">
           <div className="h-[260px]">
             {!listo ? (
-              <LoadingState filas={4} alto="h-12" />
+              <SiluetaGrafico />
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={serie} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>

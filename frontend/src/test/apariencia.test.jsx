@@ -51,6 +51,13 @@ describe('Apariencia por usuario', () => {
     expect(patch).toHaveBeenCalledWith('/auth/me/', { fondo: 'oscuro' })
   })
 
+  it('el equipo recuerda la apariencia para el próximo inicio', async () => {
+    patch.mockResolvedValue({})
+    montar()
+    fireEvent.click(await screen.findByRole('radio', { name: /Oscuro/ }))
+    await waitFor(() => expect(JSON.parse(localStorage.getItem('apariencia'))).toEqual({ fondo: 'oscuro', vidrio: 'transparente' }))
+  })
+
   it('vuelve al nivel anterior y avisa si no se pudo guardar', async () => {
     patch.mockRejectedValue(new Error('Sin conexión.'))
     montar()

@@ -102,5 +102,5 @@ export function Chip({ tono = 'neutro', icono: Icono, children, className = '', 
 }
 
 export function Skeleton({ className = '' }) {
-  return <span aria-hidden className={cx('block animate-pulse rounded-xl bg-velo [animation-duration:1.6s] motion-reduce:animate-none', className)} />
+  return <span aria-hidden className={cx('block animate-pulse rounded-xl bg-velo-2 [animation-duration:1.6s] motion-reduce:animate-none', className)} />
 }

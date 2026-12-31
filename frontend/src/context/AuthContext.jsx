@@ -29,14 +29,18 @@ export function AuthProvider({ children }) {
   const minutos = useRef(15)
   const timer = useRef(null)
   const usuarioRef = useRef(null)
+  const [salidaPropia, setSalidaPropia] = useState(false) // cerró la sesión él mismo: al volver a entrar empieza en el resumen
   // Antes de pintar: un clic inmediato ya encuentra al usuario
   useLayoutEffect(() => {
     usuarioRef.current = usuario
   }, [usuario])
 
-  // Fondo y vidrio de la cuenta (valores en styles/fondos.css y styles/glass.css); sin sesión rige el equilibrado
-  const fondo = usuario?.fondo || 'equilibrado'
-  const vidrio = usuario?.vidrio || 'equilibrado'
+  // Fondo y vidrio de la cuenta (valores en styles/fondos.css y styles/glass.css); sin sesión rige el equilibrado.
+  // Mientras se recupera la sesión vale la última de este equipo, que `public/apariencia.js` ya puso en <html>
+  const [recordada] = useState(() => ({ ...document.documentElement.dataset }))
+  const previa = iniciando ? recordada : null
+  const fondo = usuario?.fondo || previa?.fondo || 'equilibrado'
+  const vidrio = usuario?.vidrio || previa?.vidrio || 'equilibrado'
   const apariencia = useMemo(() => ({ fondo, vidrio }), [fondo, vidrio])
   useLayoutEffect(() => {
     const raiz = document.documentElement
@@ -44,6 +48,16 @@ export function AuthProvider({ children }) {
     // Color de la barra del navegador en el celular
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(raiz).getPropertyValue('--fondo-base').trim())
   }, [apariencia])
+  const conSesion = Boolean(usuario)
+  useEffect(() => {
+    if (iniciando) return
+    try {
+      if (conSesion) localStorage.setItem('apariencia', JSON.stringify(apariencia))
+      else localStorage.removeItem('apariencia')
+    } catch {
+      /* sin almacenamiento: solo se pierde el recuerdo en este equipo */
+    }
+  }, [iniciando, conSesion, apariencia])
 
   const cargarParametros = useCallback(async () => {
     try {
@@ -60,6 +74,7 @@ export function AuthProvider({ children }) {
       setUsuario(data.usuario)
       setSinConexion(false)
       setAutenticadoEn(Date.now())
+      setSalidaPropia(false)
       cargarParametros()
     },
     [cargarParametros],
@@ -224,6 +239,7 @@ export function AuthProvider({ children }) {
         /* el cierre local ocurre igual */
       }
       if (uid != null) await borrarTodo(uid)
+      setSalidaPropia(true)
       limpiar(mensaje)
     },
     [limpiar],
@@ -256,8 +272,8 @@ export function AuthProvider({ children }) {
   const puede = useCallback((...permisos) => Boolean(usuario && permisos.some((p) => usuario.permisos?.includes(p))), [usuario])
 
   const valor = useMemo(
-    () => ({ usuario, parametros, iniciando, aviso, setAviso, login, logout, apariencia, guardarApariencia, puede, recargarParametros: cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir, minutos }),
-    [usuario, parametros, iniciando, aviso, login, logout, apariencia, guardarApariencia, puede, cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir],
+    () => ({ usuario, parametros, iniciando, salidaPropia, aviso, setAviso, login, logout, apariencia, guardarApariencia, puede, recargarParametros: cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir, minutos }),
+    [usuario, parametros, iniciando, salidaPropia, aviso, login, logout, apariencia, guardarApariencia, puede, cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir],
   )
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
 }

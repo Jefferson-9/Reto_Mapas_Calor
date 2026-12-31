@@ -9,6 +9,7 @@ import { SelectorZonas } from '../components/analisis/SelectorZonas'
 import { TIPOS_ZONA, fmtDiferencia } from '../components/analisis/formatos'
 import { ChartCard, ChartLegend, ChartTooltip } from '../components/charts/ChartParts'
 import { EmptyState, ErrorState, EtiquetaProvisional, InsigniaDemo, LoadingState } from '../components/feedback/Estados'
+import { SiluetaGrafico } from '../components/feedback/Siluetas'
 import { GlassButton, GlassCard, GlassPanel } from '../components/glass/Glass'
 import { Ensamblado, EncabezadoPagina, Grupo } from '../components/layout/Ensamblado'
 import { DataTable } from '../components/tables/DataTable'
@@ -290,7 +291,7 @@ export default function Comparar() {
         </GlassPanel>
       ) : !data || cargando ? (
         <GlassPanel className="p-5 md:p-6">
-          <LoadingState filas={5} alto="h-12" />
+          <div className="h-[240px]"><SiluetaGrafico /></div>
         </GlassPanel>
       ) : (
         <Grupo className="flex flex-col gap-[var(--gap)]">

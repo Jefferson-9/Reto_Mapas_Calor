@@ -144,6 +144,14 @@
   overflow: hidden;
 }
 
+/* Silueta de carga: espera un instante para no parpadear cuando la página ya está lista */
+.silueta {
+  animation: aparecer 200ms ease-out 60ms both;
+}
+@keyframes aparecer {
+  from { opacity: 0; }
+}
+
 /* ===== MapLibre armonizado con el cristal ===== */
 .maplibregl-map {
   font-family: var(--font-sans);

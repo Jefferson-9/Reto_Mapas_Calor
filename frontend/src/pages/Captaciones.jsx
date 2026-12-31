@@ -7,6 +7,7 @@ import { Aviso, Cifra } from '../components/admin/Bloques'
 import { BarraProgreso, ChartCard, ChartLegend, ChartTooltip } from '../components/charts/ChartParts'
 import { KpiCard } from '../components/charts/Kpi'
 import { EmptyState, ErrorState, LoadingState } from '../components/feedback/Estados'
+import { SiluetaGrafico } from '../components/feedback/Siluetas'
 import { Chip, GlassPanel } from '../components/glass/Glass'
 import { Ensamblado, EncabezadoPagina, Grupo } from '../components/layout/Ensamblado'
 import { PildoraSelect, Segmentado } from '../components/layout/Pildora'
@@ -143,7 +144,7 @@ export default function Captaciones() {
               <ChartLegend items={[{ etiqueta: 'Ahorros', color: AZUL }, { etiqueta: 'Depósitos a plazo', color: ORO }]} />
               <div className="mt-3 h-[380px]">
                 {!listo ? (
-                  <LoadingState filas={5} alto="h-12" />
+                  <SiluetaGrafico />
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={grafica} layout="vertical" margin={{ top: 4, right: 12, left: 0, bottom: 0 }}>

@@ -3,7 +3,8 @@ import { ChevronDown, Inbox } from 'lucide-react'
 import { useState } from 'react'
 import { useMediaQuery } from '../../hooks/useApi'
 import { GlassButton } from '../glass/Glass'
-import { EmptyState, ErrorState, LoadingState } from '../feedback/Estados'
+import { EmptyState, ErrorState } from '../feedback/Estados'
+import { SiluetaTabla } from '../feedback/Siluetas'
 
 /** Pie «Ver más (mostrando X de Y)»: agrega resultados sin perder el scroll ni duplicar filas. */
 export function LoadMoreFooter({ mostrando, total, hayMas, cargando, alVerMas }) {
@@ -30,7 +31,7 @@ export function LoadMoreFooter({ mostrando, total, hayMas, cargando, alVerMas })
 export function DataTable({ columnas, filas, idKey = 'id', cargando, error, alReintentar, vacio, orden, alOrdenar, acciones, etiqueta, alSeleccionar, seleccionado }) {
   const movil = useMediaQuery('(max-width: 767px)')
   const reducido = useReducedMotion()
-  if (cargando) return <LoadingState filas={6} />
+  if (cargando) return <SiluetaTabla />
   if (error) return <ErrorState error={error} alReintentar={alReintentar} />
   if (!filas?.length) return vacio || <EmptyState icono={Inbox} titulo="No hay registros" texto="Ajuste los filtros o vuelva más tarde." />
 
