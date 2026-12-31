@@ -45,7 +45,7 @@ const esquema = z.object({
 function Opcion({ registro, valor, activo, deshabilitado, children, className = '' }) {
   return (
     <label
-      className={`press relative flex min-h-11 cursor-pointer rounded-control px-4 py-3 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-400 ${activo ? 'bg-white text-ink shadow-[0_8px_20px_-12px_rgb(16_34_61/0.45)] ring-2 ring-brand-500' : 'glass-control text-ink-2 hover:text-ink'} ${deshabilitado ? 'cursor-not-allowed opacity-50' : ''} ${className}`}
+      className={`press relative flex min-h-11 cursor-pointer rounded-control px-4 py-3 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-400 ${activo ? 'bg-velo-2 text-ink ring-2 ring-brand-500' : 'glass-control text-ink-2 hover:text-ink'} ${deshabilitado ? 'cursor-not-allowed opacity-50' : ''} ${className}`}
     >
       <input type="radio" value={valor} disabled={deshabilitado} className="sr-only" {...registro} />
       {children}
@@ -111,7 +111,7 @@ export default function Reportes() {
                   <Opcion key={t.valor} registro={register('tipo')} valor={t.valor} activo={tipo === t.valor}>
                     <span className="flex flex-col gap-0.5">
                       <span className="flex items-center gap-2 font-semibold text-ink">
-                        {tipo === t.valor && <CheckCircle2 className="size-4 text-brand-600" aria-hidden />}
+                        {tipo === t.valor && <CheckCircle2 className="size-4 text-acento" aria-hidden />}
                         {t.etiqueta}
                       </span>
                       <span className="text-xs text-muted">{t.detalle}</span>
@@ -132,7 +132,7 @@ export default function Reportes() {
                 {NIVELES.map((n) => (
                   <Opcion key={n.valor} registro={register('nivel')} valor={n.valor} activo={nivelEfectivo === n.valor} deshabilitado={esClasificacion} className="rounded-full py-2">
                     <span className="flex items-center gap-1.5 font-medium">
-                      {nivelEfectivo === n.valor && <CheckCircle2 className="size-4 text-brand-600" aria-hidden />}
+                      {nivelEfectivo === n.valor && <CheckCircle2 className="size-4 text-acento" aria-hidden />}
                       {n.etiqueta}
                     </span>
                   </Opcion>
@@ -156,7 +156,7 @@ export default function Reportes() {
                 {FORMATOS.map((f) => (
                   <Opcion key={f.valor} registro={register('formato')} valor={f.valor} activo={formato === f.valor}>
                     <span className="flex items-center gap-3">
-                      <f.icono className={`size-5 shrink-0 ${formato === f.valor ? 'text-brand-600' : 'text-muted'}`} aria-hidden />
+                      <f.icono className={`size-5 shrink-0 ${formato === f.valor ? 'text-acento' : 'text-muted'}`} aria-hidden />
                       <span className="flex flex-col">
                         <span className="font-semibold text-ink">{f.etiqueta}</span>
                         <span className="text-xs text-muted">{f.detalle}</span>
@@ -188,7 +188,7 @@ export default function Reportes() {
             </div>
 
             {problema && (
-              <div role="alert" className={`flex items-start gap-3 rounded-card p-4 ${problema.vacio ? 'bg-sun-100' : 'bg-[#fbe9e5]'}`}>
+              <div role="alert" className={`flex items-start gap-3 rounded-card p-4 ${problema.vacio ? 'bg-sun-100' : 'bg-danger-50'}`}>
                 {problema.vacio ? <FileSearch className="mt-0.5 size-5 shrink-0 text-sun-700" aria-hidden /> : <TriangleAlert className="mt-0.5 size-5 shrink-0 text-danger-ink" aria-hidden />}
                 <div>
                   <p className={`font-semibold ${problema.vacio ? 'text-sun-700' : 'text-danger-ink'}`}>{problema.titulo}</p>
@@ -197,7 +197,7 @@ export default function Reportes() {
               </div>
             )}
 
-            <div className="flex flex-col-reverse gap-3 border-t border-white/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col-reverse gap-3 border-t border-linea pt-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-muted" role="status">
                 {ultimo ? (
                   <>
@@ -223,7 +223,7 @@ export default function Reportes() {
           <ul className="flex flex-col gap-3">
             {INCLUYE.map((i) => (
               <Pieza as="li" key={i.texto} className="flex items-start gap-3 text-sm text-ink-2">
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-50 text-enlace">
                   <i.icono className="size-4" aria-hidden />
                 </span>
                 {i.texto}

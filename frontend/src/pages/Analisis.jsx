@@ -241,7 +241,7 @@ function FormPesos({ vigente, alGuardado }) {
                   {v.descripcion}
                 </p>
                 <div className="mt-2 flex items-center gap-3">
-                  <BarraProgreso valor={share} max={100} color="linear-gradient(90deg,#4a8fd8,#0f5daa)" etiqueta={`Participación de ${v.etiqueta}`} />
+                  <BarraProgreso valor={share} max={100} color="linear-gradient(90deg,#3a92d4,#0069b2)" etiqueta={`Participación de ${v.etiqueta}`} />
                   <span className="tnum w-14 shrink-0 text-right text-xs font-semibold text-ink-2">{share.toLocaleString('es-EC', { maximumFractionDigits: 1 })} %</span>
                 </div>
               </div>

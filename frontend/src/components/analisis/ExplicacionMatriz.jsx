@@ -10,7 +10,7 @@ export function ExplicacionMatriz({ matriz }) {
         const alto = d.valor != null && d.valor >= d.corte
         const nivel = eje === 'oportunidad' ? (alto ? 'Alta' : 'Baja') : alto ? 'Fuerte' : 'Débil'
         return (
-          <section key={eje} aria-label={`Índice de ${etiqueta.toLowerCase()}`} className="rounded-card bg-white/60 p-3">
+          <section key={eje} aria-label={`Índice de ${etiqueta.toLowerCase()}`} className="rounded-card bg-velo p-3">
             <div className="flex items-baseline justify-between gap-2">
               <h4 className="text-sm font-bold text-ink">
                 {etiqueta}: {d.valor == null ? 'sin datos' : nivel.toLowerCase()}

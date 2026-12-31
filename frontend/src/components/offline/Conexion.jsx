@@ -43,7 +43,7 @@ export function IndicadorConexion() {
   } else if (r) {
     texto = `${r} ${r === 1 ? 'rechazado' : 'rechazados'}`
     Icono = CircleAlert
-    tono = 'bg-[#fbe9e5] text-danger-ink ring-1 ring-danger/20'
+    tono = 'bg-danger-50 text-danger-ink ring-1 ring-danger/20'
   } else if (n) {
     texto = `${n} ${n === 1 ? 'pendiente' : 'pendientes'}`
   }
@@ -73,7 +73,7 @@ function FilaCola({ item, alCorregir }) {
         <EstadoCola estado={item.estado} error={item.error} />
       </div>
       {item.estado === 'rechazado' && item.error && (
-        <div className="rounded-2xl bg-[#fbe9e5] px-3 py-2 text-sm text-danger-ink" role="note">
+        <div className="rounded-2xl bg-danger-50 px-3 py-2 text-sm text-danger-ink" role="note">
           <p className="font-semibold">{item.error.mensaje}</p>
           {item.error.detalles?.length > 0 && <p className="mt-0.5 text-xs">{item.error.detalles.map((d) => d.mensaje).join(' · ')}</p>}
         </div>

@@ -52,7 +52,7 @@ function AntesDespues({ zonaId, alCambiarZona }) {
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="ad-titulo" className="flex items-center gap-2 text-lg font-bold tracking-[-0.02em]">
-            <GitCompareArrows className="size-5 text-brand-600" aria-hidden /> Antes y después de una zona
+            <GitCompareArrows className="size-5 text-acento" aria-hidden /> Antes y después de una zona
           </h2>
           <p className="text-sm text-muted">Indicadores de la zona en dos períodos</p>
         </div>
@@ -75,13 +75,13 @@ function AntesDespues({ zonaId, alCambiarZona }) {
       {!zonaId ? (
         <EmptyState icono={GitCompareArrows} titulo="Elija una zona" texto="Seleccione una zona arriba o use «Comparar» en una visita pendiente." />
       ) : iguales ? (
-        <p role="alert" className="rounded-card bg-[#fbe9e5] px-4 py-3 text-sm font-medium text-danger-ink">Elija dos períodos distintos para comparar.</p>
+        <p role="alert" className="rounded-card bg-danger-50 px-4 py-3 text-sm font-medium text-danger-ink">Elija dos períodos distintos para comparar.</p>
       ) : ad.error ? (
         <ErrorState error={ad.error} alReintentar={ad.recargar} compacto />
       ) : (
         <>
           {ad.data?.falta_informacion?.length > 0 && !ad.cargando && (
-            <p role="status" className="mb-3 rounded-card bg-white/60 px-4 py-2.5 text-sm text-ink-2">
+            <p role="status" className="mb-3 rounded-card bg-velo px-4 py-2.5 text-sm text-ink-2">
               No hay datos de {ad.data.falta_informacion.map(periodoCorto).join(' ni de ')} para esta zona; esos valores aparecen como «Sin datos».
             </p>
           )}
@@ -164,7 +164,7 @@ function Resultados({ datos, cargando }) {
       <div className="flex flex-wrap items-center justify-between gap-3 px-3 pt-3 pb-2">
         <div className="min-w-0">
           <h2 id="res-titulo" className="flex items-center gap-2 text-lg font-bold tracking-[-0.02em]">
-            <Target className="size-5 text-brand-600" aria-hidden /> Resultados por {porZona ? 'zona' : 'ruta'}
+            <Target className="size-5 text-acento" aria-hidden /> Resultados por {porZona ? 'zona' : 'ruta'}
           </h2>
           <p className="text-sm text-muted">{porZona ? 'Primero las zonas con más días sin visita' : 'Primero las rutas más recientes'}</p>
         </div>
@@ -239,7 +239,7 @@ export default function Seguimiento() {
       />
 
       {!rangoOk && (
-        <p role="alert" className="rounded-card bg-[#fbe9e5] px-4 py-3 text-sm font-medium text-danger-ink">
+        <p role="alert" className="rounded-card bg-danger-50 px-4 py-3 text-sm font-medium text-danger-ink">
           Elija un rango válido: la fecha inicial debe ser anterior o igual a la final.
         </p>
       )}
@@ -286,7 +286,7 @@ export default function Seguimiento() {
       <GlassPanel className="p-2 md:p-3" aria-labelledby="pend-titulo">
         <div className="px-3 pt-3 pb-2">
           <h2 id="pend-titulo" className="flex items-center gap-2 text-lg font-bold tracking-[-0.02em]">
-            <ClipboardList className="size-5 text-brand-600" aria-hidden /> Zonas pendientes
+            <ClipboardList className="size-5 text-acento" aria-hidden /> Zonas pendientes
           </h2>
           <p className="text-sm text-muted">Previstas en rutas del rango que aún no tienen una visita realizada</p>
         </div>

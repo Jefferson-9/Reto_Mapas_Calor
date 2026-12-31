@@ -27,11 +27,11 @@ export function MatrizCuadrantes({ items, matriz, categorias, seleccion, alZona 
   const punto = ({ cx, cy, payload }) => (
     <g onClick={() => alZona(payload.id)} className="cursor-pointer">
       <circle cx={cx} cy={cy} r={14} fill="transparent" />
-      <circle cx={cx} cy={cy} r={payload.id === seleccion ? 9 : 6} fill={payload.color} stroke={payload.id === seleccion ? '#10223d' : '#fff'} strokeWidth={2} />
+      <circle cx={cx} cy={cy} r={payload.id === seleccion ? 10 : 6} fill={payload.color} stroke="#fff" strokeWidth={payload.id === seleccion ? 4 : 2} />
     </g>
   )
-  const area = (q, x1, x2, y1, y2) => <ReferenceArea x1={x1} x2={x2} y1={y1} y2={y2} fill={colores[q]} fillOpacity={0.1} stroke="none" />
-  const eje = { type: 'number', domain: [0, 100], ticks: [0, 25, 50, 75, 100], tick: { fontSize: 12, fill: '#5b6b82' }, tickLine: false, axisLine: false }
+  const area = (q, x1, x2, y1, y2) => <ReferenceArea x1={x1} x2={x2} y1={y1} y2={y2} fill={colores[q]} fillOpacity={0.22} stroke="none" />
+  const eje = { type: 'number', domain: [0, 100], ticks: [0, 25, 50, 75, 100], tick: { fontSize: 12, fill: 'var(--color-muted)' }, tickLine: false, axisLine: false }
   return (
     <div className="flex flex-col gap-3">
       <div className="h-[320px]" role="img" aria-label={`Matriz de ${datos.length} zonas por oportunidad y fortaleza; la lista muestra los mismos valores.`}>
@@ -41,11 +41,11 @@ export function MatrizCuadrantes({ items, matriz, categorias, seleccion, alZona 
             {area('alta_debil', 0, cf, co, 100)}
             {area('baja_fuerte', cf, 100, 0, co)}
             {area('baja_debil', 0, cf, 0, co)}
-            <CartesianGrid stroke="rgba(16,34,61,0.06)" />
-            <XAxis {...eje} dataKey="fortaleza" name="Fortaleza" label={{ value: 'Fortaleza', position: 'insideBottom', offset: -10, fontSize: 12, fill: '#5b6b82' }} />
-            <YAxis {...eje} dataKey="oportunidad" name="Oportunidad" width={48} label={{ value: 'Oportunidad', angle: -90, position: 'insideLeft', offset: 12, fontSize: 12, fill: '#5b6b82', style: { textAnchor: 'middle' } }} />
-            <ReferenceLine x={cf} stroke="#5b6b82" strokeDasharray="4 4" />
-            <ReferenceLine y={co} stroke="#5b6b82" strokeDasharray="4 4" />
+            <CartesianGrid stroke="var(--grafico-rejilla)" />
+            <XAxis {...eje} dataKey="fortaleza" name="Fortaleza" label={{ value: 'Fortaleza', position: 'insideBottom', offset: -10, fontSize: 12, fill: 'var(--color-muted)' }} />
+            <YAxis {...eje} dataKey="oportunidad" name="Oportunidad" width={48} label={{ value: 'Oportunidad', angle: -90, position: 'insideLeft', offset: 12, fontSize: 12, fill: 'var(--color-muted)', style: { textAnchor: 'middle' } }} />
+            <ReferenceLine x={cf} stroke="var(--color-muted)" strokeDasharray="4 4" />
+            <ReferenceLine y={co} stroke="var(--color-muted)" strokeDasharray="4 4" />
             <Tooltip content={<Detalle />} cursor={false} />
             <Scatter data={datos} shape={punto} isAnimationActive={!reducido} />
           </ScatterChart>

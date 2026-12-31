@@ -174,7 +174,7 @@ function instalarCapas(m, d) {
     },
   })
   capa({ id: 'zonas-line', type: 'line', source: 'zonas', paint: { 'line-color': '#ffffff', 'line-width': 1.4, 'line-opacity': 0.9 } })
-  capa({ id: 'zonas-sel', type: 'line', source: 'zonas', filter: ['==', ['get', 'id'], d.seleccion ?? -1], paint: { 'line-color': '#0f5daa', 'line-width': 3.2 } })
+  capa({ id: 'zonas-sel', type: 'line', source: 'zonas', filter: ['==', ['get', 'id'], d.seleccion ?? -1], paint: { 'line-color': '#0069b2', 'line-width': 3.2 } })
   capa({
     id: 'calor',
     type: 'heatmap',
@@ -189,14 +189,14 @@ function instalarCapas(m, d) {
       'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(255,239,184,0)', 0.2, '#ffe184', 0.45, '#f8b54a', 0.7, '#e8710c', 1, '#b3261e'],
     },
   })
-  capa({ id: 'ruta-linea', type: 'line', source: 'ruta', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#0f5daa', 'line-width': 3, 'line-dasharray': [2, 1.2] } })
+  capa({ id: 'ruta-linea', type: 'line', source: 'ruta', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#0069b2', 'line-width': 3, 'line-dasharray': [2, 1.2] } })
   capa({ id: 'puntos-cluster', type: 'circle', source: 'puntos', minzoom: 12, filter: ['has', 'point_count'], layout: { visibility: d.capas?.puntos ? 'visible' : 'none' }, paint: { 'circle-color': '#1f70c4', 'circle-opacity': 0.88, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2, 'circle-radius': ['step', ['get', 'point_count'], 14, 20, 18, 60, 24] } })
   if (conGlifos) capa({ id: 'puntos-cluster-n', type: 'symbol', source: 'puntos', minzoom: 12, filter: ['has', 'point_count'], layout: { visibility: d.capas?.puntos ? 'visible' : 'none', 'text-field': ['get', 'point_count_abbreviated'], 'text-size': 12, 'text-font': ['Noto Sans Bold'] }, paint: { 'text-color': '#fff' } })
-  capa({ id: 'puntos-uno', type: 'circle', source: 'puntos', minzoom: 12, filter: ['!', ['has', 'point_count']], layout: { visibility: d.capas?.puntos ? 'visible' : 'none' }, paint: { 'circle-color': '#0f5daa', 'circle-radius': 5, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } })
+  capa({ id: 'puntos-uno', type: 'circle', source: 'puntos', minzoom: 12, filter: ['!', ['has', 'point_count']], layout: { visibility: d.capas?.puntos ? 'visible' : 'none' }, paint: { 'circle-color': '#0069b2', 'circle-radius': 5, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } })
   // Posibles socios diferenciados de los socios (RF-013.04): ámbar con borde oscuro
   capa({ id: 'prospectos', type: 'circle', source: 'prospectos', layout: { visibility: d.capas?.prospectos ? 'visible' : 'none' }, paint: { 'circle-color': '#f5b400', 'circle-radius': 8, 'circle-stroke-color': '#8a4f00', 'circle-stroke-width': 2.5 } })
   capa({ id: 'ruta-paradas', type: 'circle', source: 'ruta', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-color': '#f5b400', 'circle-radius': 13, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } })
   // Punto que el usuario está marcando (visible a cualquier zoom, sin agrupación)
-  capa({ id: 'marcador', type: 'circle', source: 'marcador', paint: { 'circle-color': '#0f5daa', 'circle-radius': 10, 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } })
+  capa({ id: 'marcador', type: 'circle', source: 'marcador', paint: { 'circle-color': '#0069b2', 'circle-radius': 10, 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } })
   if (conGlifos) capa({ id: 'ruta-num', type: 'symbol', source: 'ruta', filter: ['==', ['geometry-type'], 'Point'], layout: { 'text-field': ['to-string', ['get', 'orden']], 'text-size': 12, 'text-font': ['Noto Sans Bold'], 'text-allow-overlap': true }, paint: { 'text-color': '#082a52' } })
 }

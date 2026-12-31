@@ -163,7 +163,7 @@ export default function Visitas() {
       <div className="grid grid-cols-1 gap-[var(--gap)] lg:grid-cols-12">
         <GlassPanel className="p-4 md:p-6 lg:col-span-5" aria-label="Registrar visita">
           <h2 className="flex items-center gap-2 text-lg font-bold tracking-[-0.02em]">
-            <ClipboardCheck className="size-5 text-brand-600" aria-hidden /> Nueva visita
+            <ClipboardCheck className="size-5 text-acento" aria-hidden /> Nueva visita
           </h2>
           <form onSubmit={(e) => handleSubmit(enviar)(e)} noValidate className="mt-4 flex flex-col gap-4">
             <Campo id="v-zona" etiqueta="Zona visitada" error={errors.zona_id?.message} ayuda={mis.error ? mis.error.message : zonas.length === 0 && mis.data ? 'No tiene zonas asignadas.' : undefined}>
@@ -241,7 +241,7 @@ export default function Visitas() {
                 </p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {RESULTADOS_VISITA.map((r) => (
-                    <label key={r.valor} className="press glass-control flex min-h-12 cursor-pointer items-center gap-3 rounded-control px-3 text-base has-[:checked]:bg-white has-[:checked]:font-semibold has-[:checked]:ring-2 has-[:checked]:ring-brand-400">
+                    <label key={r.valor} className="press glass-control flex min-h-12 cursor-pointer items-center gap-3 rounded-control px-3 text-base has-[:checked]:bg-velo-2 has-[:checked]:font-semibold has-[:checked]:ring-2 has-[:checked]:ring-brand-400">
                       <input type="radio" value={r.valor} className="size-5 accent-brand-600" {...register('resultado')} />
                       {r.etiqueta}
                     </label>

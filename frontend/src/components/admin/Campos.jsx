@@ -49,9 +49,9 @@ export function Interruptor({ id, activo, alCambiar, etiqueta, descripcion, desh
         aria-busy={cargando || undefined}
         disabled={deshabilitado || cargando || bloqueado}
         onClick={() => alCambiar?.(!activo)}
-        className="press flex min-h-11 shrink-0 items-center gap-3 self-start rounded-full py-1 pr-1 pl-3 hover:bg-white/50 disabled:cursor-not-allowed disabled:opacity-60"
+        className="press flex min-h-11 shrink-0 items-center gap-3 self-start rounded-full py-1 pr-1 pl-3 hover:bg-velo disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <span className={`flex items-center gap-1 text-sm font-semibold ${activo ? 'text-brand-700' : 'text-muted'}`}>
+        <span className={`flex items-center gap-1 text-sm font-semibold ${activo ? 'text-enlace' : 'text-muted'}`}>
           {bloqueado && <Lock className="size-3.5" aria-hidden />}
           {bloqueado ? 'Bloqueado' : activo ? 'Activado' : 'Desactivado'}
         </span>

@@ -58,8 +58,8 @@ export function CategoriaChip({ categoria, className = '' }) {
   if (!categoria) return <Chip className={className}>Sin clasificar</Chip>
   const color = categoria.color_hex || categoria.color
   return (
-    <span className={cx('inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-semibold ring-1 ring-ink/5', className)} style={{ color }}>
-      <span className="size-2 shrink-0 rounded-full" style={{ background: color }} aria-hidden />
+    <span className={cx('inline-flex max-w-full items-center gap-1.5 rounded-full bg-ficha px-2.5 py-0.5 text-xs font-semibold ring-1 ring-ink/5', className)}>
+      <span className="size-2.5 shrink-0 rounded-full ring-1 ring-white/70" style={{ background: color }} aria-hidden />
       <span className="truncate">{categoria.nombre}</span>
     </span>
   )
@@ -69,7 +69,7 @@ export function CategoriaChip({ categoria, className = '' }) {
 export function AvisoFormulario({ error, children }) {
   if (!error && !children) return null
   return (
-    <div role="alert" className="flex items-start gap-2 rounded-card bg-[#fbe9e5] px-4 py-3 text-sm font-medium text-danger-ink">
+    <div role="alert" className="flex items-start gap-2 rounded-card bg-danger-50 px-4 py-3 text-sm font-medium text-danger-ink">
       <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
       <div className="min-w-0">
         {error?.message && <p>{error.message}</p>}
@@ -82,7 +82,7 @@ export function AvisoFormulario({ error, children }) {
 /** Casilla de verificación con área táctil de 44 px. */
 export function Casilla({ checked, onChange, etiqueta, disabled = false, className = '' }) {
   return (
-    <label className={cx('press grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-white/60', disabled && 'cursor-not-allowed opacity-50', className)}>
+    <label className={cx('press grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-velo', disabled && 'cursor-not-allowed opacity-50', className)}>
       <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} className="size-5 cursor-pointer accent-brand-600" aria-label={etiqueta} />
     </label>
   )

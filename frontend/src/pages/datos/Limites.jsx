@@ -152,7 +152,7 @@ export default function Limites() {
               <ListaCodigos titulo="Zonas modificadas" codigos={carga.resumen.modificadas} tono="ambar" />
               <ListaCodigos titulo="Zonas vigentes que no están en el archivo" codigos={carga.resumen.ausentes} tono="rojo" />
               {conteo.ausentes > 0 && (
-                <div className="rounded-card bg-white/50 px-3">
+                <div className="rounded-card bg-velo px-3">
                   <Casilla
                     id="limites-retirar"
                     checked={retirar}
@@ -183,7 +183,7 @@ export default function Limites() {
             {PROPIEDADES.map(([p, d, req]) => (
               <li key={p} className="glass-inset rounded-2xl px-3 py-2">
                 <span className="flex flex-wrap items-center gap-2">
-                  <code className="font-semibold text-brand-700">{p}</code>
+                  <code className="font-semibold text-enlace">{p}</code>
                   <Chip tono={req ? 'azul' : 'neutro'}>{req ? 'Obligatoria' : 'Opcional'}</Chip>
                 </span>
                 <span className="mt-0.5 block text-ink-2">{d}</span>
@@ -192,10 +192,10 @@ export default function Limites() {
           </ul>
           <p className="mt-3 text-sm text-ink-2">Geometrías Polygon o MultiPolygon válidas. Si el archivo está incompleto o no puede interpretarse, se rechaza completo y se conservan las divisiones vigentes.</p>
           <details className="mt-3">
-            <summary className="press flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-brand-700">
+            <summary className="press flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-enlace">
               <FileJson className="size-4" aria-hidden /> Ver un ejemplo
             </summary>
-            <pre className="thin-scroll mt-2 max-w-full overflow-x-auto rounded-2xl bg-white/70 p-3 text-xs leading-relaxed text-ink-2">{EJEMPLO}</pre>
+            <pre className="thin-scroll mt-2 max-w-full overflow-x-auto rounded-2xl bg-ficha p-3 text-xs leading-relaxed text-ink-2">{EJEMPLO}</pre>
           </details>
         </GlassPanel>
       </div>
@@ -311,7 +311,7 @@ function FormLimites({ alSubida, alRechazo }) {
           accept=".geojson,.json,application/geo+json,application/json"
           {...register('archivo')}
           {...ariaCampo('limites-archivo', errors.archivo, true)}
-          className={claseControl(errors.archivo, 'py-2 text-sm file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:font-semibold file:text-brand-700')}
+          className={claseControl(errors.archivo, 'py-2 text-sm file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:font-semibold file:text-enlace')}
         />
       </Campo>
       <ListaErrores mensajes={sueltos} />
@@ -342,7 +342,7 @@ function ListaCodigos({ titulo, codigos, tono }) {
         ))}
       </ul>
       {codigos.length > 24 && (
-        <button type="button" onClick={() => setTodos((t) => !t)} className="press mt-1 min-h-11 text-sm font-semibold text-brand-700 hover:underline" aria-expanded={todos}>
+        <button type="button" onClick={() => setTodos((t) => !t)} className="press mt-1 min-h-11 text-sm font-semibold text-enlace hover:underline" aria-expanded={todos}>
           {todos ? 'Mostrar menos' : `Ver los ${fmtEntero(codigos.length)}`}
         </button>
       )}

@@ -101,6 +101,11 @@ class ServicioUsuarios:
                 self.sesiones.revocar_de_usuario(usuario_id, "cambio_permisos", self.reloj())
         return nuevo
 
+    def guardar_preferencias(self, usuario_id, preferencias):
+        """Apariencia elegida por el propio usuario: no cambia permisos ni datos, por eso no se audita."""
+        with self.uow.atomic():
+            return self.usuarios.actualizar(usuario_id, preferencias)
+
     def desactivar(self, usuario_id, actor):
         return self.actualizar(usuario_id, {"activo": False}, actor)
 

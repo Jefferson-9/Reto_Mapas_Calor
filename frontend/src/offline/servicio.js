@@ -46,9 +46,9 @@ export async function guardarPaquete(uid, paquete) {
 }
 
 export const vigente = (p, ahora = Date.now()) => Boolean(p && Date.parse(p.vence_en) > ahora)
-export const paqueteVigente = () => (vigente(estado.paquete) ? estado.paquete : null)
+const paqueteVigente = () => (vigente(estado.paquete) ? estado.paquete : null)
 
-export const esSinConexion = (e) => e?.status === 0 && e?.code === 'SIN_CONEXION'
+const esSinConexion = (e) => e?.status === 0 && e?.code === 'SIN_CONEXION'
 
 /** Intenta en línea; si no hay conexión y existe un paquete vigente, responde con el respaldo local. */
 export async function conRespaldo(enLinea, sinConexion) {

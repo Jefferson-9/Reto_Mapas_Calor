@@ -1,6 +1,6 @@
 // Tokens de movimiento (sección 11.1). Springs críticamente amortiguados (bounce 0).
 export const spring = { type: 'spring', duration: 0.35, bounce: 0 }
-export const springPieza = { type: 'spring', duration: 0.45, bounce: 0 }
+const springPieza = { type: 'spring', duration: 0.45, bounce: 0 }
 export const stagger = { kpi: 0.06, panel: 0.08 }
 
 // Coreografía de ensamblado de pantallas (11.5)

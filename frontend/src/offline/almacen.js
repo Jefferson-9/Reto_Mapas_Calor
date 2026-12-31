@@ -5,9 +5,9 @@
 
 const META_DB = 'coac-campo'
 const VERSION = 1
-export const nombreBaseUsuario = (uid) => `coac-campo-u${uid}`
+const nombreBaseUsuario = (uid) => `coac-campo-u${uid}`
 
-export class ErrorAlmacen extends Error {
+class ErrorAlmacen extends Error {
   constructor(code, message) {
     super(message)
     this.code = code
@@ -83,7 +83,7 @@ async function tx(nombre, crear, store, modo, fn) {
 // ---- Meta de la sesión (una sola: el último usuario que se autenticó en línea en este navegador) ----
 export const leerMeta = () => tx(META_DB, crearMeta, 'meta', 'readonly', (s) => s.get('sesion')).catch(() => null)
 export const guardarMeta = (meta) => tx(META_DB, crearMeta, 'meta', 'readwrite', (s) => s.put(meta, 'sesion'))
-export const borrarMeta = () => tx(META_DB, crearMeta, 'meta', 'readwrite', (s) => s.delete('sesion')).catch(() => undefined)
+const borrarMeta = () => tx(META_DB, crearMeta, 'meta', 'readwrite', (s) => s.delete('sesion')).catch(() => undefined)
 
 // ---- Paquete de consulta (zonas, rutas, indicadores agregados y polígonos simplificados) ----
 export const leerPaquete = (uid) => tx(nombreBaseUsuario(uid), crearUsuario, 'paquete', 'readonly', (s) => s.get('actual')).catch(() => null)

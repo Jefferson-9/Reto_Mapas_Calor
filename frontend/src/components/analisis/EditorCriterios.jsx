@@ -26,7 +26,7 @@ function ReglaEditor({ base, indice, control, register, error, quitar, unica }) 
   const variable = useWatch({ control, name: `${base}.variable` })
   const errUmbral = error(`${base}.umbral`)
   return (
-    <li className="flex flex-col gap-3 rounded-2xl bg-white/60 p-3">
+    <li className="flex flex-col gap-3 rounded-2xl bg-velo p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold tracking-wide text-muted uppercase">Regla {indice + 1}</span>
         <IconButton icono={Trash2} etiqueta={`Quitar regla ${indice + 1}`} onClick={quitar} disabled={unica} className="disabled:opacity-40" />
@@ -299,7 +299,7 @@ export function EditorCriterios({ valoresIniciales, origen, alGuardado, alCancel
         </Campo>
 
         {generales.length > 0 && (
-          <p role="alert" className="rounded-control bg-[#fbe9e5] px-3 py-2 text-sm font-medium text-danger-ink">
+          <p role="alert" className="rounded-control bg-danger-50 px-3 py-2 text-sm font-medium text-danger-ink">
             {generales[0]}
           </p>
         )}
@@ -334,7 +334,7 @@ export function EditorCriterios({ valoresIniciales, origen, alGuardado, alCancel
         </GlassButton>}
 
         {resultado && (
-          <div role="status" aria-live="polite" className={`rounded-card p-4 text-sm ${resultado.valida ? 'bg-[#e6f5ee]' : 'bg-[#fbe9e5]'}`}>
+          <div role="status" aria-live="polite" className={`rounded-card p-4 text-sm ${resultado.valida ? 'bg-ok-50' : 'bg-danger-50'}`}>
             <p className={`flex items-center gap-2 font-semibold ${resultado.valida ? 'text-ok-ink' : 'text-danger-ink'}`}>
               {resultado.valida ? <CheckCircle2 className="size-5" aria-hidden /> : <XCircle className="size-5" aria-hidden />}
               {resultado.valida ? 'La versión es consistente y puede guardarse.' : `La versión tiene ${resultado.errores.length} error(es) que deben corregirse.`}
@@ -363,7 +363,7 @@ export function EditorCriterios({ valoresIniciales, origen, alGuardado, alCancel
           </div>
         )}
 
-        <div className="flex flex-col-reverse gap-2 border-t border-white/70 pt-4 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-2 border-t border-linea pt-4 sm:flex-row sm:justify-end">
           <GlassButton variante="fantasma" onClick={cancelar} disabled={Boolean(accion)}>
             Cancelar
           </GlassButton>

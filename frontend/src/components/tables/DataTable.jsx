@@ -3,7 +3,8 @@ import { ChevronDown, Inbox } from 'lucide-react'
 import { useState } from 'react'
 import { useMediaQuery } from '../../hooks/useApi'
 import { GlassButton } from '../glass/Glass'
-import { EmptyState, ErrorState, LoadingState } from '../feedback/Estados'
+import { EmptyState, ErrorState } from '../feedback/Estados'
+import { SiluetaTabla } from '../feedback/Siluetas'
 
 /** Pie «Ver más (mostrando X de Y)»: agrega resultados sin perder el scroll ni duplicar filas. */
 export function LoadMoreFooter({ mostrando, total, hayMas, cargando, alVerMas }) {
@@ -30,7 +31,7 @@ export function LoadMoreFooter({ mostrando, total, hayMas, cargando, alVerMas })
 export function DataTable({ columnas, filas, idKey = 'id', cargando, error, alReintentar, vacio, orden, alOrdenar, acciones, etiqueta, alSeleccionar, seleccionado }) {
   const movil = useMediaQuery('(max-width: 767px)')
   const reducido = useReducedMotion()
-  if (cargando) return <LoadingState filas={6} />
+  if (cargando) return <SiluetaTabla />
   if (error) return <ErrorState error={error} alReintentar={alReintentar} />
   if (!filas?.length) return vacio || <EmptyState icono={Inbox} titulo="No hay registros" texto="Ajuste los filtros o vuelva más tarde." />
 
@@ -53,7 +54,7 @@ export function DataTable({ columnas, filas, idKey = 'id', cargando, error, alRe
         <thead>
           <tr>
             {columnas.filter((c) => c.movil !== 'solo').map((c) => (
-              <th key={c.clave} scope="col" aria-sort={orden?.campo === c.clave ? (orden.desc ? 'descending' : 'ascending') : undefined} className={`sticky top-0 z-[1] bg-white/50 px-4 py-3 text-xs font-semibold tracking-wide text-muted uppercase backdrop-blur first:rounded-l-2xl last:rounded-r-2xl ${c.alinear === 'derecha' ? 'text-right' : 'text-left'}`}>
+              <th key={c.clave} scope="col" aria-sort={orden?.campo === c.clave ? (orden.desc ? 'descending' : 'ascending') : undefined} className={`sticky top-0 z-[1] bg-ficha px-4 py-3 text-xs font-semibold tracking-wide text-muted uppercase first:rounded-l-2xl last:rounded-r-2xl ${c.alinear === 'derecha' ? 'text-right' : 'text-left'}`}>
                 {c.ordenable && alOrdenar ? (
                   <button type="button" onClick={() => alOrdenar(c.clave)} className="press inline-flex min-h-8 items-center gap-1 uppercase hover:text-ink pointer-coarse:min-h-11">
                     {c.titulo}
@@ -64,7 +65,7 @@ export function DataTable({ columnas, filas, idKey = 'id', cargando, error, alRe
                 )}
               </th>
             ))}
-            {acciones && <th className="relative w-px px-4 py-3"><span className="sr-only">Acciones</span></th>}
+            {acciones && <th className="relative w-px rounded-r-2xl bg-ficha px-4 py-3"><span className="sr-only">Acciones</span></th>}
           </tr>
         </thead>
         <tbody>
@@ -73,14 +74,14 @@ export function DataTable({ columnas, filas, idKey = 'id', cargando, error, alRe
               key={f[idKey]}
               {...anim(i)}
               onClick={alSeleccionar ? () => alSeleccionar(f) : undefined}
-              className={`group ${alSeleccionar ? 'cursor-pointer' : ''} ${seleccionado === f[idKey] ? 'bg-white/70' : 'hover:bg-white/45'}`}
+              className={`group ${alSeleccionar ? 'cursor-pointer' : ''} ${seleccionado === f[idKey] ? 'bg-velo-2' : 'hover:bg-velo'}`}
             >
               {columnas.filter((c) => c.movil !== 'solo').map((c) => (
-                <td key={c.clave} className={`border-b border-white/60 px-4 py-3 align-middle ${c.alinear === 'derecha' ? 'tnum text-right' : ''}`}>
+                <td key={c.clave} className={`border-b border-linea px-4 py-3 align-middle ${c.alinear === 'derecha' ? 'tnum text-right' : ''}`}>
                   {valor(c, f)}
                 </td>
               ))}
-              {acciones && <td className="border-b border-white/60 px-4 py-2 text-right whitespace-nowrap">{acciones(f)}</td>}
+              {acciones && <td className="border-b border-linea px-4 py-2 text-right whitespace-nowrap">{acciones(f)}</td>}
             </motion.tr>
           ))}
         </tbody>
@@ -111,7 +112,7 @@ function TarjetaMovil({ fila, titulo, columnas, valor, acciones, anim, alSelecci
         </dl>
       </button>
       {abierta && resto.length > 0 && (
-        <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-white/80 pt-2 text-sm">
+        <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 border-t border-linea pt-2 text-sm">
           {resto.map((c) => (
             <div key={c.clave} className="min-w-0">
               <dt className="text-xs text-muted">{c.titulo}</dt>

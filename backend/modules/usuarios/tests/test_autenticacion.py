@@ -104,3 +104,34 @@ class TestSesion:
         c.credentials(HTTP_AUTHORIZATION="Bearer abc.def.ghi")
         r = c.get("/api/v1/auth/me/")
         assert r.status_code == 401 and r.json()["error"]["code"] == "TOKEN_INVALIDO"
+
+
+@pytest.mark.django_db
+class TestPreferencias:
+    URL = "/api/v1/auth/me/"
+
+    def test_cada_usuario_guarda_su_vidrio(self, base):
+        oficial, jefe = cliente_para(base["usuarios"]["oficial"]), cliente_para(base["usuarios"]["jefe"])
+        assert oficial.get(self.URL).json()["data"]["vidrio"] == "equilibrado"
+        r = oficial.patch(self.URL, {"vidrio": "blanco"}, format="json")
+        assert r.status_code == 200 and r.json()["data"]["vidrio"] == "blanco"
+        assert oficial.get(self.URL).json()["data"]["vidrio"] == "blanco"
+        assert jefe.get(self.URL).json()["data"]["vidrio"] == "equilibrado"
+
+    def test_fondo_y_vidrio_se_guardan_por_separado(self, base):
+        c = cliente_para(base["usuarios"]["oficial"])
+        c.patch(self.URL, {"vidrio": "blanco"}, format="json")
+        u = c.patch(self.URL, {"fondo": "claro"}, format="json").json()["data"]
+        assert (u["fondo"], u["vidrio"]) == ("claro", "blanco")
+        assert c.patch(self.URL, {"fondo": "rosado"}, format="json").status_code == 400
+
+    def test_rechaza_niveles_desconocidos_y_exige_sesion(self, base):
+        c = cliente_para(base["usuarios"]["oficial"])
+        assert c.patch(self.URL, {"vidrio": "invisible"}, format="json").status_code == 400
+        assert APIClient().patch(self.URL, {"vidrio": "blanco"}, format="json").status_code == 401
+
+    def test_no_permite_cambiar_rol_ni_ambito(self, base):
+        c = cliente_para(base["usuarios"]["oficial"])
+        r = c.patch(self.URL, {"vidrio": "transparente", "rol": "admin", "agencia_id": None, "activo": False}, format="json")
+        u = r.json()["data"]
+        assert u["rol"]["codigo"] == "oficial" and u["agencia"] and u["activo"]

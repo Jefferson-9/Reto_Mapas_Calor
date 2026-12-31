@@ -7,7 +7,4 @@
 .git
 .env
 .env.*
-docs
-reference
-.claude
 backend

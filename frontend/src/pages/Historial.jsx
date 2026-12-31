@@ -146,7 +146,7 @@ function Evento({ e }) {
             <Fingerprint className="size-3.5" aria-hidden />#{e.secuencia} · <code>{e.hash?.slice(0, 10)}…</code>
           </span>
           {tieneValores && (
-            <button type="button" onClick={() => setAbierto((a) => !a)} aria-expanded={abierto} aria-controls={idDet} className="press inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold text-brand-700 hover:bg-white/70">
+            <button type="button" onClick={() => setAbierto((a) => !a)} aria-expanded={abierto} aria-controls={idDet} className="press inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold text-enlace hover:bg-velo-2">
               {abierto ? 'Ocultar valores' : 'Ver valores'}
               <ChevronDown className={`size-4 transition-transform ${abierto ? 'rotate-180' : ''}`} aria-hidden />
             </button>
@@ -154,17 +154,17 @@ function Evento({ e }) {
         </div>
       </div>
       {abierto && (
-        <div id={idDet} className="mt-3 grid grid-cols-1 gap-3 border-t border-white/80 pt-3 lg:grid-cols-2">
-          <section className="min-w-0 rounded-2xl bg-white/50 p-3">
+        <div id={idDet} className="mt-3 grid grid-cols-1 gap-3 border-t border-linea pt-3 lg:grid-cols-2">
+          <section className="min-w-0 rounded-2xl bg-velo p-3">
             <h3 className="mb-1.5 text-xs font-bold tracking-wide text-muted uppercase">Valor anterior</h3>
             <ValorJSON valor={e.valor_anterior} />
           </section>
-          <section className="min-w-0 rounded-2xl bg-white/50 p-3">
+          <section className="min-w-0 rounded-2xl bg-velo p-3">
             <h3 className="mb-1.5 text-xs font-bold tracking-wide text-muted uppercase">Valor nuevo</h3>
             <ValorJSON valor={e.valor_nuevo} />
           </section>
           {e.metadatos && Object.keys(e.metadatos).length > 0 && (
-            <section className="min-w-0 rounded-2xl bg-white/50 p-3 lg:col-span-2">
+            <section className="min-w-0 rounded-2xl bg-velo p-3 lg:col-span-2">
               <h3 className="mb-1.5 text-xs font-bold tracking-wide text-muted uppercase">Metadatos</h3>
               <ValorJSON valor={e.metadatos} />
             </section>

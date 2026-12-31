@@ -12,12 +12,15 @@ export function instalarBrillo(el, suavizado = 0.18) {
     s.y += (s.ty - s.y) * suavizado
     el.style.setProperty('--mx', `${s.x.toFixed(1)}px`)
     el.style.setProperty('--my', `${s.y.toFixed(1)}px`)
-    s.raf = s.activo || Math.abs(s.tx - s.x) > 0.4 || Math.abs(s.ty - s.y) > 0.4 ? requestAnimationFrame(paso) : 0
+    s.raf = Math.abs(s.tx - s.x) > 0.4 || Math.abs(s.ty - s.y) > 0.4 ? requestAnimationFrame(paso) : 0 // con el puntero quieto no gasta cuadros
   }
   const objetivo = (e) => {
     const r = el.getBoundingClientRect()
     s.tx = reducido ? r.width / 2 : e.clientX - r.left
     s.ty = reducido ? r.height / 2 : e.clientY - r.top
+  }
+  const seguir = () => {
+    if (!s.raf) s.raf = requestAnimationFrame(paso)
   }
   const encender = (e) => {
     objetivo(e)
@@ -28,16 +31,18 @@ export function instalarBrillo(el, suavizado = 0.18) {
     }
     s.activo = true
     el.dataset.spec = 'on'
-    el.style.willChange = 'opacity'
-    if (!s.raf) s.raf = requestAnimationFrame(paso)
+    seguir()
   }
   const apagar = () => {
     s.activo = false
     delete el.dataset.spec
-    el.style.willChange = ''
   }
   const enter = (e) => e.pointerType !== 'touch' && encender(e)
-  const move = (e) => s.activo && objetivo(e)
+  const move = (e) => {
+    if (!s.activo) return
+    objetivo(e)
+    seguir()
+  }
   const down = (e) => e.pointerType === 'touch' && encender(e)
   const up = (e) => e.pointerType === 'touch' && apagar()
   const leave = (e) => e.pointerType !== 'touch' && apagar()

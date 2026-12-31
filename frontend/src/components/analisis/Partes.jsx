@@ -7,8 +7,8 @@ export function ChipCategoria({ categoria, className = '' }) {
   if (!categoria) return <Chip className={className}>Sin clasificar</Chip>
   const color = categoria.color_hex || categoria.color
   return (
-    <span className={`inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-semibold text-ink ring-1 ring-ink/5 ${className}`}>
-      <span className="size-2.5 shrink-0 rounded-full" style={{ background: color }} aria-hidden />
+    <span className={`inline-flex max-w-full items-center gap-1.5 rounded-full bg-ficha px-2.5 py-0.5 text-xs font-semibold text-ink ring-1 ring-ink/5 ${className}`}>
+      <span className="size-2.5 shrink-0 rounded-full ring-1 ring-white/70" style={{ background: color }} aria-hidden />
       <span className="truncate">{categoria.nombre}</span>
     </span>
   )

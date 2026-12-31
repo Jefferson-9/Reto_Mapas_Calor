@@ -165,7 +165,7 @@ test.describe.serial('modo campo sin conexión', () => {
     await page.getByLabel('Usuario').fill('oficial')
     await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD)
     await page.getByRole('button', { name: 'Iniciar sesión' }).click()
-    await expect(page).not.toHaveURL(/\/login/) // vuelve a la pantalla donde estaba
+    await expect(page).toHaveURL(/\/panel/) // todo inicio de sesión empieza en el resumen
     await expect(page.getByText(/1 registro sincronizado/)).toBeVisible({ timeout: 30_000 })
     await expect.poll(() => contarEnServidor(nombre), { timeout: 30_000 }).toBe(1)
   })

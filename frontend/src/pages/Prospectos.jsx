@@ -40,22 +40,22 @@ const VACIOS = { nombre_negocio: '', referencia: '', actividad: '', direccion: '
 /** Estado de la validación previa de la zona del punto (GET /zonas/por-punto/). */
 function EstadoZona({ valido, consulta }) {
   const base = 'flex items-start gap-2 rounded-2xl px-3 py-2.5 text-sm font-medium'
-  if (!valido) return <p className={`${base} bg-white/60 text-ink-2`}><Crosshair className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />Marque un punto en el mapa, use su ubicación o escriba las coordenadas.</p>
-  if (consulta.cargando) return <p className={`${base} bg-white/60 text-ink-2`}><span className="mt-0.5 size-4 shrink-0 animate-spin rounded-full border-2 border-brand-500 border-r-transparent" aria-hidden />Validando la zona del punto…</p>
-  if (consulta.error) return <p className={`${base} bg-[#fbe9e5] text-danger-ink`}><MapPinOff className="mt-0.5 size-4 shrink-0" aria-hidden />{consulta.error.message}</p>
+  if (!valido) return <p className={`${base} bg-velo text-ink-2`}><Crosshair className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />Marque un punto en el mapa, use su ubicación o escriba las coordenadas.</p>
+  if (consulta.cargando) return <p className={`${base} bg-velo text-ink-2`}><span className="mt-0.5 size-4 shrink-0 animate-spin rounded-full border-2 border-brand-500 border-r-transparent" aria-hidden />Validando la zona del punto…</p>
+  if (consulta.error) return <p className={`${base} bg-danger-50 text-danger-ink`}><MapPinOff className="mt-0.5 size-4 shrink-0" aria-hidden />{consulta.error.message}</p>
   const d = consulta.data
   if (!d) return null
   if (d.sin_verificar)
-    return <p className={`${base} bg-white/60 text-ink-2`}><Crosshair className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />Sin conexión: la zona del punto se validará al sincronizar.</p>
+    return <p className={`${base} bg-velo text-ink-2`}><Crosshair className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />Sin conexión: la zona del punto se validará al sincronizar.</p>
   if (d.en_ambito)
     return (
-      <div className={`${base} flex-col bg-[#e6f5ee] text-ok-ink`}>
+      <div className={`${base} flex-col bg-ok-50 text-ok-ink`}>
         <span className="flex items-start gap-2"><CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />Zona: {d.zona.nombre}</span>
         {d.advertencias?.length > 0 && <span className="pl-6 text-xs text-warn-ink">{d.advertencias.join('. ')}.</span>}
       </div>
     )
   return (
-    <p className={`${base} bg-[#fbe9e5] text-danger-ink`}>
+    <p className={`${base} bg-danger-50 text-danger-ink`}>
       <MapPinOff className="mt-0.5 size-4 shrink-0" aria-hidden />
       {d.aproximado ? 'Fuera de sus zonas asignadas (validación aproximada sin conexión).' : d.dentro_de_zona ? 'Fuera de ámbito: el punto está en una zona que no le corresponde.' : 'Fuera de zona: el punto no está dentro de una zona registrada.'}
     </p>
@@ -230,8 +230,8 @@ export default function Prospectos() {
               </GlassButton>
             </div>
             <div className="absolute bottom-8 left-3 z-10 flex flex-wrap gap-1.5">
-              <Chip tono="ambar" className="glass-strong">● Posibles socios</Chip>
-              <Chip tono="azul" className="glass-strong">● Punto marcado</Chip>
+              <Chip tono="ambar" className="glass-strong bg-rotulo!">● Posibles socios</Chip>
+              <Chip tono="azul" className="glass-strong bg-rotulo!">● Punto marcado</Chip>
             </div>
             {mapa.error && <AvisoMapa className="top-[108px] left-3">No se pudieron cargar los límites de las zonas.</AvisoMapa>}
           </GlassPanel>
@@ -239,7 +239,7 @@ export default function Prospectos() {
 
         <GlassPanel className="p-4 md:p-6 lg:col-span-5" aria-label="Registrar posible socio">
           <h2 className="flex items-center gap-2 text-lg font-bold tracking-[-0.02em]">
-            <UserPlus className="size-5 text-brand-600" aria-hidden /> Nuevo posible socio
+            <UserPlus className="size-5 text-acento" aria-hidden /> Nuevo posible socio
           </h2>
           <p className="mt-1 text-sm text-muted">Los campos marcados como opcionales pueden quedar vacíos.</p>
           <form onSubmit={(e) => handleSubmit(enviar)(e)} noValidate className="mt-4 flex flex-col gap-4">
@@ -258,9 +258,9 @@ export default function Prospectos() {
               <Entrada id="p-direccion" error={errors.direccion?.message} autoComplete="street-address" maxLength={200} {...register('direccion')} />
             </Campo>
 
-            <fieldset className="flex flex-col gap-3 rounded-card bg-white/40 p-3" aria-describedby="p-ubic-ayuda">
+            <fieldset className="flex flex-col gap-3 rounded-card bg-velo p-3" aria-describedby="p-ubic-ayuda">
               <legend className="flex items-center gap-1.5 px-1 text-sm font-semibold text-ink-2">
-                <MapPin className="size-4 text-brand-600" aria-hidden /> Ubicación
+                <MapPin className="size-4 text-acento" aria-hidden /> Ubicación
               </legend>
               <p id="p-ubic-ayuda" className="-mt-1 text-xs text-muted">
                 Toque el mapa, use «Usar mi ubicación» (opcional; requiere HTTPS o localhost y su permiso) o escriba las coordenadas en grados decimales.

@@ -8,6 +8,7 @@ import { useMediaQuery } from '../../hooks/useApi'
 import { useOffline } from '../../offline/OfflineContext'
 import { IndicadorConexion } from '../offline/Conexion'
 import { useSpecularHover } from '../../hooks/useSpecularHover'
+import { useVidrio } from '../../hooks/useVidrio'
 import { fmtFecha, iniciales, periodoCorto } from '../../utils/format'
 import { IconButton } from '../glass/Glass'
 import { GlassModal, GlassPopover } from '../glass/Overlay'
@@ -87,7 +88,7 @@ function Notificaciones() {
           <p className="px-3 py-3 text-sm text-muted">No hay avisos pendientes.</p>
         ) : (
           avisos.map((a) => (
-            <Link key={a.to} to={a.to} onClick={() => setAbierto(false)} className="press block rounded-xl px-3 py-2.5 text-sm text-ink hover:bg-white/70">
+            <Link key={a.to} to={a.to} onClick={() => setAbierto(false)} className="press block rounded-xl px-3 py-2.5 text-sm text-ink hover:bg-velo-2">
               {a.texto}
             </Link>
           ))
@@ -118,7 +119,7 @@ function MenuPerfil({ compacto }) {
         aria-label={`Perfil de ${usuario.nombre_completo}`}
         className="press specular glass-control flex h-12 max-w-[13rem] items-center gap-2.5 rounded-full p-1 pr-3"
       >
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-b from-brand-50 to-brand-100 text-sm font-bold text-brand-700">{iniciales(usuario.nombre_completo)}</span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-b from-brand-50 to-brand-100 text-sm font-bold text-enlace">{iniciales(usuario.nombre_completo)}</span>
         {!compacto && (
           <span className="min-w-0 text-left leading-tight">
             <span className="block truncate text-sm font-semibold text-ink">{usuario.nombre_completo}</span>
@@ -131,18 +132,18 @@ function MenuPerfil({ compacto }) {
         <div className="px-3 pt-2 pb-3">
           <p className="font-semibold text-ink">{usuario.nombre_completo}</p>
           <p className="text-xs text-muted">{usuario.rol.nombre}</p>
-          <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700">
+          <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-enlace">
             <MapPin className="size-3" aria-hidden /> Ámbito: {ambito}
           </p>
         </div>
-        <div role="menu" className="flex flex-col gap-0.5 border-t border-white/70 pt-1">
-          <Link role="menuitem" to="/perfil" onClick={() => setAbierto(false)} className="press flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm hover:bg-white/70">
+        <div role="menu" className="flex flex-col gap-0.5 border-t border-linea pt-1">
+          <Link role="menuitem" to="/perfil" onClick={() => setAbierto(false)} className="press flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm hover:bg-velo-2">
             <UserRound className="size-4" aria-hidden /> Mi perfil y sesión
           </Link>
           <button role="menuitem" type="button" onClick={() => {
               setAbierto(false)
               cerrarSesion()
-            }} className="press flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm text-danger-ink hover:bg-white/70">
+            }} className="press flex min-h-11 items-center gap-2 rounded-xl px-3 text-left text-sm text-danger-ink hover:bg-velo-2">
             <LogOut className="size-4" aria-hidden /> Cerrar sesión
           </button>
         </div>
@@ -159,10 +160,11 @@ export function TopGlassBar() {
   const [hoja, setHoja] = useState(false)
   const hayFiltros = barra.geo || barra.periodo || barra.extra
   const Accion = barra.accion
+  const vidrio = useVidrio()
 
   return (
     <header className="no-print fixed inset-x-3 top-[calc(10px+var(--safe-top))] z-40 md:inset-x-4 md:top-4">
-      <div className="glass-bar flex h-[64px] items-center gap-2 rounded-panel pr-2 pl-3 md:h-[var(--bar-h)] md:gap-3 md:pr-3 md:pl-4">
+      <div ref={vidrio} className="glass-bar flex h-[64px] items-center gap-2 rounded-panel pr-2 pl-3 md:h-[var(--bar-h)] md:gap-3 md:pr-3 md:pl-4">
         <Link to="/panel" className="flex min-w-0 shrink-0 items-center gap-3 rounded-2xl" aria-label="Ir al panel">
           <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-[14px] bg-white shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]">
             <img src="/logo-icono.png" alt="" className="h-9 w-9 object-contain"/>
@@ -170,7 +172,7 @@ export function TopGlassBar() {
           <span className="hidden min-w-0 leading-tight sm:block">
             <span className="block truncate text-[15px] font-bold tracking-[-0.02em] text-ink">COAC Padre Julián Lorente</span>
             <span className="flex items-center gap-1.5 truncate text-xs text-muted">
-              <span className="size-2 rounded-full bg-brand-500" aria-hidden />
+              <span className="size-2 rounded-full bg-acento" aria-hidden />
               Última carga: {periodos.ultima_carga_at ? fmtFecha(periodos.ultima_carga_at) : 'sin cargas'}
             </span>
           </span>
@@ -188,7 +190,7 @@ export function TopGlassBar() {
 
         {!escritorio && hayFiltros && (
           <button type="button" onClick={() => setHoja(true)} className="press glass-control flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold" aria-label="Abrir filtros">
-            <SlidersHorizontal className="size-4 text-brand-600" aria-hidden />
+            <SlidersHorizontal className="size-4 text-acento" aria-hidden />
             <span className="hidden sm:inline">Filtros</span>
           </button>
         )}

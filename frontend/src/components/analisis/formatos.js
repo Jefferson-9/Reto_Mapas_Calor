@@ -10,7 +10,7 @@ export const CLASE_CONTROL =
   'glass-control h-11 w-full min-w-0 rounded-control px-3 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand-400 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-danger/60 disabled:opacity-55'
 
 const INDICES = { indice_oportunidad: 'Índice de oportunidad', indice_fortaleza: 'Índice de fortaleza' }
-export const etiquetaVariable = (v) => INDICES[v] || VARIABLES_CRITERIO.find((x) => x.valor === v)?.etiqueta || INDICADORES[v]?.etiqueta || v
+const etiquetaVariable = (v) => INDICES[v] || VARIABLES_CRITERIO.find((x) => x.valor === v)?.etiqueta || INDICADORES[v]?.etiqueta || v
 export const operador = (op) => OPERADORES_CRITERIO.find((o) => o.valor === op)
 
 export const fmtUmbral = (variable, op, umbral) =>

@@ -23,8 +23,8 @@ const fmtCrudo = (formato, v) => (v == null ? 'Sin datos' : formato === 'pct' ? 
 function ChipBanda({ banda }) {
   const b = BANDAS[banda] || BANDAS.sin_datos
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-semibold text-ink">
-      <span className="size-2.5 rounded-full" style={{ background: b.color }} aria-hidden />
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-ficha px-2.5 py-0.5 text-xs font-semibold text-ink">
+      <span className="size-2.5 rounded-full ring-1 ring-white/70" style={{ background: b.color }} aria-hidden />
       {b.etiqueta}
     </span>
   )
@@ -33,7 +33,7 @@ function ChipBanda({ banda }) {
 /** Etiqueta permanente y visible de los resultados estimados (RF-020.04). */
 function EtiquetaEstimacion({ className = '' }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full bg-[#efeafb] px-2.5 py-1 text-xs font-bold text-[#5b3fa6] ring-1 ring-[#5b3fa6]/20 ${className}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full bg-violeta-50 px-2.5 py-1 text-xs font-bold text-violeta ring-1 ring-violeta/20 ${className}`}>
       <Sparkles className="size-3.5" aria-hidden />
       {ETIQUETA}
     </span>
@@ -110,7 +110,7 @@ export default function Potencial() {
             texto={`${d?.mensaje || 'Aún no se ha ejecutado el análisis.'} Período ${periodoCorto(periodo)}, nivel ${nivel === 'barrio' ? 'barrio' : 'parroquia'}.`}
             accion={
               puede('analisis.ejecutar') && (
-                <Link to="/analisis" className="press glass-control inline-flex min-h-11 items-center gap-2 rounded-control px-4 text-sm font-semibold text-brand-700 hover:bg-white/90">
+                <Link to="/analisis" className="press glass-control inline-flex min-h-11 items-center gap-2 rounded-control px-4 text-sm font-semibold text-enlace hover:bg-velo-2">
                   Ejecutar el análisis <ArrowRight className="size-4" aria-hidden />
                 </Link>
               )
@@ -135,7 +135,7 @@ export default function Potencial() {
                 fallback={<p className="p-6 text-sm">Su navegador no admite WebGL. Consulte la lista de zonas para ver los mismos resultados.</p>}
               />
               <div className="pointer-events-none absolute top-3 left-3 z-10">
-                <EtiquetaEstimacion className="glass-strong pointer-events-auto" />
+                <EtiquetaEstimacion className="glass-strong pointer-events-auto bg-rotulo!" />
               </div>
               <ul className="glass-strong absolute bottom-8 left-3 z-10 flex flex-col gap-1 rounded-2xl px-3 py-2 text-xs" aria-label="Leyenda de bandas">
                 {Object.entries(BANDAS).map(([k, b]) => (

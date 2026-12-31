@@ -92,7 +92,7 @@ export default function Criterios() {
 
       <GlassPanel className="flex flex-col gap-3 p-5 md:flex-row md:items-start md:gap-6 md:p-6">
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-enlace">
             <SlidersHorizontal className="size-5" aria-hidden />
           </span>
           <div className="min-w-0">

@@ -44,7 +44,7 @@ export function ExplicacionZona({ zonaId, periodo, item, alCerrar, conCierre = t
           </p>
         </div>
         {conCierre && (
-          <button type="button" onClick={alCerrar} className="press grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-white/70" aria-label="Cerrar explicación">
+          <button type="button" onClick={alCerrar} className="press grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-velo-2" aria-label="Cerrar explicación">
             <X className="size-5" aria-hidden />
           </button>
         )}
@@ -106,7 +106,7 @@ export function ExplicacionZona({ zonaId, periodo, item, alCerrar, conCierre = t
             <p className="text-xs text-muted">Las categorías se evalúan por prioridad (1 = mayor). Gana la primera cuyas reglas se cumplen todas (Y); un indicador sin datos no cumple la regla.</p>
             <ol className="flex flex-col gap-2">
               {evaluadas.map((c) => (
-                <li key={`${c.categoria_id}-${c.prioridad}`} className={`rounded-card p-3 ${c.cumple ? 'bg-white shadow-sm ring-1 ring-ok/30' : 'glass-inset'}`}>
+                <li key={`${c.categoria_id}-${c.prioridad}`} className={`rounded-card p-3 ${c.cumple ? 'bg-velo-2 ring-1 ring-ok/60' : 'glass-inset'}`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-sm font-semibold text-ink">
                       {c.prioridad}. {c.categoria}
@@ -123,7 +123,7 @@ export function ExplicacionZona({ zonaId, periodo, item, alCerrar, conCierre = t
                   </div>
                   <ul className="mt-2 flex flex-col gap-1.5">
                     {c.reglas.map((r, i) => (
-                      <li key={i} className="flex flex-col gap-1 rounded-xl bg-white/60 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
+                      <li key={i} className="flex flex-col gap-1 rounded-xl bg-velo px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
                         <span className="min-w-0 text-ink-2">
                           {r.etiqueta} <span className="font-semibold text-ink">{operador(r.operador)?.simbolo || r.operador}</span> <span className="tnum">{fmtUmbral(r.variable, r.operador, r.umbral)}</span>
                           <span className="block text-xs text-muted">

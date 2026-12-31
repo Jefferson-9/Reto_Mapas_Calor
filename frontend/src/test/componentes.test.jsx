@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { KpiCard } from '../components/charts/Kpi'
 import { MapLegend } from '../components/maps/MapLegend'
@@ -116,6 +116,24 @@ describe('KPI y leyenda del mapa', () => {
 })
 
 describe('rutas protegidas y navegación', () => {
+  const Ruta = () => <output data-testid="ruta">{useLocation().pathname}</output>
+  /** Monta la barra lateral con medidas simuladas (jsdom no calcula el diseño): 56 px por sección. */
+  const montarBarra = async () => {
+    const { FloatingSidebar } = await import('../components/layout/Navegacion')
+    render(
+      <MemoryRouter initialEntries={['/panel']}>
+        <FloatingSidebar />
+        <Ruta />
+      </MemoryRouter>,
+    )
+    const ul = screen.getByRole('navigation', { name: 'Navegación (íconos)' }).querySelector('ul')
+    const alto = ul.children.length * 56
+    Object.defineProperties(ul, { scrollHeight: { value: alto }, clientHeight: { value: alto } })
+    ul.getBoundingClientRect = () => ({ top: 0, left: 0, right: 76, bottom: alto, width: 76, height: alto })
+    const enCentro = (tipo, i) => fireEvent[tipo](ul.children[i], { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 38, clientY: 56 * i + 28 })
+    return { ul, enCentro }
+  }
+
   it('niega el acceso sin permiso y bloquea funciones condicionadas', async () => {
     const { Protegida } = await import('../app/Protegida')
     fakeAuth.puede.mockReturnValueOnce(false)
@@ -155,5 +173,43 @@ describe('rutas protegidas y navegación', () => {
     expect(screen.getByRole('link', { name: 'Panel: cerrar el menú' })).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByRole('navigation', { name: 'Navegación principal' })).toBeInTheDocument()
     expect(screen.getByLabelText(/Registro de visitas.*no habilitado/)).toBeInTheDocument()
+  })
+
+  it('posarse sobre el centro de un ícono abre el menú y cruzar la barra no', async () => {
+    const { ul, enCentro } = await montarBarra()
+    vi.useFakeTimers()
+    try {
+      enCentro('pointerMove', 1)
+      act(() => vi.advanceTimersByTime(80))
+      fireEvent.pointerLeave(ul.parentElement)
+      act(() => vi.advanceTimersByTime(600))
+      expect(screen.queryByRole('navigation', { name: 'Navegación principal' })).not.toBeInTheDocument()
+      enCentro('pointerMove', 1)
+      act(() => vi.advanceTimersByTime(200))
+      const menu = screen.getByRole('navigation', { name: 'Navegación principal' })
+      expect(screen.getByTestId('ruta')).toHaveTextContent('/panel')
+      // Pasar de la barra al menú lo mantiene abierto
+      fireEvent.pointerLeave(ul.parentElement, { relatedTarget: menu })
+      act(() => vi.advanceTimersByTime(600))
+      expect(screen.getByRole('link', { name: 'Panel: cerrar el menú' })).toHaveAttribute('aria-expanded', 'true')
+      fireEvent.pointerLeave(ul.parentElement, { relatedTarget: document.body })
+      act(() => vi.advanceTimersByTime(600))
+      expect(screen.getByRole('link', { name: 'Panel: abrir el menú' })).toHaveAttribute('aria-expanded', 'false')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('deslizar la gota y soltarla lleva a la sección bajo el cursor', async () => {
+    const { ul, enCentro } = await montarBarra()
+    const destino = ul.querySelectorAll('a')[2].getAttribute('href')
+    enCentro('pointerDown', 0)
+    enCentro('pointerMove', 2)
+    expect(screen.getByTestId('ruta')).toHaveTextContent('/panel')
+    enCentro('pointerUp', 2)
+    expect(screen.getByTestId('ruta')).toHaveTextContent(destino)
+    // El clic que el navegador emite al soltar no debe abrir otra sección
+    fireEvent.click(ul.querySelectorAll('a')[0])
+    expect(screen.getByTestId('ruta')).toHaveTextContent(destino)
   })
 })

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { fmtDecimal, fmtPct, periodoLargo } from '../../utils/format'
 
-export const fmtPuntos = (v) => (v === null || v === undefined ? fmtDecimal(v) : `${fmtDecimal(v)} pts`)
+const fmtPuntos = (v) => (v === null || v === undefined ? fmtDecimal(v) : `${fmtDecimal(v)} pts`)
 export const fmtKpi = (k) => (k.unidad === 'pct' ? fmtPct : fmtPuntos)
 
 const ESTADOS = { cumple: ['verde', 'Cumple'], no_cumple: ['rojo', 'No cumple'], en_curso: ['azul', 'En curso'] }

@@ -1,5 +1,6 @@
 import { LogOut, ShieldCheck } from 'lucide-react'
 import { Chip, GlassButton, GlassPanel } from '../components/glass/Glass'
+import { SelectorApariencia } from '../components/glass/SelectorApariencia'
 import { Ensamblado, EncabezadoPagina } from '../components/layout/Ensamblado'
 import { useAuth } from '../context/AuthContext'
 import { useBarraSuperior } from '../context/FiltrosContext'
@@ -15,7 +16,7 @@ export default function Perfil() {
       <EncabezadoPagina titulo="Mi perfil y sesión" subtitulo="Datos de su cuenta, rol y ámbito de responsabilidad" />
       <div className="grid grid-cols-1 gap-[var(--gap)] lg:grid-cols-3">
         <GlassPanel className="flex flex-col items-center gap-3 p-6 text-center">
-          <span className="grid size-20 place-items-center rounded-full bg-gradient-to-b from-brand-50 to-brand-100 text-2xl font-bold text-brand-700">{iniciales(usuario.nombre_completo)}</span>
+          <span className="grid size-20 place-items-center rounded-full bg-gradient-to-b from-brand-50 to-brand-100 text-2xl font-bold text-enlace">{iniciales(usuario.nombre_completo)}</span>
           <div>
             <h2 className="text-xl font-bold">{usuario.nombre_completo}</h2>
             <p className="text-sm text-muted">@{usuario.username}</p>
@@ -58,6 +59,9 @@ export default function Perfil() {
             ))}
           </ul>
           <p className="mt-4 text-xs text-muted">La autorización se valida en el servidor en cada solicitud. Si un administrador cambia su rol o ámbito, los nuevos permisos rigen desde su siguiente acceso.</p>
+        </GlassPanel>
+        <GlassPanel className="p-6 lg:col-span-3">
+          <SelectorApariencia />
         </GlassPanel>
       </div>
     </Ensamblado>

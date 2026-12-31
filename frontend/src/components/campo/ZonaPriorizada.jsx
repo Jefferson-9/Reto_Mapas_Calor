@@ -36,9 +36,9 @@ export function TarjetaZona({ item, activa = false, alElegir, marcada, alMarcar 
           <Casilla checked={Boolean(marcada)} onChange={() => alMarcar(item.zona.id)} etiqueta={`Incluir ${item.zona.nombre} en la ruta`} />
         </div>
       )}
-      <button type="button" onClick={alElegir ? () => alElegir(item.zona.id) : undefined} disabled={!alElegir} aria-pressed={alElegir ? activa : undefined} className="press min-w-0 flex-1 rounded-2xl p-2 text-left hover:bg-white/50 disabled:cursor-default">
+      <button type="button" onClick={alElegir ? () => alElegir(item.zona.id) : undefined} disabled={!alElegir} aria-pressed={alElegir ? activa : undefined} className="press min-w-0 flex-1 rounded-2xl p-2 text-left hover:bg-velo disabled:cursor-default">
         <div className="flex items-start gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-sm font-bold text-ink-2 shadow-sm" aria-label={`Prioridad ${item.orden}`}>
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ficha text-sm font-bold text-ink" aria-label={`Prioridad ${item.orden}`}>
             {item.orden}
           </span>
           <div className="min-w-0 flex-1">
@@ -63,11 +63,11 @@ export function TarjetaZona({ item, activa = false, alElegir, marcada, alMarcar 
 }
 
 /** Explicación de la prioridad de una zona: reglas evaluadas por categoría (RF-015.03). */
-export function MotivoPrioridad({ zonaId, periodo }) {
+function MotivoPrioridad({ zonaId, periodo }) {
   const { data, error, cargando, recargar } = useApi((s) => campoApi.explicacion(zonaId, periodo, s), [zonaId, periodo])
   if (error) return <ErrorState error={error} alReintentar={recargar} compacto />
   if (cargando || !data) return <LoadingState filas={3} alto="h-14" />
-  if (data.sin_datos) return <p className="rounded-card bg-white/60 p-3 text-sm text-ink-2">{data.mensaje || `Sin datos para ${periodoCorto(periodo)}.`}</p>
+  if (data.sin_datos) return <p className="rounded-card bg-velo p-3 text-sm text-ink-2">{data.mensaje || `Sin datos para ${periodoCorto(periodo)}.`}</p>
   const evaluadas = data.explicacion?.evaluadas || []
   const ganadora = data.explicacion?.categoria
   if (data.explicacion?.matriz)
@@ -100,7 +100,7 @@ export function MotivoPrioridad({ zonaId, periodo }) {
       </p>
       <ol className="flex flex-col gap-2">
         {evaluadas.map((c) => (
-          <li key={c.categoria_id ?? c.categoria} className={cx('rounded-2xl p-3', c.cumple ? 'bg-white/85 ring-2 ring-ok/30' : 'bg-white/50')}>
+          <li key={c.categoria_id ?? c.categoria} className={cx('rounded-2xl p-3', c.cumple ? 'bg-velo-2 ring-2 ring-ok/30' : 'bg-velo')}>
             <p className="flex items-center justify-between gap-2 text-sm font-semibold text-ink">
               <span className="truncate">
                 {c.prioridad}. {c.categoria}
@@ -142,7 +142,7 @@ export function DetalleZonaAsignada({ item, periodo, alCerrar, acciones, encabez
           {encabezado && <h2 className="text-lg font-bold">{item.zona.nombre}</h2>}
         </div>
         {alCerrar && (
-          <button type="button" onClick={alCerrar} className="press -mr-1 grid size-11 shrink-0 place-items-center rounded-full hover:bg-white/70" aria-label="Cerrar detalle">
+          <button type="button" onClick={alCerrar} className="press -mr-1 grid size-11 shrink-0 place-items-center rounded-full hover:bg-velo-2" aria-label="Cerrar detalle">
             <X className="size-5" />
           </button>
         )}
@@ -153,7 +153,7 @@ export function DetalleZonaAsignada({ item, periodo, alCerrar, acciones, encabez
         <UltimaVisita visitas={item.visitas} />
       </div>
       {item.sin_datos || !ind ? (
-        <p className="rounded-card bg-white/60 p-3 text-sm text-ink-2">Sin datos para {periodoCorto(periodo)} en esta zona.</p>
+        <p className="rounded-card bg-velo p-3 text-sm text-ink-2">Sin datos para {periodoCorto(periodo)} en esta zona.</p>
       ) : (
         <dl className="grid grid-cols-2 gap-2">
           {[
@@ -175,7 +175,7 @@ export function DetalleZonaAsignada({ item, periodo, alCerrar, acciones, encabez
         <h3 className="text-sm font-bold text-ink">¿Por qué tiene esta prioridad?</h3>
         <MotivoPrioridad zonaId={item.zona.id} periodo={periodo} />
       </section>
-      {acciones && <div className="flex flex-wrap gap-2 border-t border-white/70 pt-3">{acciones}</div>}
+      {acciones && <div className="flex flex-wrap gap-2 border-t border-linea pt-3">{acciones}</div>}
     </div>
   )
 }

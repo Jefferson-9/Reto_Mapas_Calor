@@ -20,7 +20,7 @@ export function RevisionRuta({ ruta }) {
   const quien = `${ruta.revisada_por} · ${fmtFecha(ruta.revisada_en)}`
   if (ruta.estado !== 'devuelta') return <p className="text-xs text-muted">Aprobada por {quien}</p>
   return (
-    <div className="flex items-start gap-2 rounded-card bg-[#fbe9e5] px-4 py-3 text-sm text-danger-ink">
+    <div className="flex items-start gap-2 rounded-card bg-danger-50 px-4 py-3 text-sm text-danger-ink">
       <MessageSquareWarning className="mt-0.5 size-4 shrink-0" aria-hidden />
       <div className="min-w-0">
         <p className="font-semibold break-words">{ruta.motivo_devolucion}</p>
