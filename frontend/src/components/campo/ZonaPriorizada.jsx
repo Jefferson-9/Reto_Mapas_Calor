@@ -63,7 +63,7 @@ export function TarjetaZona({ item, activa = false, alElegir, marcada, alMarcar 
 }
 
 /** Explicación de la prioridad de una zona: reglas evaluadas por categoría (RF-015.03). */
-export function MotivoPrioridad({ zonaId, periodo }) {
+function MotivoPrioridad({ zonaId, periodo }) {
   const { data, error, cargando, recargar } = useApi((s) => campoApi.explicacion(zonaId, periodo, s), [zonaId, periodo])
   if (error) return <ErrorState error={error} alReintentar={recargar} compacto />
   if (cargando || !data) return <LoadingState filas={3} alto="h-14" />

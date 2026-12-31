@@ -31,7 +31,6 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const reducido = useReducedMotion();
-  const vidrioMarco = useVidrio();
   const vidrioForm = useVidrio(true);
   const [error, setError] = useState(null);
   const [ver, setVer] = useState(false);
@@ -80,7 +79,7 @@ export default function Login() {
             className="pointer-events-none absolute inset-0 bg-cover bg-center"
             style={{
               backgroundImage:
-                "linear-gradient(180deg, rgb(8 42 82 / 0.08) 10%, rgb(8 42 82 / 0.15) 45%, rgb(8 42 82 / 0.68) 100%), url('/login-territorio.jpg')",
+                "linear-gradient(180deg, rgb(8 42 82 / 0.08) 10%, rgb(8 42 82 / 0.15) 45%, rgb(8 42 82 / 0.68) 100%), url('/login-territorio.webp')",
             }}
           />
           <div
@@ -91,8 +90,8 @@ export default function Login() {
             aria-hidden="true"
             className="pointer-events-none absolute -bottom-16 -left-24 size-72 rounded-full bg-sun-300/25 blur-3xl"
           />
-          {/* La foto se ve tal cual: el vidrio solo esmerila y dobla sus bordes */}
-          <span ref={vidrioMarco} className="vidrio-marco" aria-hidden="true" />
+          {/* La foto se ve tal cual: el vidrio solo esmerila sus bordes */}
+          <span className="vidrio-marco" aria-hidden="true" />
           <span className="vidrio-canto" aria-hidden="true" />
 
           {/* Decorativo: el formulario ya lleva el logo con su texto alternativo */}

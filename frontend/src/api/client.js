@@ -103,7 +103,7 @@ async function parse(r) {
   return null
 }
 
-export async function request(path, { method = 'GET', body, params, signal, headers = {}, cacheTtl = 0, raw = false, reintento = true } = {}) {
+async function request(path, { method = 'GET', body, params, signal, headers = {}, cacheTtl = 0, raw = false, reintento = true } = {}) {
   const url = BASE + path + qs(params)
   if (method === 'GET' && cacheTtl > 0) {
     const hit = cacheGet(url)

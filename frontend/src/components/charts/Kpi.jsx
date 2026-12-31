@@ -5,7 +5,7 @@ import { SIN_DATOS } from '../../utils/format'
 import { Chip, GlassCard, Skeleton } from '../glass/Glass'
 
 /** Valor que interpola hasta el definitivo sin retrasar su lectura (el valor final queda en aria-label). */
-export function AnimatedKPI({ valor, formato, className = '' }) {
+function AnimatedKPI({ valor, formato, className = '' }) {
   const ref = useRef(null)
   const previo = useRef(null)
   const reducido = useReducedMotion()
@@ -34,7 +34,7 @@ export function AnimatedKPI({ valor, formato, className = '' }) {
   )
 }
 
-export function Sparkline({ datos, clave, color = 'var(--grafico-azul)' }) {
+function Sparkline({ datos, clave, color = 'var(--grafico-azul)' }) {
   const reducido = useReducedMotion()
   const id = `sp-${clave}`
   if (!datos?.length) return null

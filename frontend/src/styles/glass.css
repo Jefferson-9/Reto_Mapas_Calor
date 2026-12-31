@@ -85,6 +85,13 @@ input:is([type='checkbox'], [type='radio']) {
 [data-refracta] {
   --borroso: var(--vidrio-nitido);
 }
+/* Vacía mientras la página se desplaza: anula la refracción de todas las piezas, salvo la lente de las barras */
+:root[data-desplaza] {
+  --doblez: ;
+}
+.lente {
+  --doblez: initial;
+}
 .glass-bar,
 .vidrio-denso {
   --tinte: var(--vidrio-tinte-barra);
@@ -103,15 +110,12 @@ input:is([type='checkbox'], [type='radio']) {
 .vidrio-logo img {
   filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.9)) drop-shadow(0 0 7px rgb(255 255 255 / 0.75));
 }
-/* Marco de una foto: no la tapa, solo dobla los bordes como el canto de un cristal */
+/* Marco de una foto: no la tapa, solo ilumina los bordes como el canto de un cristal */
 .vidrio-marco {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  --vidrio-luz: 1;
-  --borroso: 0px;
-  --canto: 9; /* ancho en px del borde que dobla la luz (26 en las demás piezas) */
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.35),
     inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 0.85),

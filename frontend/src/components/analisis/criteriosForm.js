@@ -124,7 +124,7 @@ export const aPayload = (v) => ({
 })
 
 /** «categorias[0].reglas[1].umbral» (servidor) → «categorias.0.reglas.1.umbral» (formulario). */
-export const rutaFormulario = (campo) => String(campo || '').replace(/\[(\d+)\]/g, '.$1')
+const rutaFormulario = (campo) => String(campo || '').replace(/\[(\d+)\]/g, '.$1')
 
 /** Errores del servidor [{campo, mensaje}] → {ruta: mensaje} (el primero por ruta). */
 export const mapaErrores = (errores = []) => {

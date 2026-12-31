@@ -137,7 +137,7 @@ export function crearVidrio(elemento, { borde, fuerza, radio, zoom = 1, dispersi
           : `<feDisplacementMap in="SourceGraphic" in2="m" scale="${escala}" xChannelSelector="R" yChannelSelector="G"/>`) +
         '</filter>'
       elemento.dataset.refracta = ''
-      elemento.style.backdropFilter = `${antes} url(#${id}) ${despues}`.trim()
+      elemento.style.backdropFilter = `${antes} var(--doblez, url(#${id})) ${despues}`.trim()
     },
     destruir() {
       svg.remove()
@@ -147,11 +147,22 @@ export function crearVidrio(elemento, { borde, fuerza, radio, zoom = 1, dispersi
   }
 }
 
-const AREA_MAXIMA = 3_000_000 // px: por encima, la tabla es tan larga que el filtro pesa más de lo que aporta
+// Cualquier cambio en pantalla recalcula la refracción de todas las piezas a la vista, y cuesta según su área
+const AREA_MAXIMA = 250_000 // px: por encima (gráficos, tablas, mapa) queda solo el difuminado, donde el borde doblado apenas se nota
+const REPOSO_MS = 140
+
+let finDesplazamiento = 0
+/** Mientras algo se desplaza la refracción se pausa (`data-desplaza`, ver `styles/glass.css`): en movimiento no se distingue y el cuadro tarda la quinta parte. */
+function alDesplazar() {
+  clearTimeout(finDesplazamiento)
+  document.documentElement.dataset.desplaza = ''
+  finDesplazamiento = setTimeout(() => delete document.documentElement.dataset.desplaza, REPOSO_MS)
+}
 
 /** Refracción de una pieza de vidrio (tarjeta, barra superior, menú o ventana), en una sola pasada: separar los colores (`dispersion`) duplica el tiempo por cuadro al desplazarse. Solo en pantallas de escritorio: en teléfonos queda el difuminado del CSS, más ligero. */
 export function instalarVidrio(el) {
   if (!hayRefraccion() || !window.matchMedia('(min-width: 768px) and (pointer: fine)').matches) return undefined
+  document.addEventListener('scroll', alDesplazar, { capture: true, passive: true }) // el navegador ignora los registros repetidos
   let vidrio = null
   let espera = 0
   const ajustar = () => {
@@ -165,8 +176,7 @@ export function instalarVidrio(el) {
     }
     if (!vidrio) {
       const estilo = getComputedStyle(el)
-      const borde = Number(estilo.getPropertyValue('--canto')) || 26
-      vidrio = crearVidrio(el, { radio: Math.min(40, Math.round(parseFloat(estilo.borderTopLeftRadius)) || 22), borde, fuerza: Math.round(borde * 1.3), dispersion: 0 })
+      vidrio = crearVidrio(el, { radio: Math.min(40, Math.round(parseFloat(estilo.borderTopLeftRadius)) || 22), borde: 26, fuerza: 34, dispersion: 0 })
     }
     vidrio.medir(w, h)
   }

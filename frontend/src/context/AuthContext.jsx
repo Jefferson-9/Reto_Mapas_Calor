@@ -29,7 +29,8 @@ export function AuthProvider({ children }) {
   const minutos = useRef(15)
   const timer = useRef(null)
   const usuarioRef = useRef(null)
-  useEffect(() => {
+  // Antes de pintar: un clic inmediato ya encuentra al usuario
+  useLayoutEffect(() => {
     usuarioRef.current = usuario
   }, [usuario])
 

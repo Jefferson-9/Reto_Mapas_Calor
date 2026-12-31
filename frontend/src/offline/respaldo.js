@@ -2,7 +2,7 @@
 // Imitan la forma de las respuestas de la API para que las pantallas de campo no necesiten ramas especiales.
 
 const VACIO = { type: 'FeatureCollection', features: [] }
-export const AVISO_APROXIMADO = 'Validación aproximada sin conexión: el servidor la confirmará al sincronizar'
+const AVISO_APROXIMADO = 'Validación aproximada sin conexión: el servidor la confirmará al sincronizar'
 
 const itemsZonas = (p) => p?.mis_zonas?.items || []
 
@@ -44,7 +44,7 @@ export function sugerirOrden(p, zonaIds) {
 const ACTIVOS = new Set(['pendiente', 'enviando', 'rechazado'])
 
 /** Ruta creada sin conexión, con la forma de una ruta del servidor. */
-export function rutaLocal(p, item) {
+function rutaLocal(p, item) {
   const por = new Map(itemsZonas(p).map((i) => [i.zona.id, i.zona]))
   return {
     id: `local-${item.client_uuid}`,

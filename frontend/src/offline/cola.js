@@ -6,7 +6,7 @@
 
 export const ESTADOS = Object.freeze({ PENDIENTE: 'pendiente', ENVIANDO: 'enviando', SINCRONIZADO: 'sincronizado', RECHAZADO: 'rechazado' })
 export const TIPOS = Object.freeze(['prospecto', 'ruta', 'visita'])
-export const TAM_LOTE = 50
+const TAM_LOTE = 50
 // Los sincronizados se muestran un rato («Sincronizado») y luego se borran del dispositivo (minimización)
 export const RETENCION_SINCRONIZADOS_MS = 15 * 60 * 1000
 

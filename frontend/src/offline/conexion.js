@@ -18,7 +18,7 @@ export const useEnLinea = () => useSyncExternalStore(suscribirRed, enLineaAhora,
 export const useEstadoOffline = () => useSyncExternalStore(suscribir, obtenerEstado, obtenerEstado)
 
 // Destinos que funcionan sin conexión (sección 20.1); el resto muestra «Requiere conexión»
-export const RUTAS_SIN_CONEXION = ['/mis-zonas', '/rutas', '/prospectos', '/visitas', '/perfil']
+const RUTAS_SIN_CONEXION = ['/mis-zonas', '/rutas', '/prospectos', '/visitas', '/perfil']
 export const funcionaSinConexion = (ruta) => RUTAS_SIN_CONEXION.some((r) => ruta === r || ruta.startsWith(`${r}/`))
 
 export const PERMISOS_CAMPO = ['zonas.propias', 'prospectos.registrar', 'rutas.gestionar', 'visitas.registrar']
