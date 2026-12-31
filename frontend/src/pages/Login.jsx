@@ -14,9 +14,10 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { z } from "zod";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo-blanco.png";
 import { GlassButton, GlassPanel } from "../components/glass/Glass";
 import { useAuth } from "../context/AuthContext";
+import { useVidrio } from "../hooks/useVidrio";
 import { spring } from "../utils/motion";
 
 const esquema = z.object({
@@ -29,6 +30,8 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const reducido = useReducedMotion();
+  const vidrioMarco = useVidrio();
+  const vidrioForm = useVidrio(true);
   const [error, setError] = useState(null);
   const [ver, setVer] = useState(false);
   const {
@@ -87,15 +90,17 @@ export default function Login() {
             aria-hidden="true"
             className="pointer-events-none absolute -bottom-16 -left-24 size-72 rounded-full bg-sun-300/25 blur-3xl"
           />
+          {/* La foto se ve tal cual: el vidrio solo esmerila y dobla sus bordes */}
+          <span ref={vidrioMarco} className="vidrio-marco" aria-hidden="true" />
+          <span className="vidrio-canto" aria-hidden="true" />
 
           {/* Decorativo: el formulario ya lleva el logo con su texto alternativo */}
           <GlassPanel
             as="div"
             pieza={false}
             specular
-            className="relative z-10 w-fit max-w-full px-6 py-2.5 shadow-lg sm:px-7"
-            // Vidrio más claro que el habitual: sobre la foto oscura el azul del logo no se leería
-            style={{ borderRadius: "9999px", background: "rgb(255 255 255 / 0.8)" }}
+            className="relative z-10 w-fit max-w-full px-6 py-2.5 sm:px-7"
+            style={{ borderRadius: "9999px" }}
           >
             <img src={logo} alt="" className="h-11 w-auto sm:h-[52px]" />
           </GlassPanel>
@@ -106,12 +111,12 @@ export default function Login() {
             specular
             className="relative z-10 w-full max-w-[610px] p-5 shadow-xl sm:p-7 lg:p-8"
           >
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-700">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-enlace">
               Inteligencia territorial
             </p>
-            <h2 className="display mt-3 text-3xl font-extrabold leading-tight text-brand-900 sm:text-4xl xl:text-[40px]">
+            <h2 className="display mt-3 text-3xl font-extrabold leading-tight text-ink sm:text-4xl xl:text-[40px]">
               Decida dónde actuar,
-              <span className="block text-brand-700">
+              <span className="block text-enlace">
                 <span className="border-b-4 border-sun-400">
                   barrio por barrio.
                 </span>
@@ -135,7 +140,7 @@ export default function Login() {
                   <span className="grid size-9 place-items-center rounded-control bg-gradient-to-b from-brand-500 to-brand-700 text-white shadow-sm">
                     <Icono className="size-[18px]" aria-hidden />
                   </span>
-                  <span className="text-xs font-semibold text-brand-900 sm:text-[13px]">
+                  <span className="text-xs font-semibold text-ink sm:text-[13px]">
                     {titulo}
                   </span>
                 </div>
@@ -146,11 +151,12 @@ export default function Login() {
 
         <div className="order-1 grid min-w-0 place-items-center lg:order-2">
           <motion.main
+            ref={vidrioForm}
             initial={
               reducido ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.98 }
             }
             animate={{ opacity: 1, y: 0, scale: 1, transition: spring }}
-            className="glass-strong w-full max-w-[420px] rounded-panel p-6 sm:p-8"
+            className="glass specular w-full max-w-[420px] rounded-panel p-6 sm:p-8"
           >
             <div className="flex flex-col items-center gap-4 text-center">
               <img
@@ -248,7 +254,7 @@ export default function Login() {
               {error && (
                 <p
                   role="alert"
-                  className="rounded-card bg-[#fbe9e5] px-4 py-3 text-sm font-medium text-danger-ink"
+                  className="rounded-card bg-danger-50 px-4 py-3 text-sm font-medium text-danger-ink"
                 >
                   {error}
                 </p>

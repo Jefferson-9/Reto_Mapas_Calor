@@ -77,7 +77,7 @@ export function SelectorZonas({ abierto, alCerrar, zonas, cargando, error, alRei
                   return (
                     <label
                       key={z.id}
-                      className={`press flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-400 ${marcada ? 'bg-white font-semibold text-brand-700 shadow-sm' : 'text-ink hover:bg-white/60'} ${lleno && !marcada ? 'opacity-55' : ''}`}
+                      className={`press flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-400 ${marcada ? 'bg-white font-semibold text-enlace shadow-sm' : 'text-ink hover:bg-velo'} ${lleno && !marcada ? 'opacity-55' : ''}`}
                     >
                       <input type="checkbox" className="sr-only" checked={marcada} disabled={lleno && !marcada} onChange={() => alternar(z.id)} />
                       <span className={`grid size-5 shrink-0 place-items-center rounded-md ring-1 ${marcada ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white ring-ink/20'}`} aria-hidden>

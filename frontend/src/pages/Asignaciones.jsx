@@ -110,7 +110,7 @@ function ModalAsignar({ abierto, alCerrar, oficial, asignadas, alAsignado }) {
             {filtradas.map((z) => {
               const ya = asignadas.has(z.id)
               return (
-                <li key={z.id} className={`flex items-center gap-1 rounded-2xl pr-3 ${marcadas.has(z.id) ? 'bg-white/85' : 'hover:bg-white/50'}`}>
+                <li key={z.id} className={`flex items-center gap-1 rounded-2xl pr-3 ${marcadas.has(z.id) ? 'bg-velo-2' : 'hover:bg-velo'}`}>
                   <Casilla checked={ya || marcadas.has(z.id)} disabled={ya} onChange={() => alternar(z.id)} etiqueta={`${z.nombre}${ya ? ' (ya asignada)' : ''}`} />
                   <span className="min-w-0 flex-1 py-2">
                     <span className="block truncate text-sm font-semibold text-ink">{z.nombre}</span>
@@ -217,8 +217,8 @@ export default function Asignaciones() {
                   const n = conteo.get(o.id) || 0
                   return (
                     <li key={o.id}>
-                      <button type="button" onClick={() => elegir(o.id)} aria-pressed={activo} className={`press flex min-h-14 w-full items-center gap-3 rounded-card p-3 text-left ${activo ? 'bg-white shadow-[0_8px_20px_-12px_rgb(16_34_61/0.45)] ring-2 ring-brand-400' : 'glass-inset hover:bg-white/70'}`}>
-                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-bold text-brand-700">{iniciales(o.nombre_completo) || <UserRound className="size-4" aria-hidden />}</span>
+                      <button type="button" onClick={() => elegir(o.id)} aria-pressed={activo} className={`press flex min-h-14 w-full items-center gap-3 rounded-card p-3 text-left ${activo ? 'bg-velo-2 ring-2 ring-brand-400' : 'glass-inset hover:bg-velo-2'}`}>
+                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-bold text-enlace">{iniciales(o.nombre_completo) || <UserRound className="size-4" aria-hidden />}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold text-ink">{o.nombre_completo}</span>
                           <span className="block truncate text-xs text-muted">{[o.cargo, o.agencia?.nombre].filter(Boolean).join(' · ') || o.username}</span>

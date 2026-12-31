@@ -51,7 +51,7 @@ export function AppShell() {
       <main
         id="contenido"
         tabIndex={-1}
-        className="mx-auto w-full max-w-[1680px] px-3 pt-[calc(64px+24px+var(--safe-top))] pb-[calc(96px+var(--safe-bottom))] outline-none md:pt-[calc(var(--bar-h)+32px)] md:pr-4 md:pb-8 md:pl-[calc(var(--rail-w)+32px)]"
+        className="oscuro mx-auto w-full max-w-[1680px] px-3 pt-[calc(64px+24px+var(--safe-top))] pb-[calc(96px+var(--safe-bottom))] outline-none md:pt-[calc(var(--bar-h)+32px)] md:pr-4 md:pb-8 md:pl-[calc(var(--rail-w)+32px)]"
       >
         <ContenidoAnimado />
       </main>

@@ -21,8 +21,8 @@ export function crearGota({ barra, lista, gota, fondo, lente, vertical, reposo, 
   const crecido = Array(n).fill(0)
   const real = hayRefraccion()
   const [anchoLente, altoLente] = vertical ? [alzada[1], alzada[0]] : alzada
-  const vidrioFondo = real && crearVidrio(fondo, { borde: 24, fuerza: 42, antes: vertical ? 'blur(0.6px)' : 'blur(2px)', despues: 'saturate(1.12)' })
-  const vidrioLente = real && crearVidrio(lente, { borde: 18, fuerza: 9, zoom: aumento, dispersion: 0.022, densidad: 2, despues: 'blur(0.35px) brightness(1.1)' })
+  const vidrioFondo = real && crearVidrio(fondo, { borde: 24, fuerza: 42 })
+  const vidrioLente = real && crearVidrio(lente, { borde: 18, fuerza: 9, zoom: aumento, dispersion: 0.022, densidad: 2, antes: '', despues: 'blur(0.35px) brightness(1.1)' })
   if (real) {
     lente.style.width = `${anchoLente}px`
     lente.style.height = `${altoLente}px`

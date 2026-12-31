@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { api, cacheClear, onSesion, restaurarSesion, setAccessToken, ultimoFalloSesion } from '../api/client'
 import { almacenCola, borrarPaquete, borrarTodo, guardarMeta, leerMeta } from '../offline/almacen'
 import { activar as activarOffline, desactivar as desactivarOffline } from '../offline/servicio'
@@ -32,6 +32,12 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     usuarioRef.current = usuario
   }, [usuario])
+
+  // Nivel de vidrio de la cuenta (valores en styles/glass.css); sin sesión rige el equilibrado
+  const vidrio = usuario?.vidrio || 'equilibrado'
+  useLayoutEffect(() => {
+    document.documentElement.dataset.vidrio = vidrio
+  }, [vidrio])
 
   const cargarParametros = useCallback(async () => {
     try {
@@ -188,6 +194,19 @@ export function AuthProvider({ children }) {
     [aplicarSesion],
   )
 
+  /** Cambia el nivel de vidrio al instante y lo guarda en la cuenta; si no se pudo guardar, vuelve al anterior. */
+  const guardarVidrio = useCallback(async (valor) => {
+    const { id, vidrio: anterior } = usuarioRef.current
+    const poner = (v) => setUsuario((u) => (u?.id === id ? { ...u, vidrio: v } : u))
+    poner(valor)
+    try {
+      await api.patch('/auth/me/', { vidrio: valor })
+    } catch (e) {
+      poner(anterior)
+      throw e
+    }
+  }, [])
+
   /** Cierre de sesión pedido por el usuario: borra TODO lo local (la confirmación por pendientes la hace la capa offline). */
   const logout = useCallback(
     async (mensaje) => {
@@ -230,8 +249,8 @@ export function AuthProvider({ children }) {
   const puede = useCallback((...permisos) => Boolean(usuario && permisos.some((p) => usuario.permisos?.includes(p))), [usuario])
 
   const valor = useMemo(
-    () => ({ usuario, parametros, iniciando, aviso, setAviso, login, logout, puede, recargarParametros: cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir, minutos }),
-    [usuario, parametros, iniciando, aviso, login, logout, puede, cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir],
+    () => ({ usuario, parametros, iniciando, aviso, setAviso, login, logout, guardarVidrio, puede, recargarParametros: cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir, minutos }),
+    [usuario, parametros, iniciando, aviso, login, logout, guardarVidrio, puede, cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir],
   )
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
 }

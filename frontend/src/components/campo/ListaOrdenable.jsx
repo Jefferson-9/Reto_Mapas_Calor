@@ -8,7 +8,7 @@ function Fila({ id, indice, total, nombre, contenido, mover, alQuitar }) {
     <Reorder.Item as="li" value={id} dragListener={false} dragControls={controles} className="glass-inset flex items-center gap-1 rounded-card p-1.5 pl-1">
       <span
         onPointerDown={(e) => controles.start(e)}
-        className="hidden size-11 shrink-0 cursor-grab touch-none place-items-center rounded-full text-muted hover:bg-white/60 active:cursor-grabbing sm:grid"
+        className="hidden size-11 shrink-0 cursor-grab touch-none place-items-center rounded-full text-muted hover:bg-velo active:cursor-grabbing sm:grid"
         title="Arrastre para reordenar"
         aria-hidden
       >
@@ -18,14 +18,14 @@ function Fila({ id, indice, total, nombre, contenido, mover, alQuitar }) {
         {indice + 1}
       </span>
       <div className="min-w-0 flex-1 px-1">{contenido}</div>
-      <button type="button" onClick={() => mover(indice, -1)} disabled={indice === 0} className="press grid size-11 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-white/70 disabled:opacity-35" aria-label={`Subir ${nombre} (parada ${indice + 1} de ${total})`}>
+      <button type="button" onClick={() => mover(indice, -1)} disabled={indice === 0} className="press grid size-11 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-velo-2 disabled:opacity-35" aria-label={`Subir ${nombre} (parada ${indice + 1} de ${total})`}>
         <ArrowUp className="size-4" aria-hidden />
       </button>
-      <button type="button" onClick={() => mover(indice, 1)} disabled={indice === total - 1} className="press grid size-11 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-white/70 disabled:opacity-35" aria-label={`Bajar ${nombre} (parada ${indice + 1} de ${total})`}>
+      <button type="button" onClick={() => mover(indice, 1)} disabled={indice === total - 1} className="press grid size-11 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-velo-2 disabled:opacity-35" aria-label={`Bajar ${nombre} (parada ${indice + 1} de ${total})`}>
         <ArrowDown className="size-4" aria-hidden />
       </button>
       {alQuitar && (
-        <button type="button" onClick={() => alQuitar(id)} className="press grid size-11 shrink-0 place-items-center rounded-full text-danger-ink hover:bg-white/70" aria-label={`Quitar ${nombre} de la ruta`}>
+        <button type="button" onClick={() => alQuitar(id)} className="press grid size-11 shrink-0 place-items-center rounded-full text-danger-ink hover:bg-velo-2" aria-label={`Quitar ${nombre} de la ruta`}>
           <Trash2 className="size-4" aria-hidden />
         </button>
       )}

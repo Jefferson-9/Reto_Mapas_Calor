@@ -21,7 +21,7 @@ const MAX_ZONAS = 10
 const MIN_PERIODOS = 2
 const MAX_PERIODOS = 12
 const INDICADORES_INICIALES = ['total_creditos', 'creditos_atrasados', 'tasa_morosidad']
-const PALETA = ['#1f70c4', '#e0a526', '#8f5bd6', '#2e9e6b', '#c8341c', '#0b8a9a', '#d9631f', '#5b6b85', '#b84d8f', '#6c8f1f']
+const PALETA = Array.from({ length: 10 }, (_, i) => `var(--serie-${i + 1})`)
 const MONTOS = ['monto_cartera', 'saldo_vencido', 'potencial_colocacion']
 const ejeY = (ind) => (MONTOS.includes(ind) ? fmtUSDCompacto : ind.endsWith('_pct') || ind === 'tasa_morosidad' ? (v) => `${v}%` : fmtEntero)
 
@@ -32,7 +32,7 @@ function Alternar({ activo, onClick, children, deshabilitado }) {
       onClick={onClick}
       disabled={deshabilitado}
       aria-pressed={activo}
-      className={`press inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${activo ? 'bg-white font-semibold text-brand-700 shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : 'glass-control text-ink-2 hover:text-ink'}`}
+      className={`press inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${activo ? 'bg-white font-semibold text-enlace shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : 'glass-control text-ink-2 hover:text-ink'}`}
     >
       {activo && <Check className="size-4" aria-hidden />}
       {children}
@@ -129,9 +129,9 @@ function BloqueIndicador({ indicador, datos, colores, reducido }) {
       <div className="mt-3 h-[240px]">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={serie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="rgba(16,34,61,0.07)" />
-            <XAxis dataKey="periodo" tickFormatter={periodoCorto} tick={{ fontSize: 12, fill: '#3b4c66' }} tickLine={false} axisLine={false} />
-            <YAxis tickFormatter={ejeY(indicador)} tick={{ fontSize: 11, fill: '#55657d' }} tickLine={false} axisLine={false} width={64} />
+            <CartesianGrid vertical={false} stroke="var(--grafico-rejilla)" />
+            <XAxis dataKey="periodo" tickFormatter={periodoCorto} tick={{ fontSize: 12, fill: 'var(--color-ink-2)' }} tickLine={false} axisLine={false} />
+            <YAxis tickFormatter={ejeY(indicador)} tick={{ fontSize: 11, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} width={64} />
             <Tooltip content={<ChartTooltip formatos={formatos} etiquetaX={periodoCorto} />} />
             {datos.zonas.map((z) => (
               <Line
@@ -218,7 +218,7 @@ export default function Comparar() {
               <span key={id} className="glass-inset inline-flex min-h-11 items-center gap-2 rounded-full py-1 pr-1 pl-3 text-sm font-semibold text-ink">
                 <span className="size-2.5 rounded-full" style={{ background: colores[id] }} aria-hidden />
                 {porId[id]?.nombre || `Zona ${id}`}
-                <button type="button" onClick={() => quitarZona(id)} className="press grid size-9 place-items-center rounded-full text-muted hover:bg-white hover:text-ink" aria-label={`Quitar ${porId[id]?.nombre || 'zona'}`}>
+                <button type="button" onClick={() => quitarZona(id)} className="press grid size-9 place-items-center rounded-full text-muted hover:bg-velo-2 hover:text-ink" aria-label={`Quitar ${porId[id]?.nombre || 'zona'}`}>
                   <X className="size-4" aria-hidden />
                 </button>
               </span>
@@ -270,7 +270,7 @@ export default function Comparar() {
 
       <GlassCard className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between md:p-5">
         <p className="flex items-start gap-3 text-sm text-ink-2">
-          <MapPinned className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden />
+          <MapPinned className="mt-0.5 size-5 shrink-0 text-acento" aria-hidden />
           <span>
             Para ver en el mapa cómo cambiaron los pagos atrasados entre dos períodos, use la variable <strong className="text-ink">«Variación de pagos atrasados»</strong>.
           </span>

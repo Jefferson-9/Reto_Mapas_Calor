@@ -28,13 +28,11 @@ export function instalarBrillo(el, suavizado = 0.18) {
     }
     s.activo = true
     el.dataset.spec = 'on'
-    el.style.willChange = 'opacity'
     if (!s.raf) s.raf = requestAnimationFrame(paso)
   }
   const apagar = () => {
     s.activo = false
     delete el.dataset.spec
-    el.style.willChange = ''
   }
   const enter = (e) => e.pointerType !== 'touch' && encender(e)
   const move = (e) => s.activo && objetivo(e)

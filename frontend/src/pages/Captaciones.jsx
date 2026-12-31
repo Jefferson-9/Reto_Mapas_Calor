@@ -17,8 +17,8 @@ import { analiticaApi } from '../features/analitica/api'
 import { useApi } from '../hooks/useApi'
 import { fmtDecimal, fmtEntero, fmtPct, fmtUSD, fmtUSDCompacto, fmtUSDEntero, periodoCorto, periodoLargo } from '../utils/format'
 
-const AZUL = '#0069b2'
-const ORO = '#e0a526'
+const AZUL = 'var(--grafico-azul)'
+const ORO = 'var(--grafico-oro)'
 const TIPOS = { ahorros: 'ahorros', dpf: 'depósitos a plazo' }
 const AGRUPACIONES = [
   { valor: 'agencia', etiqueta: 'Agencias' },
@@ -111,7 +111,7 @@ export default function Captaciones() {
             texto={d.periodos.length ? 'No hay ahorros ni depósitos a plazo de su ámbito en este corte.' : 'Cargue los archivos de ahorros y de depósitos a plazo para ver las captaciones.'}
             accion={
               !d.periodos.length && puede('datos.cargar') ? (
-                <Link to="/datos/cargas" className="font-semibold text-brand-700 underline">
+                <Link to="/datos/cargas" className="font-semibold text-enlace underline">
                   Ir a la carga de datos
                 </Link>
               ) : null
@@ -147,12 +147,12 @@ export default function Captaciones() {
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={grafica} layout="vertical" margin={{ top: 4, right: 12, left: 0, bottom: 0 }}>
-                      <CartesianGrid horizontal={false} stroke="rgba(16,34,61,0.07)" />
-                      <XAxis type="number" tick={{ fontSize: 11, fill: '#55657d' }} tickLine={false} axisLine={false} tickFormatter={fmtUSDCompacto} />
-                      <YAxis type="category" dataKey="nombre" interval={0} width={104} tick={{ fontSize: 12, fill: '#3b4c66' }} tickLine={false} axisLine={false} tickFormatter={nombreCorto} />
-                      <Tooltip content={<ChartTooltip formatos={{ ahorros: fmtUSD, dpf: fmtUSD }} />} cursor={{ fill: 'rgba(255,255,255,0.45)' }} />
-                      <Bar dataKey="ahorros" name="Ahorros" stackId="c" fill={AZUL} stroke="#fff" maxBarSize={24} isAnimationActive={!reducido} />
-                      <Bar dataKey="dpf" name="Depósitos a plazo" stackId="c" fill={ORO} stroke="#fff" radius={[0, 8, 8, 0]} maxBarSize={24} isAnimationActive={!reducido} />
+                      <CartesianGrid horizontal={false} stroke="var(--grafico-rejilla)" />
+                      <XAxis type="number" tick={{ fontSize: 11, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} tickFormatter={fmtUSDCompacto} />
+                      <YAxis type="category" dataKey="nombre" interval={0} width={104} tick={{ fontSize: 12, fill: 'var(--color-ink-2)' }} tickLine={false} axisLine={false} tickFormatter={nombreCorto} />
+                      <Tooltip content={<ChartTooltip formatos={{ ahorros: fmtUSD, dpf: fmtUSD }} />} cursor={{ fill: 'var(--color-velo)' }} />
+                      <Bar dataKey="ahorros" name="Ahorros" stackId="c" fill={AZUL} stroke="var(--color-brand-900)" maxBarSize={24} isAnimationActive={!reducido} />
+                      <Bar dataKey="dpf" name="Depósitos a plazo" stackId="c" fill={ORO} stroke="var(--color-brand-900)" radius={[0, 8, 8, 0]} maxBarSize={24} isAnimationActive={!reducido} />
                     </BarChart>
                   </ResponsiveContainer>
                 )}
@@ -174,7 +174,7 @@ export default function Captaciones() {
                 <>
                   {[
                     ['Solo ahorros', r.solo_ahorros, AZUL],
-                    ['Ahorros y depósitos a plazo', r.socios_ambos, '#2e9e6b'],
+                    ['Ahorros y depósitos a plazo', r.socios_ambos, 'var(--grafico-verde)'],
                     ['Solo depósitos a plazo', r.solo_dpf, ORO],
                   ].map(([t, n, color]) => {
                     const pct = r.socios ? (n / r.socios) * 100 : 0
@@ -192,7 +192,7 @@ export default function Captaciones() {
                   })}
                 </>
               )}
-              <p className="mt-auto border-t border-white/80 pt-3 text-xs text-muted">
+              <p className="mt-auto border-t border-linea pt-3 text-xs text-muted">
                 El crédito se sumará al índice cuando la cooperativa entregue ese archivo con el mismo número de socio.
                 {listo && r?.sin_socio > 0 && ` ${fmtEntero(r.sin_socio)} cuentas o depósitos no traen número de socio: suman al saldo, pero no a la vinculación.`}
               </p>

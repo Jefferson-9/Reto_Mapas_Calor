@@ -190,7 +190,7 @@ function EditorEsquema({ tipo, vigente, alGuardado }) {
             <li key={c.campo} className="glass-inset rounded-card p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                  <code className="rounded-lg bg-white/80 px-2 py-0.5 text-sm font-semibold text-brand-700">{c.campo}</code>
+                  <code className="rounded-lg bg-ficha px-2 py-0.5 text-sm font-semibold text-enlace">{c.campo}</code>
                   <Chip tono={c.nucleo ? 'azul' : 'neutro'} icono={c.nucleo ? Lock : undefined}>
                     {c.nucleo ? 'Núcleo' : c._nuevo ? 'Adicional (nuevo)' : 'Adicional'}
                   </Chip>

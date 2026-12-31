@@ -15,9 +15,9 @@ import { analiticaApi } from '../features/analitica/api'
 import { useApi } from '../hooks/useApi'
 import { fmtEntero, fmtFecha, fmtPct, fmtUSD, fmtUSDCompacto, fmtUSDEntero, periodoCorto, periodoLargo } from '../utils/format'
 
-const AZUL = '#0069b2'
-const ORO = '#e0a526'
-const MORA = '#8f5bd6'
+const AZUL = 'var(--grafico-azul)'
+const ORO = 'var(--grafico-oro)'
+const MORA = 'var(--grafico-mora)'
 
 function chipVariacion(kpi, { invertir = false } = {}) {
   if (!kpi || kpi.variacion == null) return { tono: 'neutro', texto: 'Sin comparación' }
@@ -65,7 +65,7 @@ export default function Panel() {
         <KpiCard etiqueta="Cartera vigente" valor={k?.monto_cartera?.valor} formato={fmtUSDEntero} chip={chipVariacion(k?.monto_cartera)} serie={serie} claveSerie="monto" color={AZUL} pie="Período anterior" pieValor={fmtUSD(k?.monto_cartera?.anterior)} cargando={!listo} />
         <KpiCard etiqueta="Tasa de morosidad" valor={k?.tasa_morosidad?.valor} formato={fmtPct} chip={chipVariacion(k?.tasa_morosidad, { invertir: true })} serie={serie} claveSerie="mora" color={MORA} pie="Saldo vencido" pieValor={fmtUSD(k?.saldo_vencido?.valor)} cargando={!listo} />
         <KpiCard etiqueta="Créditos activos" valor={k?.total_creditos?.valor} formato={fmtEntero} chip={chipVariacion(k?.total_creditos)} serie={serie} claveSerie="cre" color={ORO} pie="Con pagos atrasados" pieValor={fmtEntero(k?.creditos_atrasados?.valor)} cargando={!listo} />
-        <KpiCard etiqueta="Penetración de socios" valor={k?.penetracion_pct?.valor} formato={fmtPct} chip={chipVariacion(k?.penetracion_pct)} serie={serie} claveSerie="pen" color="#2e9e6b" pie="Socios con ubicación válida" pieValor={fmtEntero(k?.total_socios?.valor)} cargando={!listo} />
+        <KpiCard etiqueta="Penetración de socios" valor={k?.penetracion_pct?.valor} formato={fmtPct} chip={chipVariacion(k?.penetracion_pct)} serie={serie} claveSerie="pen" color="var(--grafico-verde)" pie="Socios con ubicación válida" pieValor={fmtEntero(k?.total_socios?.valor)} cargando={!listo} />
       </Grupo>
 
       <div className="grid grid-cols-1 gap-[var(--gap)] xl:grid-cols-12">
@@ -83,7 +83,7 @@ export default function Panel() {
                 </Pieza>
                 {mayorMora && (
                   <Pieza className="glass-inset rounded-card p-4">
-                    <p className="flex items-center gap-2 text-sm font-semibold text-ink"><CircleDot className="size-4 text-danger" aria-hidden /> Mayor morosidad: {mayorMora.zona}</p>
+                    <p className="flex items-center gap-2 text-sm font-semibold text-ink"><CircleDot className="size-4 text-danger-ink" aria-hidden /> Mayor morosidad: {mayorMora.zona}</p>
                     <p className="mt-1 text-sm text-muted">{fmtPct(mayorMora.mora)} de morosidad sobre {fmtUSD(mayorMora.monto)} de cartera.</p>
                   </Pieza>
                 )}
@@ -102,17 +102,17 @@ export default function Panel() {
                 <ComposedChart data={grafica} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#e9b04a" />
-                      <stop offset="100%" stopColor="#d99a3a" stopOpacity={0.75} />
+                      <stop offset="0%" stopColor={ORO} />
+                      <stop offset="100%" stopColor={ORO} stopOpacity={0.7} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid vertical={false} stroke="rgba(16,34,61,0.07)" />
-                  <XAxis dataKey="zona" tick={{ fontSize: 12, fill: '#3b4c66' }} tickLine={false} axisLine={false} interval={0} height={44} tickFormatter={(v) => (v.length > 12 ? `${v.slice(0, 11)}…` : v)} />
-                  <YAxis yAxisId="m" tick={{ fontSize: 11, fill: '#55657d' }} tickLine={false} axisLine={false} tickFormatter={fmtUSDCompacto} width={64} />
-                  <YAxis yAxisId="p" orientation="right" tick={{ fontSize: 11, fill: '#55657d' }} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} width={42} />
-                  <Tooltip content={<ChartTooltip formatos={{ monto: fmtUSD, mora: fmtPct }} />} cursor={{ fill: 'rgba(255,255,255,0.45)' }} />
+                  <CartesianGrid vertical={false} stroke="var(--grafico-rejilla)" />
+                  <XAxis dataKey="zona" tick={{ fontSize: 12, fill: 'var(--color-ink-2)' }} tickLine={false} axisLine={false} interval={0} height={44} tickFormatter={(v) => (v.length > 12 ? `${v.slice(0, 11)}…` : v)} />
+                  <YAxis yAxisId="m" tick={{ fontSize: 11, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} tickFormatter={fmtUSDCompacto} width={64} />
+                  <YAxis yAxisId="p" orientation="right" tick={{ fontSize: 11, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} width={42} />
+                  <Tooltip content={<ChartTooltip formatos={{ monto: fmtUSD, mora: fmtPct }} />} cursor={{ fill: 'var(--color-velo)' }} />
                   <Bar yAxisId="m" dataKey="monto" name="Cartera" fill="url(#gBar)" radius={[14, 14, 6, 6]} maxBarSize={56} isAnimationActive={!reducido} animationDuration={900} />
-                  <Line yAxisId="p" dataKey="mora" name="Morosidad" type="monotone" stroke={MORA} strokeWidth={3} dot={{ r: 5, fill: '#fff', stroke: MORA, strokeWidth: 2.5 }} activeDot={{ r: 7 }} isAnimationActive={!reducido} animationDuration={1100} connectNulls={false} />
+                  <Line yAxisId="p" dataKey="mora" name="Morosidad" type="monotone" stroke={MORA} strokeWidth={3} dot={{ r: 5, fill: 'var(--color-brand-900)', stroke: MORA, strokeWidth: 2.5 }} activeDot={{ r: 7 }} isAnimationActive={!reducido} animationDuration={1100} connectNulls={false} />
                 </ComposedChart>
               </ResponsiveContainer>
             )}
@@ -142,12 +142,12 @@ export default function Panel() {
                       <p className="truncate font-semibold text-ink">{z.zona.nombre}</p>
                       <p className="truncate text-xs text-muted">{z.zona.ruta}</p>
                     </div>
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-sm font-bold text-ink-2 shadow-sm">{z.orden_atencion}</span>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ficha text-sm font-bold text-ink">{z.orden_atencion}</span>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                     {z.categoria ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-0.5 font-semibold" style={{ color: z.categoria.color_hex }}>
-                        <span className="size-2 rounded-full" style={{ background: z.categoria.color_hex }} aria-hidden />
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-ficha px-2.5 py-0.5 font-semibold">
+                        <span className="size-2.5 rounded-full ring-1 ring-white/70" style={{ background: z.categoria.color_hex }} aria-hidden />
                         {z.categoria.nombre}
                       </span>
                     ) : (
@@ -161,7 +161,7 @@ export default function Panel() {
               ))}
             </Grupo>
           )}
-          <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/80 pt-4 text-sm">
+          <div className="mt-auto flex items-center justify-between gap-2 border-t border-linea pt-4 text-sm">
             <span className="text-muted">Última carga: {fmtFecha(d?.ultima_carga_at)}</span>
             <Link to="/clasificacion" className="press inline-flex min-h-11 items-center gap-1 font-semibold text-sun-700 hover:underline">
               Ver clasificación <ArrowRight className="size-4" aria-hidden />
@@ -178,13 +178,13 @@ export default function Panel() {
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={serie} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
-                  <CartesianGrid vertical={false} stroke="rgba(16,34,61,0.07)" />
-                  <XAxis dataKey="periodo" tickFormatter={periodoCorto} tick={{ fontSize: 12, fill: '#3b4c66' }} tickLine={false} axisLine={false} />
-                  <YAxis yAxisId="m" tickFormatter={fmtUSDCompacto} tick={{ fontSize: 11, fill: '#55657d' }} tickLine={false} axisLine={false} width={64} />
-                  <YAxis yAxisId="p" orientation="right" tickFormatter={(v) => `${v}%`} tick={{ fontSize: 11, fill: '#55657d' }} tickLine={false} axisLine={false} width={42} />
-                  <Tooltip content={<ChartTooltip formatos={{ monto: fmtUSD, mora: fmtPct }} etiquetaX={periodoCorto} />} cursor={{ fill: 'rgba(255,255,255,0.45)' }} />
+                  <CartesianGrid vertical={false} stroke="var(--grafico-rejilla)" />
+                  <XAxis dataKey="periodo" tickFormatter={periodoCorto} tick={{ fontSize: 12, fill: 'var(--color-ink-2)' }} tickLine={false} axisLine={false} />
+                  <YAxis yAxisId="m" tickFormatter={fmtUSDCompacto} tick={{ fontSize: 11, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} width={64} />
+                  <YAxis yAxisId="p" orientation="right" tickFormatter={(v) => `${v}%`} tick={{ fontSize: 11, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} width={42} />
+                  <Tooltip content={<ChartTooltip formatos={{ monto: fmtUSD, mora: fmtPct }} etiquetaX={periodoCorto} />} cursor={{ fill: 'var(--color-velo)' }} />
                   <Bar yAxisId="m" dataKey="monto" name="Cartera" fill={AZUL} fillOpacity={0.85} radius={[10, 10, 4, 4]} maxBarSize={40} isAnimationActive={!reducido} />
-                  <Line yAxisId="p" dataKey="mora" name="Morosidad" stroke={MORA} strokeWidth={3} dot={{ r: 4, fill: '#fff', strokeWidth: 2 }} isAnimationActive={!reducido} connectNulls={false} />
+                  <Line yAxisId="p" dataKey="mora" name="Morosidad" stroke={MORA} strokeWidth={3} dot={{ r: 4, fill: 'var(--color-brand-900)', strokeWidth: 2 }} isAnimationActive={!reducido} connectNulls={false} />
                 </ComposedChart>
               </ResponsiveContainer>
             )}

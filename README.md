@@ -336,7 +336,7 @@ Migrar a MongoDB u otro motor exigiría reescribir esas implementaciones de repo
 
 ### Frontend
 
-- **Sistema visual**: tokens en `src/styles/index.css` (identidad COAC del prototipo), materiales de cristal en `src/styles/glass.css` (capa `components`), refracción de las barras de navegación en `src/utils/vidrio.js` (solo navegadores Chromium; los demás usan desenfoque), radios `--radius-panel/card/control`, Inter autoalojada (`@fontsource-variable/inter`).
+- **Sistema visual**: tokens en `src/styles/index.css` (identidad COAC del prototipo), materiales de cristal en `src/styles/glass.css` (capa `components`), refracción en `src/utils/vidrio.js` (solo navegadores Chromium y, salvo en la barra inferior, solo en escritorio; los demás usan difuminado). **El vidrio se regula en un solo lugar**: el bloque «Ajustes del vidrio» al inicio de `glass.css`, con tres niveles (*Muy transparente*, *Equilibrado*, *Más blanco*) que usan tarjetas, barras, menús, ventanas y rótulos del mapa. Cada usuario elige el suyo en *Mi perfil* y se guarda en su cuenta (`Usuario.vidrio`, `PATCH /api/v1/auth/me/`); el inicio de sesión usa siempre *Equilibrado*. Los colores de texto y relleno son variables: claros sobre el vidrio y el fondo (`.oscuro`), oscuros en `.claro`, radios `--radius-panel/card/control`, Inter autoalojada (`@fontsource-variable/inter`).
 - **Barra superior contextual**: cada pantalla declara con `useBarraSuperior()` sus filtros (geografía encadenada, período, variable) y su acción primaria; no se repiten en la página.
 - **Movimiento**: springs críticamente amortiguados (`utils/motion.js`), coreografía de ensamblado (`Ensamblado`/`Pieza`/`Grupo`), `prefers-reduced-motion` respetado; Recharts anima sus series y motion los contenedores (sin duplicar).
 - **Datos**: `useApi` y `useCursorList` cancelan solicitudes obsoletas con `AbortController`; caché por endpoint+filtros con TTL y límite, borrada al cerrar sesión.
@@ -420,11 +420,11 @@ Apagado por defecto (`habilitar_modo_offline`). Cuando se enciende:
 
 | Suite | Comando | Resultado real |
 |---|---|---|
-| Backend (pytest + pytest-django, PostgreSQL/PostGIS real) | `docker compose exec backend pytest` | **194 pruebas, 194 en verde** (14 del modo sin conexión) |
+| Backend (pytest + pytest-django, PostgreSQL/PostGIS real) | `docker compose exec backend pytest` | **197 pruebas, 197 en verde** (14 del modo sin conexión) |
 | Lint backend (ruff: E, F, W, B, I) | `docker compose exec backend ruff check .` | Sin errores |
 | Esquema OpenAPI | `docker compose exec backend python manage.py spectacular --validate --file /tmp/schema.yml` | 0 errores (88 avisos de tipado: vistas que responden `dict`) |
 | Dependencias Python | `docker compose exec backend pip-audit -r requirements/base.txt` | Sin vulnerabilidades conocidas (19-nov-2026) |
-| Frontend unitarias (Vitest + Testing Library, jsdom) | `docker compose exec frontend npx vitest run` | **47 pruebas, 47 en verde** (15 de la cola sin conexión) |
+| Frontend unitarias (Vitest + Testing Library, jsdom) | `docker compose exec frontend npx vitest run` | **49 pruebas, 49 en verde** (15 de la cola sin conexión) |
 | Lint frontend (ESLint 10 + react-hooks 7) | `docker compose exec frontend npm run lint` | 0 errores, 0 avisos |
 | Build de producción | `docker compose exec frontend npm run build` | Compila sin errores (aviso de tamaño del *chunk* de MapLibre, que solo carga en rutas con mapa); `vite-plugin-pwa` 2.0 genera `sw.js` con 103 archivos estáticos precargados (≈3,8 MB) y ninguna ruta de `/api` |
 | Dependencias npm de ejecución | `docker compose exec frontend npm audit --omit=dev` | 0 vulnerabilidades el 19-nov-2026 (`npm audit` completo: 4 moderadas de compilación vía `workbox-build`; ver sección «Seguridad y privacidad») |
@@ -432,7 +432,7 @@ Apagado por defecto (`habilitar_modo_offline`). Cuando se enciende:
 | Seed idempotente | `docker compose exec backend python manage.py seed_coac` (dos veces) | Mismos conteos tras la segunda ejecución; «Nuevos: nada» |
 | Integridad del historial | `docker compose exec backend python manage.py verify_audit_chain` | «Cadena íntegra» |
 
-### Backend (194)
+### Backend (197)
 Ubicación: `backend/tests/` y `backend/modules/*/tests/`. Base de pruebas PostGIS creada por Django; configuración `config.settings.testing` (forzada con `--ds` porque el contenedor define `DJANGO_SETTINGS_MODULE=development`).
 
 - **Arquitectura** (`tests/test_arquitectura.py`): ningún servicio importa `django.db`, `rest_framework`, `django.http` ni modelos; dependencias entre módulos según la sección 4.2; `core` no depende de módulos.
@@ -451,7 +451,7 @@ Ubicación: `backend/tests/` y `backend/modules/*/tests/`. Base de pruebas PostG
 - **PF-06/07**: CSV con metadatos y solo el ámbito, PDF real (`%PDF`), reporte vacío bloqueado, permisos, clasificación sin criterios (409); potencial apagado por defecto con motivo, y encendido: sin configuración, datos insuficientes, pesos versionados, ejecución con etiqueta «Estimación no confirmada», resultados filtrados por ámbito y auditados.
 
 ### Frontend unitarias (45)
-`frontend/src/test/`: cliente HTTP (sobre, token solo en cabecera, `ApiError` con campos, refresh único y reintento, evento de inactividad, caché por endpoint y filtros que se borra al cerrar sesión, parámetros), formato («Sin datos» ≠ 0, conversión `latitud/longitud`), **brillo especular** (sigue al dedo en táctil y se apaga al soltar; con `prefers-reduced-motion` queda centrado y no sigue al puntero), tabla (carga, vacío, error con reintento, «Ver más (mostrando X de Y)»), KPI sin datos, leyenda alineada con la expresión `step` del mapa, rutas protegidas (sin permiso y función condicionada), menú lateral que se abre desde la sección activa, `useApi` (cancela la solicitud obsoleta y permite reintentar), `GeoMap` sin WebGL muestra la alternativa (MapLibre simulado: jsdom no tiene WebGL), editor de la matriz (`matriz.test.js`), formulario de KPI (`kpi.test.js`) y aprobación de rutas (`rutas.test.jsx`).
+`frontend/src/test/`: cliente HTTP (sobre, token solo en cabecera, `ApiError` con campos, refresh único y reintento, evento de inactividad, caché por endpoint y filtros que se borra al cerrar sesión, parámetros), formato («Sin datos» ≠ 0, conversión `latitud/longitud`), **brillo especular** (sigue al dedo en táctil y se apaga al soltar; con `prefers-reduced-motion` queda centrado y no sigue al puntero), tabla (carga, vacío, error con reintento, «Ver más (mostrando X de Y)»), KPI sin datos, leyenda alineada con la expresión `step` del mapa, rutas protegidas (sin permiso y función condicionada), menú lateral que se abre desde la sección activa, `useApi` (cancela la solicitud obsoleta y permite reintentar), `GeoMap` sin WebGL muestra la alternativa (MapLibre simulado: jsdom no tiene WebGL), editor de la matriz (`matriz.test.js`), formulario de KPI (`kpi.test.js`) aprobación de rutas (`rutas.test.jsx`) y estilo del vidrio por usuario (`vidrio.test.jsx`).
 
 `frontend/src/test/offline.test.js` (15, modo sin conexión; IndexedDB con `fake-indexeddb`): cola FIFO con estados, hora del cliente y sin duplicar el mismo `client_uuid`; envío en orden con rechazo parcial que no bloquea; sin conexión vuelve a pendiente con **retroceso exponencial** (2 s, 4 s… tope 5 min, variación ±20 %) y «Sincronizar ahora» lo ignora; 401 conserva sin contar el intento y cuenta desactivada / sin permisos pide borrar; error temporal por elemento; un solo envío a la vez; recuperación de «enviando» y lotes; corregir/descartar rechazados; retención de sincronizados; notificaciones; almacén por usuario con borrado total; punto dentro de polígono con huecos; orden sugerido local y rutas de la cola.
 

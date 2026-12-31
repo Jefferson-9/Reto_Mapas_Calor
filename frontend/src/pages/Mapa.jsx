@@ -35,7 +35,7 @@ const formatoVariable = (v) => (x) => (v === 'var_atrasados' ? `${x > 0 ? '+' : 
 
 function Toggle({ activo, onClick, icono: Icono, children, deshabilitado, titulo, sobreFondo = false }) {
   return (
-    <button type="button" onClick={onClick} disabled={deshabilitado} aria-pressed={activo} title={titulo} className={`press flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium disabled:opacity-45 ${activo ? 'bg-white text-brand-700 shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : sobreFondo ? 'glass-control text-ink-2 hover:bg-white' : 'text-ink-2 hover:bg-white/60'}`}>
+    <button type="button" onClick={onClick} disabled={deshabilitado} aria-pressed={activo} title={titulo} className={`press flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium disabled:opacity-45 ${activo ? 'bg-white text-enlace shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : sobreFondo ? 'glass-control text-ink-2 hover:bg-velo-2' : 'text-ink-2 hover:bg-velo'}`}>
       <Icono className="size-4" aria-hidden />
       {children}
     </button>
@@ -51,7 +51,7 @@ function DetalleZona({ zonaId, periodo, alCerrar }) {
           <p className="text-xs text-muted">{data?.ruta?.join(' › ')}</p>
           <h2 className="text-lg font-bold">{data?.zona?.nombre || 'Zona'}</h2>
         </div>
-        <button type="button" onClick={alCerrar} className="press grid size-11 place-items-center rounded-full hover:bg-white/70" aria-label="Cerrar detalle">
+        <button type="button" onClick={alCerrar} className="press grid size-11 place-items-center rounded-full hover:bg-velo-2" aria-label="Cerrar detalle">
           <X className="size-5" />
         </button>
       </div>
@@ -60,14 +60,14 @@ function DetalleZona({ zonaId, periodo, alCerrar }) {
       {data && (
         <>
           {data.categoria && (
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-xs font-semibold" style={{ color: data.categoria.color_hex }}>
-              <span className="size-2 rounded-full" style={{ background: data.categoria.color_hex }} aria-hidden />
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-ficha px-2.5 py-1 text-xs font-semibold">
+              <span className="size-2.5 rounded-full ring-1 ring-white/70" style={{ background: data.categoria.color_hex }} aria-hidden />
               {data.categoria.nombre}
             </span>
           )}
           {data.matriz && <ExplicacionMatriz matriz={data.matriz} />}
           {data.sin_datos ? (
-            <p className="rounded-card bg-white/60 p-3 text-sm text-ink-2">Sin datos para {periodoCorto(periodo)} en esta zona.</p>
+            <p className="rounded-card bg-velo p-3 text-sm text-ink-2">Sin datos para {periodoCorto(periodo)} en esta zona.</p>
           ) : (
             <dl className="grid grid-cols-2 gap-2">
               {[

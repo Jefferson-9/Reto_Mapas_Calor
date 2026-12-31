@@ -249,7 +249,7 @@ function PasoArchivo({ parametros, alSubida, alFallo }) {
         <legend className="mb-1.5 text-sm font-semibold text-ink-2">Tipo de información</legend>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {TIPOS_CARGA.map((t) => (
-            <label key={t.valor} className="glass-inset flex min-h-12 cursor-pointer items-center gap-3 rounded-card px-4 py-3 has-[:checked]:bg-white has-[:checked]:ring-2 has-[:checked]:ring-brand-400 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500">
+            <label key={t.valor} className="glass-inset flex min-h-12 cursor-pointer items-center gap-3 rounded-card px-4 py-3 has-[:checked]:bg-velo-2 has-[:checked]:ring-2 has-[:checked]:ring-brand-400 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500">
               <input type="radio" value={t.valor} {...register('tipo')} className="size-5 accent-brand-600" />
               <span className="font-semibold text-ink">{t.etiqueta}</span>
             </label>
@@ -277,7 +277,7 @@ function PasoArchivo({ parametros, alSubida, alFallo }) {
               },
             })}
             {...ariaCampo('carga-archivo', errors.archivo, true)}
-            className={claseControl(errors.archivo, 'py-2 text-sm file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:font-semibold file:text-brand-700')}
+            className={claseControl(errors.archivo, 'py-2 text-sm file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:font-semibold file:text-enlace')}
           />
         </Campo>
       </div>
@@ -542,7 +542,7 @@ function PasoResultado({ carga, periodos, alNueva, puedeValidar }) {
           </GlassButton>
         )}
         {puedeValidar && r.observados > 0 && (
-          <Link to="/datos/observados" className="press glass-control inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-semibold text-ink hover:bg-white/90">
+          <Link to="/datos/observados" className="press glass-control inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-sm font-semibold text-ink hover:bg-velo-2">
             Ir a la bandeja de observados <ArrowRight className="size-4" aria-hidden />
           </Link>
         )}

@@ -121,7 +121,7 @@ export default function AprobarRutas() {
                 </div>
                 <RevisionRuta ruta={ruta} />
                 <ParadasRuta detalles={ruta.detalles} porZona={porZona} />
-                <div className="flex flex-wrap gap-2 border-t border-white/70 pt-4">
+                <div className="flex flex-wrap gap-2 border-t border-linea pt-4">
                   {ruta.estado === 'pendiente' && (
                     <>
                       <GlassButton variante="primario" icono={Check} onClick={() => setDialogo('aprobar')}>
@@ -155,8 +155,8 @@ export default function AprobarRutas() {
                 <Grupo as="ul" escalon={0.04} className="flex flex-col gap-2">
                   {items.map((r) => (
                     <Pieza as="li" key={r.id}>
-                      <button type="button" onClick={() => elegir(r.id)} className="press glass-inset flex min-h-16 w-full items-center gap-3 rounded-card p-3 text-left hover:bg-white/70">
-                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
+                      <button type="button" onClick={() => elegir(r.id)} className="press glass-inset flex min-h-16 w-full items-center gap-3 rounded-card p-3 text-left hover:bg-velo-2">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-enlace">
                           <RouteIcon className="size-5" aria-hidden />
                         </span>
                         <span className="min-w-0 flex-1">

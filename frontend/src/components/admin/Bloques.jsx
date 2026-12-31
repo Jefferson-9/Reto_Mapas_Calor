@@ -35,7 +35,7 @@ export function EstadoChip({ estado, dominio = 'carga' }) {
   )
 }
 
-const TONOS_CIFRA = { neutro: 'text-ink', verde: 'text-ok-ink', ambar: 'text-sun-700', rojo: 'text-danger-ink', azul: 'text-brand-700', violeta: 'text-[#5b3fa6]' }
+const TONOS_CIFRA = { neutro: 'text-ink', verde: 'text-ok-ink', ambar: 'text-sun-700', rojo: 'text-danger-ink', azul: 'text-enlace', violeta: 'text-violeta' }
 
 /** Cifra resumida dentro de un panel (sub-tarjeta casi opaca, sin vidrio sobre vidrio). */
 export function Cifra({ etiqueta, valor, detalle, icono: Icono, tono = 'neutro', className = '' }) {
@@ -52,10 +52,10 @@ export function Cifra({ etiqueta, valor, detalle, icono: Icono, tono = 'neutro',
 }
 
 const AVISOS = {
-  info: ['bg-brand-50/90 text-brand-900 ring-brand-200/60', Info],
+  info: ['bg-brand-50/90 text-enlace ring-brand-200/60', Info],
   aviso: ['bg-sun-100/90 text-sun-700 ring-sun-400/40', TriangleAlert],
-  error: ['bg-[#fbe9e5] text-danger-ink ring-danger/20', XCircle],
-  ok: ['bg-[#e6f5ee] text-ok-ink ring-ok/20', CheckCircle2],
+  error: ['bg-danger-50 text-danger-ink ring-danger/20', XCircle],
+  ok: ['bg-ok-50 text-ok-ink ring-ok/20', CheckCircle2],
 }
 
 /** Aviso en línea con ícono y texto. `rol="alert"` para errores que interrumpen. */
@@ -115,7 +115,7 @@ export function ValorJSON({ valor, profundidad = 0 }) {
     return (
       <ol className="flex flex-col gap-1.5">
         {valor.slice(0, 50).map((v, i) => (
-          <li key={i} className="rounded-xl bg-white/55 px-2.5 py-1.5">
+          <li key={i} className="rounded-xl bg-velo px-2.5 py-1.5">
             <ValorJSON valor={v} profundidad={profundidad + 1} />
           </li>
         ))}
@@ -149,7 +149,7 @@ export function Pasos({ pasos, actual }) {
           <li key={p} aria-current={estado === 'actual' ? 'step' : undefined} className="flex min-w-0 flex-col items-center gap-1.5 text-center sm:flex-row sm:text-left">
             <span
               className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold ${
-                estado === 'hecho' ? 'bg-ok text-white' : estado === 'actual' ? 'bg-brand-600 text-white shadow-[0_6px_14px_-6px_rgb(15_93_170/0.8)]' : 'bg-white/70 text-muted'
+                estado === 'hecho' ? 'bg-ok text-white' : estado === 'actual' ? 'bg-brand-600 text-white shadow-[0_6px_14px_-6px_rgb(15_93_170/0.8)]' : 'bg-ficha text-muted'
               }`}
             >
               {estado === 'hecho' ? <CheckCircle2 className="size-4" aria-hidden /> : i + 1}

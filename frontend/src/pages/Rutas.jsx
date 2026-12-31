@@ -128,7 +128,7 @@ function EditorRuta({ inicial, zonaIds, alCambiarZonas, items, porZona, periodo,
           </GlassButton>
         </div>
         {zonaIds.length === 0 ? (
-          <p className="rounded-card bg-white/50 p-3 text-sm text-ink-2">Aún no hay paradas. Marque abajo las zonas que visitará.</p>
+          <p className="rounded-card bg-velo p-3 text-sm text-ink-2">Aún no hay paradas. Marque abajo las zonas que visitará.</p>
         ) : (
           <ListaOrdenable
             ids={zonaIds}
@@ -157,11 +157,11 @@ function EditorRuta({ inicial, zonaIds, alCambiarZonas, items, porZona, periodo,
           Mis zonas asignadas
         </h3>
         {items.length === 0 ? (
-          <p className="rounded-card bg-white/50 p-3 text-sm text-ink-2">No tiene zonas asignadas; pida a su jefe de agencia que se las asigne.</p>
+          <p className="rounded-card bg-velo p-3 text-sm text-ink-2">No tiene zonas asignadas; pida a su jefe de agencia que se las asigne.</p>
         ) : (
-          <ul className="thin-scroll flex max-h-72 flex-col gap-1 overflow-y-auto rounded-card bg-white/35 p-1" aria-label="Zonas disponibles para la ruta">
+          <ul className="thin-scroll flex max-h-72 flex-col gap-1 overflow-y-auto rounded-card bg-velo p-1" aria-label="Zonas disponibles para la ruta">
             {items.map((i) => (
-              <li key={i.zona.id} className={`flex items-center gap-1 rounded-2xl pr-2 ${elegidas.has(i.zona.id) ? 'bg-white/85' : ''}`}>
+              <li key={i.zona.id} className={`flex items-center gap-1 rounded-2xl pr-2 ${elegidas.has(i.zona.id) ? 'bg-velo-2' : ''}`}>
                 <Casilla checked={elegidas.has(i.zona.id)} onChange={() => alternar(i.zona.id)} etiqueta={`Incluir ${i.zona.nombre} (prioridad ${i.orden})`} />
                 <span className="w-6 shrink-0 text-center text-xs font-bold text-muted" aria-hidden>
                   {i.orden}
@@ -314,7 +314,7 @@ export default function Rutas() {
                     )
                   }
                 />
-                <div className="flex flex-wrap gap-2 border-t border-white/70 pt-4">
+                <div className="flex flex-wrap gap-2 border-t border-linea pt-4">
                   {/* Editar rutas existentes requiere conexión (evita conflictos); las de la cola se corrigen desde el panel de pendientes */}
                   <GlassButton variante="primario" icono={Pencil} onClick={() => editar(ruta)} disabled={ruta.local || !enLinea} title={!enLinea ? 'Requiere conexión' : undefined}>
                     {enLinea || ruta.local ? 'Editar orden y fecha' : 'Editar (requiere conexión)'}
@@ -355,8 +355,8 @@ export default function Rutas() {
                 <Grupo as="ul" escalon={0.04} className="flex flex-col gap-2">
                   {listaRutas.map((r) => (
                     <Pieza as="li" key={r.id}>
-                      <button type="button" onClick={() => setRutaSel(r.id)} className="press glass-inset flex min-h-16 w-full items-center gap-3 rounded-card p-3 text-left hover:bg-white/70">
-                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
+                      <button type="button" onClick={() => setRutaSel(r.id)} className="press glass-inset flex min-h-16 w-full items-center gap-3 rounded-card p-3 text-left hover:bg-velo-2">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-enlace">
                           <RouteIcon className="size-5" aria-hidden />
                         </span>
                         <span className="min-w-0 flex-1">

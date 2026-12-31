@@ -140,7 +140,7 @@ export default function Indicadores() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col gap-2">
             <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <Filter className="size-4 text-brand-600" aria-hidden /> Mostrar solo zonas con un mínimo
+              <Filter className="size-4 text-acento" aria-hidden /> Mostrar solo zonas con un mínimo
             </p>
             <div className="flex flex-wrap items-start gap-2">
               <PildoraSelect prefijo="Indicador" etiquetaAccesible="Indicador del filtro mínimo" valor={filtroCampo} opciones={CAMPOS} alCambiar={setFiltroCampo} todos={null} ancho={280} />

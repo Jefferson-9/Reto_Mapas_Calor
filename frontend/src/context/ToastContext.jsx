@@ -5,7 +5,7 @@ import { spring } from '../utils/motion'
 
 const ToastContext = createContext(null)
 const ICONOS = { exito: CheckCircle2, error: XCircle, aviso: TriangleAlert, info: Info }
-const COLOR = { exito: 'text-ok-ink', error: 'text-danger-ink', aviso: 'text-warn-ink', info: 'text-brand-700' }
+const COLOR = { exito: 'text-ok-ink', error: 'text-danger-ink', aviso: 'text-warn-ink', info: 'text-enlace' }
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
@@ -40,7 +40,7 @@ export function ToastProvider({ children }) {
               >
                 <Icono className={`mt-0.5 size-5 shrink-0 ${COLOR[t.tipo]}`} aria-hidden />
                 <p className="flex-1 font-medium text-ink">{t.mensaje}</p>
-                <button type="button" onClick={() => cerrar(t.id)} className="press -m-2 grid size-9 place-items-center rounded-full text-muted hover:bg-white/60" aria-label="Cerrar aviso">
+                <button type="button" onClick={() => cerrar(t.id)} className="press -m-2 grid size-9 place-items-center rounded-full text-muted hover:bg-velo" aria-label="Cerrar aviso">
                   <X className="size-4" />
                 </button>
               </motion.div>

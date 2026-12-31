@@ -33,7 +33,7 @@ function FiltroCategoria({ activo, onClick, children, color }) {
       aria-pressed={activo}
       className={`press inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm transition-colors ${activo ? 'bg-white font-semibold text-ink shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : 'glass-control text-ink-2 hover:text-ink'}`}
     >
-      {activo ? <Check className="size-4 text-brand-600" aria-hidden /> : color && <span className="size-2.5 rounded-full" style={{ background: color }} aria-hidden />}
+      {activo ? <Check className="size-4 text-acento" aria-hidden /> : color && <span className="size-2.5 rounded-full ring-1 ring-white/70" style={{ background: color }} aria-hidden />}
       {children}
     </button>
   )
@@ -99,7 +99,7 @@ export default function Clasificacion() {
       movil: 'titulo',
       render: (f) => (
         <span className="flex min-w-0 items-center gap-3">
-          <span className="tnum grid size-8 shrink-0 place-items-center rounded-full bg-white text-sm font-bold text-ink-2 shadow-sm" aria-label={`Orden de atención ${f.orden_atencion}`}>
+          <span className="tnum grid size-8 shrink-0 place-items-center rounded-full bg-ficha text-sm font-bold text-ink" aria-label={`Orden de atención ${f.orden_atencion}`}>
             {f.orden_atencion}
           </span>
           <span className="min-w-0">
@@ -170,7 +170,7 @@ export default function Clasificacion() {
             <div className="flex flex-wrap items-start justify-between gap-2 px-1">
               <div>
                 <h2 className="flex items-center gap-2 text-lg font-bold tracking-[-0.02em] text-ink">
-                  <ListOrdered className="size-5 text-brand-600" aria-hidden /> Zonas por atención requerida
+                  <ListOrdered className="size-5 text-acento" aria-hidden /> Zonas por atención requerida
                 </h2>
                 <p className="text-sm text-muted">Primero la categoría de mayor prioridad; dentro de ella, {data?.matriz ? 'mayor índice de oportunidad' : 'mayor morosidad y menor penetración'}.</p>
               </div>

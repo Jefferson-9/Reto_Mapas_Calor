@@ -24,9 +24,9 @@ export function PildoraSelect({ prefijo, valor, opciones, alCambiar, icono: Icon
         onClick={() => setAbierto((a) => !a)}
         className="press specular glass-control flex h-11 max-w-[13rem] shrink-0 items-center gap-1.5 rounded-full pr-3 pl-3.5 text-sm disabled:opacity-50"
       >
-        {Icono && <Icono className="size-4 text-brand-600" aria-hidden />}
+        {Icono && <Icono className="size-4 text-acento" aria-hidden />}
         {prefijo && <span className="text-muted">{prefijo}:</span>}
-        <span className={`truncate font-semibold ${actual ? 'text-brand-700' : 'text-ink'}`}>{actual?.etiqueta || todos}</span>
+        <span className={`truncate font-semibold ${actual ? 'text-enlace' : 'text-ink'}`}>{actual?.etiqueta || todos}</span>
         <ChevronDown className={`size-4 shrink-0 text-muted transition-transform ${abierto ? 'rotate-180' : ''}`} aria-hidden />
       </button>
       <GlassPopover abierto={abierto} alCerrar={() => setAbierto(false)} ancla={ancla} ancho={ancho} etiqueta={etiquetaAccesible || prefijo}>
@@ -50,7 +50,7 @@ export function PildoraSelect({ prefijo, valor, opciones, alCambiar, icono: Icon
 function Opcion({ activa, onClick, children, detalle }) {
   return (
     <li role="option" aria-selected={activa}>
-      <button type="button" onClick={onClick} className={`press flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-sm ${activa ? 'bg-white font-semibold text-brand-700 shadow-sm' : 'text-ink hover:bg-white/60'}`}>
+      <button type="button" onClick={onClick} className={`press flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-sm ${activa ? 'bg-white font-semibold text-enlace shadow-sm' : 'text-ink hover:bg-velo'}`}>
         <span className="flex-1">
           {children}
           {detalle && <span className="block text-xs font-normal text-muted">{detalle}</span>}
@@ -64,7 +64,7 @@ function Opcion({ activa, onClick, children, detalle }) {
 /** Alternador segmentado (p. ej. Barrios / Parroquias). */
 export function Segmentado({ opciones, valor, alCambiar, etiqueta }) {
   return (
-    <div role="radiogroup" aria-label={etiqueta} className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-full bg-[#dce8f3]/90 p-1 shadow-[inset_0_1px_2px_rgb(16_34_61/0.06)]">
+    <div role="radiogroup" aria-label={etiqueta} className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-full bg-carril p-1 shadow-[inset_0_1px_2px_rgb(16_34_61/0.06)]">
       {opciones.map((o) => (
         <button
           key={o.valor}

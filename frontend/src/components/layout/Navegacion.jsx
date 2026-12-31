@@ -6,6 +6,7 @@ import { destinosVisibles } from '../../app/navegacion'
 import { useAuth } from '../../context/AuthContext'
 import { funcionaSinConexion, useEnLinea } from '../../offline/conexion'
 import { useGota } from '../../hooks/useGota'
+import { useVidrioConRef } from '../../hooks/useVidrio'
 import { spring } from '../../utils/motion'
 import { GlassModal } from '../glass/Overlay'
 
@@ -52,7 +53,7 @@ function ListaExpandida({ grupos, alNavegar, marcada, alMarcar }) {
                     onClick={alNavegar}
                     onPointerEnter={alMarcar && (() => alMarcar(i.to))}
                     data-marcada={marcada === i.to || undefined}
-                    className={({ isActive }) => `press flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm ${isActive ? 'bg-white font-semibold text-brand-700 shadow-[0_8px_18px_-10px_rgb(16_34_61/0.4)]' : 'text-ink-2 hover:bg-white/60 data-marcada:bg-white/60 data-marcada:text-ink'}`}
+                    className={({ isActive }) => `press flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm ${isActive ? 'bg-white font-semibold text-enlace shadow-[0_8px_18px_-10px_rgb(16_34_61/0.4)]' : 'text-ink-2 hover:bg-velo data-marcada:bg-velo data-marcada:text-ink'}`}
                   >
                     <Icono className="size-5 shrink-0" aria-hidden />
                     <span className="flex-1 truncate">{i.etiqueta}</span>
@@ -87,7 +88,7 @@ export function FloatingSidebar() {
   const [abierta, setAbierta] = useState(false)
   const [marcada, setMarcada] = useState(null)
   const caja = useRef(null)
-  const panel = useRef(null)
+  const [panel, vidrioPanel] = useVidrioConRef()
   const relojes = useRef({ abrir: 0, cerrar: 0, sobre: -1 })
 
   const cancelar = () => {
@@ -156,7 +157,7 @@ export function FloatingSidebar() {
   }, [abierta])
   useEffect(() => {
     if (abierta) panel.current?.querySelector('[data-marcada]')?.scrollIntoView?.({ block: 'nearest' })
-  }, [abierta, marcada])
+  }, [abierta, marcada, panel])
 
   return (
     <div ref={caja} className="no-print fixed top-[calc(var(--bar-h)+32px)] bottom-4 left-4 z-30 hidden md:block" onBlur={(e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && cerrar()}>
@@ -205,7 +206,7 @@ export function FloatingSidebar() {
       <AnimatePresence>
         {abierta && (
           <motion.aside
-            ref={panel}
+            ref={vidrioPanel}
             id="sidebar-expandida"
             className="glass-strong thin-scroll absolute top-0 left-[calc(var(--rail-w)+12px)] max-h-full w-[260px] overflow-y-auto rounded-panel p-3"
             style={{ transformOrigin: '-20px 20%' }}

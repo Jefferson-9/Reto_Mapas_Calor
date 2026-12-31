@@ -1,8 +1,9 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { X } from 'lucide-react'
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useMediaQuery } from '../../hooks/useApi'
+import { useVidrioConRef } from '../../hooks/useVidrio'
 import { spring } from '../../utils/motion'
 
 const FOCUSABLES = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
@@ -42,7 +43,7 @@ function useFocoAtrapado(abierto, contenedor, alCerrar) {
 
 /** Modal de cristal: centrado en escritorio, hoja inferior en móvil. Foco atrapado y cierre accesible. */
 export function GlassModal({ abierto, alCerrar, titulo, descripcion, children, pie, ancho = 'max-w-lg' }) {
-  const ref = useRef(null)
+  const [ref, vidrio] = useVidrioConRef()
   const id = useId()
   const movil = useMediaQuery('(max-width: 767px)')
   const reducido = useReducedMotion()
@@ -54,9 +55,9 @@ export function GlassModal({ abierto, alCerrar, titulo, descripcion, children, p
     <AnimatePresence>
       {abierto && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center md:items-center md:p-6">
-          <motion.div className="absolute inset-0 bg-ink/25 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={alCerrar} aria-hidden />
+          <motion.div className="absolute inset-0 bg-[rgb(0_16_38/0.45)] backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={alCerrar} aria-hidden />
           <motion.div
-            ref={ref}
+            ref={vidrio}
             role="dialog"
             aria-modal="true"
             aria-labelledby={`${id}-t`}
@@ -70,12 +71,12 @@ export function GlassModal({ abierto, alCerrar, titulo, descripcion, children, p
                 <h2 id={`${id}-t`} className="text-lg font-bold">{titulo}</h2>
                 {descripcion && <p id={`${id}-d`} className="mt-1 text-sm text-muted">{descripcion}</p>}
               </div>
-              <button type="button" onClick={alCerrar} className="press -mr-1 grid size-11 place-items-center rounded-full text-muted hover:bg-white/70" aria-label="Cerrar">
+              <button type="button" onClick={alCerrar} className="press -mr-1 grid size-11 place-items-center rounded-full text-muted hover:bg-velo-2" aria-label="Cerrar">
                 <X className="size-5" />
               </button>
             </div>
             <div className="thin-scroll min-h-0 flex-1 overflow-y-auto px-5 pb-5 md:px-6">{children}</div>
-            {pie && <div className="flex flex-wrap justify-end gap-2 border-t border-white/70 bg-white/35 px-5 py-4 md:px-6">{pie}</div>}
+            {pie && <div className="flex flex-wrap justify-end gap-2 border-t border-linea bg-velo px-5 py-4 md:px-6">{pie}</div>}
           </motion.div>
         </div>
       )}
@@ -86,7 +87,7 @@ export function GlassModal({ abierto, alCerrar, titulo, descripcion, children, p
 
 /** Popover de cristal anclado a su disparador (transform-origin desde el disparador). */
 export function GlassPopover({ abierto, alCerrar, ancla, children, ancho = 260, alinear = 'inicio', etiqueta }) {
-  const ref = useRef(null)
+  const [ref, vidrio] = useVidrioConRef()
   useFocoAtrapado(abierto, ref, alCerrar)
   // Se posiciona de forma imperativa respecto de su disparador (origen de la animación = disparador)
   useLayoutEffect(() => {
@@ -97,7 +98,7 @@ export function GlassPopover({ abierto, alCerrar, ancla, children, ancho = 260, 
     let left = alinear === 'fin' ? r.right - w : r.left
     left = Math.max(8, Math.min(left, window.innerWidth - w - 8))
     Object.assign(el.style, { top: `${r.bottom + 8}px`, left: `${left}px`, width: `${w}px`, transformOrigin: `${r.left + r.width / 2 - left}px 0px`, visibility: 'visible' })
-  }, [abierto, ancla, ancho, alinear])
+  }, [abierto, ancla, ancho, alinear, ref])
   useEffect(() => {
     if (!abierto) return undefined
     const cerrarFuera = (e) => {
@@ -105,12 +106,12 @@ export function GlassPopover({ abierto, alCerrar, ancla, children, ancho = 260, 
     }
     document.addEventListener('pointerdown', cerrarFuera)
     return () => document.removeEventListener('pointerdown', cerrarFuera)
-  }, [abierto, alCerrar, ancla])
+  }, [abierto, alCerrar, ancla, ref])
   return createPortal(
     <AnimatePresence>
       {abierto && (
         <motion.div
-          ref={ref}
+          ref={vidrio}
           role="dialog"
           aria-label={etiqueta}
           className="glass-strong fixed z-[65] max-h-[70dvh] overflow-y-auto rounded-card p-2 thin-scroll"

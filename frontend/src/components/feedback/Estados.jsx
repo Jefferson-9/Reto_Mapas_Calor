@@ -5,7 +5,7 @@ import { GlassModal, GlassTooltip } from '../glass/Overlay'
 export function EmptyState({ icono: Icono = SearchX, titulo = 'Sin resultados', texto, accion }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-6 py-10 text-center">
-      <span className="grid size-14 place-items-center rounded-full bg-white/70 text-muted shadow-[inset_0_1px_0_#fff]">
+      <span className="grid size-14 place-items-center rounded-full bg-velo-2 text-muted shadow-[inset_0_1px_0_#fff]">
         <Icono className="size-6" aria-hidden />
       </span>
       <div>
@@ -21,7 +21,7 @@ export function ErrorState({ error, alReintentar, compacto = false }) {
   const msg = error?.message || 'No se pudo cargar la información.'
   return (
     <div role="alert" className={`flex flex-col items-center justify-center gap-3 text-center ${compacto ? 'py-6' : 'px-6 py-10'}`}>
-      <span className="grid size-12 place-items-center rounded-full bg-[#fbe9e5] text-danger-ink">
+      <span className="grid size-12 place-items-center rounded-full bg-danger-50 text-danger-ink">
         <TriangleAlert className="size-6" aria-hidden />
       </span>
       <p className="max-w-md text-sm font-medium text-ink">{msg}</p>
@@ -67,7 +67,7 @@ export function EtiquetaProvisional({ texto = 'Definición operativa provisional
 export function InsigniaDemo() {
   return (
     <GlassTooltip texto="Límites geográficos esquemáticos y datos financieros sintéticos. No son oficiales.">
-      <span tabIndex={0} className="inline-flex cursor-help items-center gap-1 rounded-full bg-[#efeafb] px-2.5 py-0.5 text-[11px] font-semibold text-[#5b3fa6] ring-1 ring-[#5b3fa6]/15">
+      <span tabIndex={0} className="inline-flex cursor-help items-center gap-1 rounded-full bg-violeta-50 px-2.5 py-0.5 text-[11px] font-semibold text-violeta ring-1 ring-violeta/15">
         <FlaskConical className="size-3" aria-hidden />
         Datos de demostración
       </span>

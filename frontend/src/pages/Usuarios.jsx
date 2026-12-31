@@ -300,7 +300,7 @@ function FormUsuario({ u, esPropio, roles, agencias, alGuardado, alCancelar }) {
           <Campo id="fu-pass" etiqueta="Contraseña inicial" error={err('password')} ayuda="Mínimo 10 caracteres; no use datos personales, solo números ni contraseñas comunes." className="sm:col-span-2">
             <span className={`flex items-center gap-1 ${claseControl(errors.password, 'pr-1')}`}>
               <input type={ver ? 'text' : 'password'} {...register('password')} autoComplete="new-password" {...ariaCampo('fu-pass', errors.password, true)} className="h-full min-h-11 w-full bg-transparent text-base outline-none" />
-              <button type="button" onClick={() => setVer((x) => !x)} className="press grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-white/70" aria-label={ver ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+              <button type="button" onClick={() => setVer((x) => !x)} className="press grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-velo-2" aria-label={ver ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
                 {ver ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </span>
@@ -404,7 +404,7 @@ function TabRoles({ roles }) {
               role="radio"
               aria-checked={r.codigo === rol?.codigo}
               onClick={() => setSel(r.codigo)}
-              className={`press flex min-h-11 items-center gap-2 rounded-full px-4 text-sm ${r.codigo === rol?.codigo ? 'bg-white font-semibold text-brand-700 shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : 'glass-control text-ink-2 hover:bg-white/90'}`}
+              className={`press flex min-h-11 items-center gap-2 rounded-full px-4 text-sm ${r.codigo === rol?.codigo ? 'bg-white font-semibold text-enlace shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : 'glass-control text-ink-2 hover:bg-velo-2'}`}
             >
               {r.nombre}
               <span className="tnum rounded-full bg-ink/5 px-2 text-xs text-muted">{fmtEntero(r.usuarios)}</span>
@@ -421,7 +421,7 @@ function TabRoles({ roles }) {
             <caption className="sr-only">Permisos asignados a cada rol</caption>
             <thead>
               <tr>
-                <th scope="col" className="sticky left-0 bg-white/60 px-3 py-2 text-left text-xs font-semibold text-muted uppercase backdrop-blur">
+                <th scope="col" className="sticky left-0 bg-velo px-3 py-2 text-left text-xs font-semibold text-muted uppercase backdrop-blur">
                   Permiso
                 </th>
                 {data.roles.map((r) => (
@@ -433,15 +433,15 @@ function TabRoles({ roles }) {
             </thead>
             <tbody>
               {data.permisos.map((p) => (
-                <tr key={p.codigo} className="hover:bg-white/45">
-                  <th scope="row" className="border-b border-white/60 px-3 py-2 text-left font-medium text-ink">
+                <tr key={p.codigo} className="hover:bg-velo">
+                  <th scope="row" className="border-b border-linea px-3 py-2 text-left font-medium text-ink">
                     {p.descripcion}
                     <span className="block text-xs font-normal text-muted">{p.codigo}</span>
                   </th>
                   {data.roles.map((r) => {
                     const si = r.permisos.includes(p.codigo)
                     return (
-                      <td key={r.codigo} className="border-b border-white/60 px-2 py-2 text-center">
+                      <td key={r.codigo} className="border-b border-linea px-2 py-2 text-center">
                         {si ? <Check className="mx-auto size-4 text-ok-ink" aria-hidden /> : <Minus className="mx-auto size-4 text-ink/25" aria-hidden />}
                         <span className="sr-only">{si ? 'Sí' : 'No'}</span>
                       </td>

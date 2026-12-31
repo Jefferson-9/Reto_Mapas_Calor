@@ -23,6 +23,7 @@ from modules.usuarios.serializers import (
     LoginSerializer,
     PasswordSerializer,
     PermisosRolSerializer,
+    PreferenciasSerializer,
     UsuarioActualizarSerializer,
     UsuarioCrearSerializer,
 )
@@ -114,6 +115,13 @@ class MeView(APIView):
     @extend_schema(tags=["auth"], responses={200: dict})
     def get(self, request):
         return ok(servicio_usuarios().obtener(request.user.id))
+
+    @extend_schema(tags=["auth"], request=PreferenciasSerializer, responses={200: dict})
+    def patch(self, request):
+        """Preferencias de la propia cuenta; no admite rol, ámbito ni otros datos."""
+        ser = PreferenciasSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        return ok(servicio_usuarios().guardar_preferencias(request.user.id, ser.validated_data))
 
 
 def _bool(v):

@@ -34,7 +34,7 @@ export function AnimatedKPI({ valor, formato, className = '' }) {
   )
 }
 
-export function Sparkline({ datos, clave, color = '#0069b2' }) {
+export function Sparkline({ datos, clave, color = 'var(--grafico-azul)' }) {
   const reducido = useReducedMotion()
   const id = `sp-${clave}`
   if (!datos?.length) return null
@@ -65,7 +65,7 @@ export function KpiCard({ etiqueta, valor, formato, chip, serie, claveSerie, col
         {cargando ? <Skeleton className="h-10 w-36" /> : <AnimatedKPI valor={valor} formato={formato} className={`display min-w-0 truncate text-[clamp(1.5rem,1.95vw,2.125rem)] font-bold ${valor === null || valor === undefined ? 'text-muted text-2xl' : 'text-ink'}`} />}
         {!cargando && <Sparkline datos={serie} clave={claveSerie} color={color} />}
       </div>
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/80 pt-3 text-xs">
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-linea pt-3 text-xs">
         <span className="text-muted">{pie}</span>
         <span className="tnum font-semibold text-ink-2">{pieValor}</span>
       </div>

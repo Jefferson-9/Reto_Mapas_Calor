@@ -55,6 +55,11 @@ class Usuario(AbstractBaseUser):
         "territorio.Agencia", null=True, blank=True, on_delete=models.PROTECT, related_name="usuarios"
     )
     activo = models.BooleanField(default=True)
+    # Preferencia de apariencia: qué tan transparente ve el usuario la interfaz
+    vidrio = models.CharField(
+        max_length=12, default="equilibrado",
+        choices=[("transparente", "Muy transparente"), ("equilibrado", "Equilibrado"), ("blanco", "Más blanco")],
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
