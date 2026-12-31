@@ -193,7 +193,7 @@ Todo lo que carga `seed_coac` es **sintético**: 24 barrios de Loja y Catamayo c
   - Ahorros y DPF de otro corte (octubre de 2025 para el crecimiento anual).
   - Metas de los KPI 3.1 a 3.7 y escala del NPS (la meta entregada es 9,5; el NPS estándar va de −100 a 100).
   - Provisiones, cartera total de la zona de influencia y jefatura de hogar, o los valores ya calculados para registrarlos a mano.
-- Identidad visual del manual de marca (colores, Montserrat y logo oficial): pendiente, en una rama aparte.
+- Identidad visual del manual de marca: los logos oficiales ya están aplicados; colores y tipografía Montserrat, pendientes.
 - Validar fórmulas de indicadores, umbrales de clasificación, pesos y cortes de la matriz, pesos del potencial, matriz de permisos, resultados de visita y frecuencias de visita.
 - Límites geográficos oficiales (GAD/INEC) con fuente y licencia.
 - Política de retención de datos y de respaldos.
@@ -426,7 +426,7 @@ Apagado por defecto (`habilitar_modo_offline`). Cuando se enciende:
 | Dependencias Python | `docker compose exec backend pip-audit -r requirements/base.txt` | Sin vulnerabilidades conocidas (19-nov-2026) |
 | Frontend unitarias (Vitest + Testing Library, jsdom) | `docker compose exec frontend npx vitest run` | **45 pruebas, 45 en verde** (15 de la cola sin conexión) |
 | Lint frontend (ESLint 10 + react-hooks 7) | `docker compose exec frontend npm run lint` | 0 errores, 0 avisos |
-| Build de producción | `docker compose exec frontend npm run build` | Compila sin errores (aviso de tamaño del *chunk* de MapLibre, que solo carga en rutas con mapa); `vite-plugin-pwa` 2.0 genera `sw.js` con 103 archivos estáticos precargados (≈6,4 MB) y ninguna ruta de `/api` |
+| Build de producción | `docker compose exec frontend npm run build` | Compila sin errores (aviso de tamaño del *chunk* de MapLibre, que solo carga en rutas con mapa); `vite-plugin-pwa` 2.0 genera `sw.js` con 104 archivos estáticos precargados (≈3,9 MB) y ninguna ruta de `/api` |
 | Dependencias npm de ejecución | `docker compose exec frontend npm audit --omit=dev` | 0 vulnerabilidades el 19-nov-2026 (`npm audit` completo: 4 moderadas de compilación vía `workbox-build`; ver sección «Seguridad y privacidad») |
 | E2E (Playwright 1.65, Chromium headless en contenedor) | `docker compose --profile e2e run --rm e2e` | 33 de 33 en verde el 19-nov-2026; pendiente de repetir (ver sección E2E) |
 | Seed idempotente | `docker compose exec backend python manage.py seed_coac` (dos veces) | Mismos conteos tras la segunda ejecución; «Nuevos: nada» |

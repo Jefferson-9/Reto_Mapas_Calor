@@ -15,6 +15,7 @@ import { useForm } from "react-hook-form";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { z } from "zod";
 import logo from "../assets/logo.png";
+import logoBlanco from "../assets/logo-blanco.png";
 import { GlassButton, GlassPanel } from "../components/glass/Glass";
 import { useAuth } from "../context/AuthContext";
 import { spring } from "../utils/motion";
@@ -88,27 +89,12 @@ export default function Login() {
             className="pointer-events-none absolute -bottom-16 -left-24 size-72 rounded-full bg-sun-300/25 blur-3xl"
           />
 
-          <GlassPanel
-            as="div"
-            pieza={false}
-            specular
-            className="relative z-10 flex w-fit max-w-full items-center gap-3 px-4 py-2.5 shadow-lg sm:px-5"
-            style={{ borderRadius: "9999px" }}
-          >
-            <img
-              src="/logo-icono.png"
-              alt=""
-              className="size-10 shrink-0 object-contain sm:size-11"
-            />
-            <div className="min-w-0 text-brand-900">
-              <p className="text-sm font-extrabold leading-tight sm:text-base">
-                Padre Julián Lorente
-              </p>
-              <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.1em] sm:text-[10px]">
-                Cooperativa de Ahorro y Crédito
-              </p>
-            </div>
-          </GlassPanel>
+          {/* Decorativo: el formulario ya lleva el logo con su texto alternativo */}
+          <img
+            src={logoBlanco}
+            alt=""
+            className="relative z-10 h-14 w-auto self-start drop-shadow-[0_2px_10px_rgb(8_42_82/0.55)] sm:h-[72px]"
+          />
 
           <GlassPanel
             as="div"
