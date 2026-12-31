@@ -16,8 +16,15 @@ import { useBarraSuperior, useFiltros } from '../context/FiltrosContext'
 import { useToast } from '../context/ToastContext'
 import { aplicarErroresCampos, campoApi, etiquetaResultado, fmtDia, hoyISO, RESULTADOS_VISITA } from '../features/campo/api'
 import { useApi, useCursorList } from '../hooks/useApi'
+import { fmtUSD } from '../utils/format'
 
 const MENSAJE_BLOQUEO = 'El registro de visitas no está habilitado: requiere la aprobación de la cooperativa. Un administrador puede activarlo en Parámetros cuando exista esa aprobación.'
+
+/** «2500,50» → «2500.50»; null si no es un monto positivo con hasta 2 decimales. */
+const montoLimpio = (t) => {
+  const n = t.trim().replace(',', '.')
+  return /^\d{1,12}(\.\d{1,2})?$/.test(n) && Number(n) > 0 ? n : null
+}
 
 const esquema = z
   .object({
@@ -26,12 +33,14 @@ const esquema = z
     fecha_visita: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Indique la fecha de la visita.'),
     realizada: z.enum(['si', 'no']),
     resultado: z.string(),
+    monto_colocado: z.string().trim(),
     motivo_no_realizada: z.string().trim().max(300, 'Máximo 300 caracteres.'),
     observaciones: z.string().trim().max(500, 'Máximo 500 caracteres.'),
   })
   .superRefine((v, ctx) => {
     if (v.fecha_visita && v.fecha_visita > hoyISO()) ctx.addIssue({ code: 'custom', path: ['fecha_visita'], message: 'La fecha de la visita no puede ser futura.' })
     if (v.realizada === 'si' && !v.resultado) ctx.addIssue({ code: 'custom', path: ['resultado'], message: 'Indique el resultado de la visita.' })
+    if (v.realizada === 'si' && v.resultado === 'credito_colocado' && montoLimpio(v.monto_colocado) === null) ctx.addIssue({ code: 'custom', path: ['monto_colocado'], message: 'Indique un monto mayor que cero, sin separador de miles. Ej.: 2500,50' })
     if (v.realizada === 'no' && !v.motivo_no_realizada) ctx.addIssue({ code: 'custom', path: ['motivo_no_realizada'], message: 'Indique el motivo por el que no se realizó.' })
   })
 
@@ -41,6 +50,7 @@ const valoresIniciales = (estado) => ({
   fecha_visita: hoyISO(),
   realizada: 'si',
   resultado: '',
+  monto_colocado: '',
   motivo_no_realizada: '',
   observaciones: '',
 })
@@ -86,7 +96,7 @@ export default function Visitas() {
     reset,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(esquema), defaultValues: inicial })
-  const [zonaId, realizada, rutaId] = useWatch({ control, name: ['zona_id', 'realizada', 'ruta_id'] })
+  const [zonaId, realizada, rutaId, resultado] = useWatch({ control, name: ['zona_id', 'realizada', 'ruta_id', 'resultado'] })
   // Las rutas aún en la cola («local-…») no tienen id del servidor: no se pueden vincular a una visita
   const rutasDeZona = useMemo(() => (rutas.data?.items || []).filter((r) => !r.local && r.detalles.some((d) => String(d.zona_id) === zonaId)), [rutas.data, zonaId])
   const rutaInvalida = rutaId && rutas.data && !rutasDeZona.some((r) => String(r.id) === rutaId)
@@ -106,6 +116,7 @@ export default function Visitas() {
         fecha_visita: v.fecha_visita,
         realizada: si,
         resultado: si ? v.resultado : '',
+        monto_colocado: si && v.resultado === 'credito_colocado' ? montoLimpio(v.monto_colocado) : null,
         motivo_no_realizada: si ? '' : v.motivo_no_realizada,
         observaciones: v.observaciones,
       })
@@ -248,6 +259,12 @@ export default function Visitas() {
               </Campo>
             )}
 
+            {realizada === 'si' && resultado === 'credito_colocado' && (
+              <Campo id="v-monto" etiqueta="Monto colocado (USD)" error={errors.monto_colocado?.message}>
+                <Entrada id="v-monto" type="text" inputMode="decimal" autoComplete="off" placeholder="Ej.: 2500,50" error={errors.monto_colocado?.message} {...register('monto_colocado')} />
+              </Campo>
+            )}
+
             <Campo id="v-obs" etiqueta="Observaciones" opcional error={errors.observaciones?.message}>
               <AreaTexto id="v-obs" error={errors.observaciones?.message} maxLength={500} {...register('observaciones')} />
             </Campo>
@@ -279,7 +296,7 @@ export default function Visitas() {
                 titulo: 'Estado',
                 render: (v) => (v.realizada ? <Chip tono="verde" icono={CircleCheck}>Realizada</Chip> : <Chip tono="rojo" icono={CircleX}>No realizada</Chip>),
               },
-              { clave: 'resultado', titulo: 'Resultado o motivo', render: (v) => (v.realizada ? etiquetaResultado(v.resultado) : v.motivo_no_realizada || '—') },
+              { clave: 'resultado', titulo: 'Resultado o motivo', render: (v) => (v.realizada ? <>{etiquetaResultado(v.resultado)}{v.monto_colocado && <span className="tnum block font-semibold text-ink">{fmtUSD(v.monto_colocado)}</span>}</> : v.motivo_no_realizada || '—') },
               { clave: 'ruta', titulo: 'Ruta', render: (v) => v.ruta || '—' },
               { clave: 'observaciones', titulo: 'Observaciones', render: (v) => <span className="line-clamp-2">{v.observaciones || '—'}</span> },
             ]}

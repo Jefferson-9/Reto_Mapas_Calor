@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 
 from django.contrib.gis.geos import Polygon
 from django.db import connection
+from django.db.models import Max
 
 from core.pagination import cursor_page
 from modules.campo.models import AsignacionZonaOficial, PosibleSocio, RutaVisita, RutaVisitaDetalle, Visita
@@ -66,6 +67,9 @@ class ICampoRepository(ABC):
     def previstas_y_realizadas(self, oficial_ids, desde, hasta) -> dict: ...
 
     @abstractmethod
+    def ultimas_visitas(self, zona_ids, hasta) -> dict: ...
+
+    @abstractmethod
     def sincronizar_zonas_prospectos(self) -> int: ...
 
 
@@ -92,7 +96,8 @@ def _visita_dto(v):
     return {"id": v.id, "client_uuid": v.client_uuid, "zona_id": v.zona_id, "zona": v.zona.nombre, "oficial_id": v.oficial_id,
             "oficial": v.oficial.nombre_completo, "ruta_id": v.ruta_id, "ruta": v.ruta.nombre if v.ruta_id else None,
             "fecha_visita": v.fecha_visita, "realizada": v.realizada, "resultado": v.resultado, "motivo_no_realizada": v.motivo_no_realizada,
-            "observaciones": v.observaciones, "created_at": v.created_at, "client_created_at": v.client_created_at}
+            "observaciones": v.observaciones, "monto_colocado": None if v.monto_colocado is None else str(v.monto_colocado),
+            "created_at": v.created_at, "client_created_at": v.client_created_at}
 
 
 class PostgresCampoRepository(ICampoRepository):
@@ -203,8 +208,14 @@ class PostgresCampoRepository(ICampoRepository):
             vis = vis.filter(oficial_id__in=list(oficial_ids))
         previstas = [{"ruta_id": d.ruta_id, "ruta": d.ruta.nombre, "oficial_id": d.ruta.oficial_id, "oficial": d.ruta.oficial.nombre_completo,
                       "zona_id": d.zona_id, "zona": d.zona.nombre, "fecha_prevista": d.ruta.fecha_prevista} for d in det]
-        visitas = list(vis.values("id", "ruta_id", "zona_id", "oficial_id", "fecha_visita", "realizada", "resultado"))
+        visitas = list(vis.values("id", "ruta_id", "zona_id", "oficial_id", "fecha_visita", "realizada", "resultado", "monto_colocado",
+                                  "ruta__nombre", "zona__nombre", "oficial__nombre_completo"))
         return {"previstas": previstas, "visitas": visitas}
+
+    def ultimas_visitas(self, zona_ids, hasta):
+        """{zona: fecha de la última visita realizada hasta esa fecha}, la haya hecho cualquier oficial."""
+        qs = Visita.objects.filter(zona_id__in=list(zona_ids), realizada=True, fecha_visita__lte=hasta).order_by()
+        return dict(qs.values("zona_id").annotate(ultima=Max("fecha_visita")).values_list("zona_id", "ultima"))
 
     def oficial(self, usuario_id):
         """Datos mínimos de un usuario para validar asignaciones (vía AUTH_USER_MODEL, sin acoplarse al módulo usuarios)."""

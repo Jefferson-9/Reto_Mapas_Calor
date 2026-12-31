@@ -23,7 +23,7 @@ from core.repositories.base import EventoAuditoria
 from core.security.privacy import cedula_hash, cedula_mascara
 from core.utils.periodos import fin_de_periodo, sumar_meses
 from modules.analitica.models import ConfiguracionAnalisis
-from modules.campo.models import AsignacionZonaOficial, PosibleSocio, RutaVisita, RutaVisitaDetalle
+from modules.campo.models import AsignacionZonaOficial, PosibleSocio, RutaVisita, RutaVisitaDetalle, Visita
 from modules.cartera.esquemas_iniciales import ESQUEMAS_INICIALES
 from modules.cartera.models import CargaDatos, Credito, EsquemaCarga, Pago, RegistroObservado, Socio
 from modules.clasificacion.models import CategoriaClasificacion, VersionCriterio
@@ -407,6 +407,33 @@ class Command(BaseCommand):
             for i, cod in enumerate(["LOJ-SUC-03", "LOJ-VAL-04", "LOJ-SUC-05"]):
                 RutaVisitaDetalle.objects.create(ruta=r, orden=i + 1, zona=zonas[cod])
             self.creado.append("ruta de demostración")
+        if not Visita.objects.exists():
+            self._visitas(zonas)
+
+    def _visitas(self, zonas):
+        """Seis recorridos quincenales por oficial hasta hoy, con varias visitas por zona. Dos zonas quedan sin visitar a propósito."""
+        rnd = random.Random(20261001)
+        hoy, visitas = datetime.date.today(), []
+        for username, codigos in ASIGNACIONES.items():
+            of = Usuario.objects.get(username=username)
+            visitables = [c for c in codigos if c not in ("LOJ-CAR-02", "LOJ-PUN-02")]
+            for n in range(6):
+                fecha = hoy - datetime.timedelta(days=3 + 14 * (5 - n) + rnd.randint(0, 3))
+                ruta = RutaVisita.objects.create(nombre=f"Recorrido quincenal {n + 1} — demostración", oficial=of, fecha_prevista=fecha)
+                for i, cod in enumerate(rnd.sample(visitables, 3)):
+                    RutaVisitaDetalle.objects.create(ruta=ruta, orden=i + 1, zona=zonas[cod])
+                    if rnd.random() < 0.12:
+                        continue  # parada prevista que quedó pendiente
+                    for _ in range(rnd.randint(2, 5)):
+                        comun = {"zona": zonas[cod], "oficial": of, "ruta": ruta, "fecha_visita": fecha, "observaciones": "Registro de demostración"}
+                        if rnd.random() < 0.12:
+                            visitas.append(Visita(realizada=False, motivo_no_realizada=rnd.choice(["Negocio cerrado", "Lluvia intensa", "El titular no estaba"]), **comun))
+                            continue
+                        resultado = rnd.choices(["credito_colocado", "socio_captado", "pago_comprometido", "interes", "sin_interes"], [18, 14, 15, 30, 23])[0]
+                        monto = Decimal(max(10, round(math.exp(math.log(3800) + rnd.gauss(0, 0.6)) / 50)) * 50) if resultado == "credito_colocado" else None
+                        visitas.append(Visita(resultado=resultado, monto_colocado=monto, **comun))
+        Visita.objects.bulk_create(visitas)
+        self.creado.append(f"{len(visitas)} visitas en {6 * len(ASIGNACIONES)} recorridos (active «Registro y seguimiento de visitas» en Parámetros para verlas)")
 
     def _analitica(self, admin):
         if not ConfiguracionAnalisis.objects.exists():

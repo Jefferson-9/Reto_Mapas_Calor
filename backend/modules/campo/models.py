@@ -86,6 +86,7 @@ class Visita(models.Model):
     resultado = models.CharField(max_length=20, choices=RESULTADOS, blank=True, default="")
     motivo_no_realizada = models.CharField(max_length=300, blank=True, default="")
     observaciones = models.CharField(max_length=500, blank=True, default="")
+    monto_colocado = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)  # solo con resultado «credito_colocado»
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -94,5 +95,6 @@ class Visita(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=Q(realizada=False) | ~Q(resultado=""), name="visita_realizada_con_resultado"
-            )
+            ),
+            models.CheckConstraint(condition=Q(monto_colocado__isnull=True) | Q(monto_colocado__gt=0), name="visita_monto_positivo"),
         ]
