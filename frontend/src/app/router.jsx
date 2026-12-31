@@ -8,6 +8,7 @@ const Login = p(() => import('../pages/Login'))
 const Panel = p(() => import('../pages/Panel'))
 const Mapa = p(() => import('../pages/Mapa'))
 const Indicadores = p(() => import('../pages/Indicadores'))
+const Captaciones = p(() => import('../pages/Captaciones'))
 const Comparar = p(() => import('../pages/Comparar'))
 const Clasificacion = p(() => import('../pages/Clasificacion'))
 const Criterios = p(() => import('../pages/Criterios'))
@@ -47,6 +48,7 @@ export const rutas = [
       r('/panel', Panel, ['panel.ver']),
       r('/mapa', Mapa, ['mapa.ver']),
       r('/indicadores', Indicadores, ['indicadores.ver']),
+      r('/captaciones', Captaciones, ['indicadores.ver']),
       r('/comparar', Comparar, ['comparar.ver']),
       r('/clasificacion', Clasificacion, ['clasificacion.ver']),
       r('/criterios', Criterios, ['criterios.definir', 'criterios.aprobar']),

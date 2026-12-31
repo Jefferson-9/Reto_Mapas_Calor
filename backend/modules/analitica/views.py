@@ -4,7 +4,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.views import APIView
 
-from config.container import servicio_consultas, servicio_parametros, servicio_potencial
+from config.container import servicio_captaciones, servicio_consultas, servicio_parametros, servicio_potencial
 from core.exceptions import DomainError
 from core.responses import ok
 from core.security.permissions import requiere
@@ -53,6 +53,15 @@ class IndicadoresView(APIView):
             ambito_de(request.user), q.get("periodo"), q.get("nivel", "barrio"), _int(q.get("padre")), orden, q.get("desc") == "1", filtro,
             q.get("cursor"), q.get("page_size") or servicio_parametros().valor("tamano_pagina"),
         ))
+
+
+class CaptacionesView(APIView):
+    permission_classes = [requiere("indicadores.ver")]
+
+    @extend_schema(tags=["analitica"], responses={200: dict})
+    def get(self, request):
+        q = request.query_params
+        return ok(servicio_captaciones().consultar(ambito_de(request.user), q.get("periodo"), q.get("agrupar", "agencia")))
 
 
 class MapaZonasView(APIView):

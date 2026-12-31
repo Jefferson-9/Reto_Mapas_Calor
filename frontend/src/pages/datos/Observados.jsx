@@ -17,7 +17,7 @@ import { CAMPOS_INFO, datosApi, EDITABLES, ESTADOS_OBSERVADO, etiquetaCampo, eti
 import { useApi, useCursorList } from '../../hooks/useApi'
 import { fmtEntero, fmtFechaHora, periodoCorto } from '../../utils/format'
 
-const AFECTADAS = ['/panel', '/mapa', '/indicadores', '/comparar', '/clasificacion', '/reportes', '/potencial']
+const AFECTADAS = ['/captaciones', '/panel', '/mapa', '/indicadores', '/comparar', '/clasificacion', '/reportes', '/potencial']
 const RE_ISO = /^\d{4}-\d{2}-\d{2}$/
 const RE_DECIMAL = /^-?\d+(\.\d+)?$/
 const RE_ENTERO = /^\d+$/

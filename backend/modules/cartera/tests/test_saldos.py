@@ -64,7 +64,7 @@ def subir(cli, filas, tipo="ahorros", periodo="2026-10", **extra):
 def cargar(cli, filas, **kw):
     r = subir(cli, filas, **kw)
     assert r.status_code == 201, r.content
-    c = cli.post(f"{URL}{r.json()['data']['id']}/confirmar/")
+    c = cli.post(f"{URL}{r.json()['data']['id']}/confirmar/", {"aceptar_periodo": kw.get("tipo") == "dpf"}, format="json")
     assert c.status_code == 200, c.content
     return c.json()["data"]
 
@@ -106,7 +106,7 @@ class TestAhorros:
 
     def test_un_corte_nuevo_reemplaza_solo_su_periodo(self, api):
         cli = api("admin")
-        cargar(cli, [ahorro(mov="", saldo="1")], periodo="2026-09")
+        cargar(cli, [ahorro(mov="30/09/2026", saldo="1")], periodo="2026-09")
         cargar(cli, [ahorro(), ahorro(), ahorro(agencia="99")])
         viejo = RegistroObservado.objects.get()
         d = subir(cli, [ahorro(saldo="7")]).json()["data"]
@@ -125,6 +125,14 @@ class TestAhorros:
         r = cli.post(f"{URL}{d['id']}/confirmar/")
         assert r.status_code == 400 and r.json()["error"]["code"] == "SIN_REGISTROS_VALIDOS"
         assert CuentaAhorro.objects.count() == 1
+
+    def test_periodo_distinto_al_del_archivo_exige_confirmacion_expresa(self, api):
+        cli = api("admin")
+        d = subir(cli, [ahorro()], periodo="2026-12").json()["data"]
+        r = cli.post(f"{URL}{d['id']}/confirmar/")
+        assert r.status_code == 400 and r.json()["error"]["code"] == "PERIODO_NO_COINCIDE" and CuentaAhorro.objects.count() == 0
+        r = cli.post(f"{URL}{d['id']}/confirmar/", {"aceptar_periodo": True}, format="json")
+        assert r.status_code == 200 and CuentaAhorro.objects.get().periodo == "2026-12"
 
     def test_validaciones_de_fila(self, api):
         filas = [ahorro(saldo="1,5"), ahorro(apertura="31-02-2020"), ahorro(apertura="01-11-2026"), ahorro(agencia=""), ahorro(edad="200"), ahorro(saldo="-3")]

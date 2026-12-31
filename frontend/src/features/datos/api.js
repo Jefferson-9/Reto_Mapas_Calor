@@ -80,7 +80,7 @@ export const datosApi = {
   carga: (id, signal) => api.get(`/cargas/${id}/`, { signal }),
   subir: (formData) => api.post('/cargas/', formData),
   mapeo: (id, mapeo, guardarAlias) => api.put(`/cargas/${id}/mapeo/`, { mapeo, guardar_alias: guardarAlias }),
-  confirmar: (id) => api.post(`/cargas/${id}/confirmar/`),
+  confirmar: (id, aceptarPeriodo = false) => api.post(`/cargas/${id}/confirmar/`, { aceptar_periodo: aceptarPeriodo }),
   cancelar: (id) => api.post(`/cargas/${id}/cancelar/`),
   errores: (id) => descargar(`/cargas/${id}/errores.csv`),
   plantilla: (tipo) => descargar(`/esquemas/${tipo}/plantilla.csv`),

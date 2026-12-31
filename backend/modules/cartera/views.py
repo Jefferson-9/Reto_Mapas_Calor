@@ -83,7 +83,7 @@ class CargaAccionView(APIView):
     def post(self, request, carga_id, accion):
         svc = servicio_cargas()
         if accion == "confirmar":
-            return ok(svc.confirmar(carga_id, request.user))
+            return ok(svc.confirmar(carga_id, request.user, aceptar_periodo=request.data.get("aceptar_periodo") is True))
         if accion == "cancelar":
             return ok(svc.cancelar(carga_id, request.user))
         raise DomainError("ACCION_INVALIDA", "Acción no válida.", status=404)

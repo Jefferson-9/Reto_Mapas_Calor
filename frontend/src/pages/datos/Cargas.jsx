@@ -23,10 +23,14 @@ import { fmtEntero, fmtFecha, fmtFechaHora, fmtUSD, periodoCorto } from '../../u
 const PASOS = ['Archivo', 'Columnas', 'Revisión', 'Resultado']
 const ERRORES_ARCHIVO = ['ARCHIVO_INVALIDO', 'CODIFICACION_INVALIDA', 'ARCHIVO_DEMASIADO_GRANDE', 'ARCHIVO_VACIO', 'ARCHIVO_YA_CARGADO']
 // Pantallas cuyos datos cambian al confirmar una carga (la caché del cliente se invalida)
-const AFECTADAS = ['/panel', '/mapa', '/indicadores', '/comparar', '/clasificacion', '/reportes', '/periodos', '/observados', '/potencial']
+const AFECTADAS = ['/captaciones', '/panel', '/mapa', '/indicadores', '/comparar', '/clasificacion', '/reportes', '/periodos', '/observados', '/potencial']
 
 const EXTENSIONES = ['.csv', '.xlsx']
 const tieneExtension = (nombre) => EXTENSIONES.some((x) => nombre.toLowerCase().endsWith(x))
+
+// Los archivos de la cooperativa llevan la fecha de corte en el nombre (…-2026-10-31…)
+const periodoDelNombre = (nombre = '') => nombre.match(/(20\d{2})-(0[1-9]|1[0-2])/)?.[0]
+const periodoDistinto = (c) => Boolean(c?.resumen?.corte?.fecha_max) && c.resumen.corte.fecha_max.slice(0, 7) !== c.periodo
 
 const pasoDe = (c) => (!c ? 0 : c.estado === 'requiere_revision' ? (c.faltantes?.length ? 1 : 2) : 3)
 
@@ -51,7 +55,7 @@ export default function Cargas() {
   const confirmar = async () => {
     setOcupado(true)
     try {
-      const c = await datosApi.confirmar(carga.id)
+      const c = await datosApi.confirmar(carga.id, periodoDistinto(carga))
       cacheInvalidate(...AFECTADAS)
       setCarga(c)
       setPeriodosRecalc(c.periodos_recalculados || [])
@@ -209,6 +213,7 @@ function PasoArchivo({ parametros, alSubida, alFallo }) {
     register,
     handleSubmit,
     setError,
+    setValue,
     control,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(esquema), defaultValues: { tipo: undefined, periodo: periodoActual(), archivo: undefined, reemplazo: false } })
@@ -258,14 +263,19 @@ function PasoArchivo({ parametros, alSubida, alFallo }) {
       </fieldset>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Campo id="carga-periodo" etiqueta="Período (AAAA-MM)" error={errors.periodo?.message} ayuda={esCorte ? 'Mes del corte: el que figura en el nombre del archivo, no el mes actual.' : 'Mes al que corresponden los datos.'}>
+        <Campo id="carga-periodo" etiqueta="Período (AAAA-MM)" error={errors.periodo?.message} ayuda={esCorte ? 'Mes del corte. Si el nombre del archivo trae la fecha, se completa solo al elegirlo.' : 'Mes al que corresponden los datos.'}>
           <input type="month" inputMode="numeric" placeholder="AAAA-MM" {...register('periodo')} {...ariaCampo('carga-periodo', errors.periodo, true)} className={claseControl(errors.periodo)} />
         </Campo>
         <Campo id="carga-archivo" etiqueta="Archivo Excel o CSV" error={errors.archivo?.message} ayuda={archivo ? `${archivo.name} · ${(archivo.size / 1024).toLocaleString('es-EC', { maximumFractionDigits: 1 })} KB` : `Excel (.xlsx) o CSV en UTF-8, hasta ${maxMb ?? '—'} MB.`}>
           <input
             type="file"
             accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            {...register('archivo')}
+            {...register('archivo', {
+              onChange: (e) => {
+                const p = periodoDelNombre(e.target.files?.[0]?.name)
+                if (p) setValue('periodo', p, { shouldValidate: true })
+              },
+            })}
             {...ariaCampo('carga-archivo', errors.archivo, true)}
             className={claseControl(errors.archivo, 'py-2 text-sm file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:font-semibold file:text-brand-700')}
           />
@@ -409,6 +419,8 @@ function PasoRevision({ carga, alConfirmar, alCancelar }) {
   const r = carga.resumen || {}
   const conErrores = (carga.observados || 0) + (carga.rechazados || 0) > 0
   const muestra = carga.muestra || []
+  const otroMes = periodoDistinto(carga)
+  const [periodoAceptado, setPeriodoAceptado] = useState(false)
   const bajar = () => datosApi.errores(carga.id).catch((e) => toast.error(e.message))
   return (
     <div className="flex flex-col gap-5">
@@ -427,7 +439,16 @@ function PasoRevision({ carga, alConfirmar, alCancelar }) {
       <Aviso tono="info">
         Nada se ha guardado todavía. Los <strong>observados</strong> quedan excluidos de mapas e indicadores hasta que se corrijan en la bandeja de depuración; los <strong>rechazados</strong> no se cargan.
       </Aviso>
-      {r.corte && <ResumenCorte corte={r.corte} periodo={carga.periodo} tipo={carga.tipo} />}
+      {r.corte && <ResumenCorte corte={r.corte} periodo={carga.periodo} tipo={carga.tipo} otroMes={otroMes} />}
+      {otroMes && (
+        <Casilla
+          id="carga-acepta-periodo"
+          checked={periodoAceptado}
+          onChange={(e) => setPeriodoAceptado(e.target.checked)}
+          etiqueta={`Los datos sí corresponden a ${periodoCorto(carga.periodo)}`}
+          descripcion="Es obligatorio marcarlo para confirmar, porque las fechas del archivo son de otro mes."
+        />
+      )}
       {r.no_reconocidas?.length > 0 && (
         <div>
           <h4 className="mb-2 text-sm font-semibold text-ink-2">Columnas del archivo que no se importarán</h4>
@@ -466,7 +487,7 @@ function PasoRevision({ carga, alConfirmar, alCancelar }) {
         <GlassButton icono={Ban} onClick={alCancelar}>
           Cancelar carga
         </GlassButton>
-        <GlassButton variante="primario" icono={ArrowRight} onClick={alConfirmar} disabled={!r.validos && (Boolean(r.corte) || !carga.observados)}>
+        <GlassButton variante="primario" icono={ArrowRight} onClick={alConfirmar} disabled={(otroMes && !periodoAceptado) || (!r.validos && (Boolean(r.corte) || !carga.observados))}>
           Confirmar carga
         </GlassButton>
       </div>
@@ -544,8 +565,7 @@ function CifrasCorte({ corte, tipo }) {
   )
 }
 
-function ResumenCorte({ corte, periodo, tipo }) {
-  const otroMes = corte.fecha_max && corte.fecha_max.slice(0, 7) !== periodo
+function ResumenCorte({ corte, periodo, tipo, otroMes }) {
   return (
     <>
       <CifrasCorte corte={corte} tipo={tipo} />

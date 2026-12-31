@@ -222,7 +222,7 @@ class ServicioCargas:
         return cont
 
     # ---------- paso 3: confirmación transaccional ----------
-    def confirmar(self, carga_id, actor):
+    def confirmar(self, carga_id, actor, aceptar_periodo=False):
         try:
             with self.uow.atomic():
                 carga = self.cargas.bloquear(carga_id)
@@ -230,6 +230,10 @@ class ServicioCargas:
                     raise NoEncontrado()
                 if carga["estado"] != "requiere_revision" or carga["faltantes"]:
                     raise DomainError("ESTADO_INVALIDO", "La carga no está lista para confirmarse.")
+                fecha_max = (carga["resumen"].get("corte") or {}).get("fecha_max")
+                if fecha_max and fecha_max[:7] != carga["periodo"] and not aceptar_periodo:
+                    raise DomainError("PERIODO_NO_COINCIDE", f"La fecha más reciente del archivo es {fecha_max}, pero la carga es del período "
+                                      f"{carga['periodo']}. Cancele y súbalo con el período correcto, o confirme expresamente que es correcto.")
                 persistir = self._persistir_corte if carga["tipo"] in TIPOS_CORTE else self._persistir
                 resultado = persistir(carga, actor)
         except DomainError:

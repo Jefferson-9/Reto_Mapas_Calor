@@ -181,6 +181,12 @@ def servicio_consultas():
                              servicio_parametros())
 
 
+def servicio_captaciones():
+    from modules.analitica.services.captaciones import ServicioCaptaciones
+
+    return ServicioCaptaciones(_repos_cartera()["saldos"])
+
+
 def servicio_potencial():
     from modules.analitica.repositories.potencial import PostgresPotencialRepository
     from modules.analitica.services.potencial import ServicioPotencial

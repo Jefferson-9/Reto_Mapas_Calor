@@ -6,6 +6,7 @@ urlpatterns = [
     path("periodos/", views.PeriodosView.as_view(), name="periodos"),
     path("panel/", views.PanelView.as_view(), name="panel"),
     path("indicadores/", views.IndicadoresView.as_view(), name="indicadores"),
+    path("captaciones/", views.CaptacionesView.as_view(), name="captaciones"),
     path("comparar/", views.CompararView.as_view(), name="comparar"),
     path("mapa/zonas/", views.MapaZonasView.as_view(), name="mapa-zonas"),
     path("mapa/puntos/", views.MapaPuntosView.as_view(), name="mapa-puntos"),
