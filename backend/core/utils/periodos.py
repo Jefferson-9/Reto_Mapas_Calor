@@ -24,16 +24,5 @@ def fin_de_periodo(p):
     return datetime.date(y, m, calendar.monthrange(y, m)[1])
 
 
-def inicio_de_periodo(p):
-    y, m = map(int, p.split("-"))
-    return datetime.date(y, m, 1)
-
-
 def periodo_de_fecha(d):
     return f"{d.year:04d}-{d.month:02d}"
-
-
-def meses_entre(a, b):
-    ya, ma = map(int, a.split("-"))
-    yb, mb = map(int, b.split("-"))
-    return (yb * 12 + mb) - (ya * 12 + ma)

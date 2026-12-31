@@ -10,8 +10,7 @@ from core.utils.numeros import redondear
 from core.utils.periodos import es_periodo
 
 DIMENSIONES = ("agencia", "provincia")
-PRODUCTOS_CONSIDERADOS = ["ahorros", "dpf"]
-PRODUCTOS_PENDIENTES = ["credito"]
+PRODUCTOS = ("ahorros", "dpf")
 
 
 def _razon(a, b, factor=1):
@@ -44,8 +43,8 @@ class ServicioCaptaciones:
         cortes = self.saldos.periodos()
         periodo = periodo or (max(cortes) if cortes else None)
         base = {"periodo": periodo, "periodos": [{"periodo": p, "tipos": cortes[p]} for p in sorted(cortes, reverse=True)],
-                "agrupar": dimension, "productos_considerados": PRODUCTOS_CONSIDERADOS, "productos_pendientes": PRODUCTOS_PENDIENTES}
-        tiene = {t: t in cortes.get(periodo, ()) for t in PRODUCTOS_CONSIDERADOS}
+                "agrupar": dimension}
+        tiene = {t: t in cortes.get(periodo, ()) for t in PRODUCTOS}
         # Los saldos no tienen barrio: el ámbito de jefes y oficiales es su agencia completa
         agencia = ambito.agencia_id
         if not agencia and not ambito.es_cooperativa:

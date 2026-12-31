@@ -22,7 +22,6 @@ export class ApiError extends Error {
 export const setAccessToken = (t) => {
   accessToken = t
 }
-export const getAccessToken = () => accessToken
 // Eventos de sesión (expirada, inactiva) para el AuthContext
 export const onSesion = (fn) => {
   oyentes.add(fn)

@@ -5,18 +5,10 @@ import pytest
 from core.exceptions import DomainError
 from core.pagination import decode_cursor, encode_cursor
 from core.security.privacy import cedula_hash, cedula_mascara
-from core.utils.geo import geojson_a_latlng, latlng_a_geojson, validar_bbox, validar_coordenadas
+from core.utils.geo import validar_bbox, validar_coordenadas
 from core.utils.numeros import razon_pct, redondear
 from core.utils.periodos import fin_de_periodo, periodo_anterior, sumar_meses
 from core.utils.texto import nombre_archivo_seguro, normalizar_encabezado
-
-
-def test_conversion_latlng_geojson_ida_y_vuelta():
-    g = latlng_a_geojson(-3.9968, -79.2018)
-    assert g == {"type": "Point", "coordinates": [-79.2018, -3.9968]}  # GeoJSON usa [lng, lat]
-    assert geojson_a_latlng(g) == (-3.9968, -79.2018)
-    with pytest.raises(ValueError):
-        geojson_a_latlng({"type": "Polygon", "coordinates": []})
 
 
 @pytest.mark.parametrize("lat,lng,ok", [

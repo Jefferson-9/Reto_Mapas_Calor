@@ -189,6 +189,14 @@ def servicio_captaciones():
     return ServicioCaptaciones(_repos_cartera()["saldos"])
 
 
+def servicio_kpi():
+    from modules.analitica.repositories.kpi import PostgresKPIRepository
+    from modules.analitica.services.kpi import ServicioKPI
+
+    r = _repos_cartera()
+    return ServicioKPI(PostgresKPIRepository(), r["indicadores"], r["saldos"], auditoria(), uow(), reloj())
+
+
 def servicio_potencial():
     from modules.analitica.repositories.potencial import PostgresPotencialRepository
     from modules.analitica.services.potencial import ServicioPotencial

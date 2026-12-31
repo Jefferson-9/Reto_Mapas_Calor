@@ -58,6 +58,9 @@ class ISaldosRepository(ABC):
     def agrupar(self, periodo, dimension, agencia_id=None) -> list: ...
 
     @abstractmethod
+    def captaciones_por_periodo(self) -> dict: ...
+
+    @abstractmethod
     def detalle_ahorros(self, periodo, campo, agencia_id=None) -> list: ...
 
     @abstractmethod
@@ -82,6 +85,12 @@ class PostgresSaldosRepository(ISaldosRepository):
             cur.execute(sql, {"periodo": periodo, "agencia": agencia_id})
             columnas = [c.name for c in cur.description]
             return [dict(zip(columnas, f)) for f in cur.fetchall()]
+
+    def captaciones_por_periodo(self):
+        """{período: ahorros + depósitos no cancelados}, solo de los cortes que tienen ambos archivos."""
+        ahorros = dict(CuentaAhorro.objects.order_by().values_list("periodo").annotate(t=Sum("saldo")))
+        dpf = dict(DepositoPlazo.objects.order_by().exclude(estado_deposito="cancelado").values_list("periodo").annotate(t=Sum("monto")))
+        return {p: ahorros[p] + dpf[p] for p in ahorros.keys() & dpf.keys()}
 
     def detalle_ahorros(self, periodo, campo, agencia_id=None):
         qs = CuentaAhorro.objects.filter(periodo=periodo)

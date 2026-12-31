@@ -16,7 +16,6 @@ from core.repositories.base import EventoAuditoria
 logger = logging.getLogger("coac.api")
 
 TIPOS = {"prospecto": "prospectos.registrar", "ruta": "rutas.gestionar", "visita": "visitas.registrar"}
-MAX_LOTE = 50
 # Tolerancia «baja»: polígonos livianos para guardar en el dispositivo
 DETALLE_POLIGONOS = "baja"
 

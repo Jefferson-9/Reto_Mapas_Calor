@@ -36,16 +36,6 @@ export function Pieza({ children, className = '', as = 'div', ...rest }) {
   )
 }
 
-/** Panel que se arma al entrar en pantalla (pantallas largas), una sola vez. */
-export function AlEntrar({ children, className = '' }) {
-  const reducido = useReducedMotion()
-  return (
-    <motion.div className={className} variants={piezaEnsamblado(reducido)} initial="oculto" whileInView="visible" viewport={{ once: true, margin: '-40px' }}>
-      {children}
-    </motion.div>
-  )
-}
-
 export function EncabezadoPagina({ titulo, subtitulo, extra, insignias }) {
   return (
     <Pieza className="flex flex-wrap items-end justify-between gap-3 px-1">

@@ -36,9 +36,6 @@ class ITerritorioRepository(ABC):
     def crear_ubicaciones(self, items) -> list: ...
 
     @abstractmethod
-    def actualizar_ubicacion(self, ubicacion_id, lat, lng, direccion, zona_id) -> None: ...
-
-    @abstractmethod
     def upsert_zona(self, datos) -> tuple[int, bool]: ...
 
     @abstractmethod
@@ -140,11 +137,6 @@ class PostgresTerritorioRepository(ITerritorioRepository):
             for i in items
         ]
         return [o.id for o in Ubicacion.objects.bulk_create(objs, batch_size=500)]
-
-    def actualizar_ubicacion(self, ubicacion_id, lat, lng, direccion, zona_id):
-        Ubicacion.objects.filter(id=ubicacion_id).update(
-            punto=Point(float(lng), float(lat), srid=4326), latitud=lat, longitud=lng, direccion=(direccion or "")[:200], zona_id=zona_id
-        )
 
     def upsert_zona(self, datos):
         geom = GEOSGeometry(json.dumps(datos["geometria"]), srid=4326)

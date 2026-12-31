@@ -162,7 +162,7 @@ class Command(BaseCommand):
                 self._datos_financieros(admin)
             self._observados(admin)
             self._criterios()
-            self._campo(admin)
+            self._campo()
             self._matriz()
             self._analitica(admin)
         if self.creado:
@@ -409,7 +409,7 @@ class Command(BaseCommand):
             svc.aprobar(v["id"], autor)
         self.creado.append(f"criterios v{v['version']} con la matriz de 4 cuadrantes ({'vigente' if aplicar else 'pendiente de aprobación'}) DEMO")
 
-    def _campo(self, admin):
+    def _campo(self):
         zonas = {z.codigo: z for z in Zona.objects.filter(tipo_zona="barrio")}
         jefes = {"MATRIZ": Usuario.objects.get(username="jefe"), "SUR": Usuario.objects.get(username="jefesur")}
         if not AsignacionZonaOficial.objects.exists():

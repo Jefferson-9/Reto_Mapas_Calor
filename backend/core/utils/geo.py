@@ -1,22 +1,8 @@
-"""Conversión centralizada entre latitud/longitud (formularios, CSV) y GeoJSON [lng, lat]."""
+"""Validación de coordenadas y recuadros geográficos."""
 
 from decimal import Decimal, InvalidOperation
 
 ECUADOR_BBOX = {"lat_min": -5.1, "lat_max": 1.5, "lng_min": -81.1, "lng_max": -75.1}
-
-
-def latlng_a_geojson(lat, lng):
-    return {"type": "Point", "coordinates": [float(lng), float(lat)]}
-
-
-def geojson_a_latlng(geom):
-    if not isinstance(geom, dict) or geom.get("type") != "Point":
-        raise ValueError("Se esperaba una geometría GeoJSON de tipo Point")
-    coords = geom.get("coordinates") or []
-    if len(coords) < 2:
-        raise ValueError("Coordenadas incompletas")
-    lng, lat = coords[0], coords[1]
-    return float(lat), float(lng)
 
 
 def contar_decimales(texto):

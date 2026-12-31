@@ -242,7 +242,7 @@ class IIndicadorRepository(ABC):
     def leer(self, periodos, zona_ids) -> list: ...
 
     @abstractmethod
-    def socios_por_zona_periodo(self, periodos, zona_ids) -> dict: ...
+    def cartera_por_periodo(self, periodos) -> dict: ...
 
 
 class PostgresIndicadorRepository(IIndicadorRepository):
@@ -289,6 +289,23 @@ class PostgresIndicadorRepository(IIndicadorRepository):
                 for r in cur.fetchall()
             ]
 
+    def cartera_por_periodo(self, periodos):
+        """{período: {total, par30, con_pagos, demo}} de toda la cooperativa, incluidos los créditos sin barrio identificado."""
+        sql = """
+        WITH per AS (
+            SELECT p AS periodo, (date_trunc('month', to_date(p || '-01', 'YYYY-MM-DD')) + interval '1 month - 1 day')::date AS fin
+            FROM unnest(%s::text[]) AS p
+        )
+        SELECT per.periodo, sum(c.monto),
+               coalesce(sum(c.monto) FILTER (WHERE EXISTS (SELECT 1 FROM pago p WHERE p.credito_id = c.id AND p.periodo = per.periodo AND p.dias_atraso > 30)), 0),
+               EXISTS (SELECT 1 FROM pago p WHERE p.periodo = per.periodo), bool_or(coalesce(ca.es_seed, false))
+        FROM per JOIN credito c ON c.fecha_desembolso <= per.fin AND c.estado IN ('vigente', 'vencido')
+        LEFT JOIN carga_datos ca ON ca.id = c.carga_id GROUP BY per.periodo
+        """
+        with connection.cursor() as cur:
+            cur.execute(sql, [list(periodos)])
+            return {r[0]: {"total": r[1], "par30": r[2], "con_pagos": r[3], "demo": r[4]} for r in cur.fetchall()}
+
     def reemplazar(self, periodos, zona_ids, filas):
         IndicadorZonaPeriodo.objects.filter(periodo__in=list(periodos), zona_id__in=list(zona_ids)).delete()
         IndicadorZonaPeriodo.objects.bulk_create([IndicadorZonaPeriodo(**f) for f in filas], batch_size=1000)
@@ -307,9 +324,3 @@ class PostgresIndicadorRepository(IIndicadorRepository):
             qs = qs.filter(zona_id__in=list(zona_ids))
         return list(qs.values("zona_id", "periodo", "total_socios", "total_creditos", "monto_cartera", "creditos_atrasados",
                               "saldo_vencido", "monto_par30", "par30_pct", "tasa_morosidad", "penetracion_pct", "ultima_carga_at"))
-
-    def socios_por_zona_periodo(self, periodos, zona_ids):
-        out = {}
-        for r in IndicadorZonaPeriodo.objects.filter(periodo__in=list(periodos), zona_id__in=list(zona_ids)).values("zona_id", "periodo", "total_socios"):
-            out[(r["zona_id"], r["periodo"])] = r["total_socios"]
-        return out

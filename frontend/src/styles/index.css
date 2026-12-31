@@ -18,10 +18,8 @@
   --color-sun-300: #ffd34f;
   --color-sun-400: #fbc42a;
   --color-sun-500: #f5b400;
-  --color-sun-600: #d89a00;
   --color-sun-700: #8a6100;
   --color-ivory: #f6f1e6;
-  --color-champagne: #ece2cb;
   --color-ok: #2e9e6b;
   --color-ok-ink: #1d6b48;
   --color-warn: #e8920c;
@@ -32,9 +30,6 @@
   --radius-panel: 1.875rem; /* 30 px */
   --radius-card: 1.375rem; /* 22 px */
   --radius-control: 0.9375rem; /* 15 px */
-  --radius-pill: 999px;
-
-  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 :root {
