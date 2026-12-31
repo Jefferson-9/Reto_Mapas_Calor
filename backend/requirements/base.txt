@@ -1,7 +1,7 @@
 asgiref==3.13.0
 attrs==26.1.0
 charset-normalizer==3.5.2
-Django==5.2.19
+Django==5.2.20
 django-cors-headers==4.9.0
 djangorestframework==3.18.3
 djangorestframework_simplejwt==5.5.1

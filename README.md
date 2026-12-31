@@ -411,6 +411,7 @@ Apagado por defecto (`habilitar_modo_offline`). Cuando se enciende:
 - La conexión directa a la base de datos de la cooperativa (RF-005.05) no existe: el interruptor está apagado y bloqueado.
 - Modo campo sin conexión: ver la sección «Modo campo sin conexión (datos locales)». Apagado por defecto; un PIN local está pendiente de decisión institucional.
 - `npm audit` (dependencias de desarrollo): 4 avisos moderados en `glob`/`minimatch` que llegan por `workbox-build` → `vite-plugin-pwa`. Se usan solo al **compilar** (generan el *service worker*); no forman parte del paquete que recibe el navegador. La «corrección» automática bajaría a `vite-plugin-pwa` 1.1, que no declara compatibilidad con Vite 8. `npm audit --omit=dev` sigue en 0.
+- `pip-audit`: queda un aviso de Pillow (CVE-2026-137940, operaciones de ImageMath) sin versión corregida publicada; la aplicación no usa esa función.
 - Producción preparada pero no probada en un servidor real (ver sección «Despliegue y operación»).
 
 
@@ -512,7 +513,7 @@ Capturas con Playwright del Panel a 1440×900 y 390×844 y del Mapa a 1440×900,
 
 ### Producción (preparada)
 
-Verificado localmente: las dos imágenes **construyen** (`docker build -f backend/Dockerfile.prod backend` y `docker build -f deploy/nginx/Dockerfile .`), la imagen final de Nginx no contiene Node, `nginx -t` es válido (con el host `backend` resoluble) y el backend corre como uid 10001 con los estáticos recopilados. **No** se levantó el conjunto `docker-compose.prod.yml` ni se probó en un servidor.
+Verificado localmente: las dos imágenes **construyen** (`docker build -f backend/Dockerfile.prod backend` y `docker build -f deploy/nginx/Dockerfile .`), la imagen final de Nginx no contiene Node, Nginx se ejecutó con esta configuración delante de Gunicorn (cabeceras, mapa e inicio de sesión comprobados en el navegador; el HTTPS se simuló) y el backend corre como uid 10001 con los estáticos recopilados. **No** se levantó el conjunto `docker-compose.prod.yml` ni se probó en un servidor.
 
 Componentes de `docker-compose.prod.yml`:
 - `db`: PostgreSQL 16 + PostGIS 3.5 con volumen persistente y sin puertos publicados.
