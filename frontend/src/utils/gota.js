@@ -1,3 +1,5 @@
+import { crearVidrio, hayRefraccion } from './vidrio'
+
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v))
 const UMBRAL_ARRASTRE = 6 // px antes de tratar la pulsación como deslizamiento
 const BORDE_SCROLL = 44 // px cerca del extremo donde la lista avanza sola al deslizar
@@ -7,14 +9,25 @@ const BORDE_SCROLL = 44 // px cerca del extremo donde la lista avanza sola al de
  * barra mientras se mueve, y sigue al dedo o al cursor al deslizar. Trabaja directo sobre el DOM en requestAnimationFrame
  * para no renderizar React en cada cuadro.
  *
- * `barra` contiene `lista` (un <li> por sección, todos del mismo tamaño) y `gota` (una copia del contenido de cada sección).
+ * `barra` contiene `lista` (un <li> por sección, todos del mismo tamaño), `gota` (una copia del contenido de cada sección),
+ * `fondo` (el vidrio de la barra) y `lente` (el vidrio de la gota levantada). Donde el navegador refracta, la lente aumenta los
+ * íconos reales que tiene debajo y la gota solo se ve en reposo; en los demás, la gota levantada muestra sus copias ampliadas.
  * `reposo` y `alzada` son [largo, ancho] respecto al eje de la barra. `eventos()` devuelve { alElegir, alSobre, alSalir, alPresionar }.
  */
-export function crearGota({ barra, lista, gota, vertical, reposo, alzada, aumento, reducido, eventos }) {
+export function crearGota({ barra, lista, gota, fondo, lente, vertical, reposo, alzada, aumento, reducido, eventos }) {
   const copias = [...gota.children]
   const originales = [...lista.children].map((li) => li.querySelector('[data-gota]'))
   const n = copias.length
   const crecido = Array(n).fill(0)
+  const real = hayRefraccion()
+  const [anchoLente, altoLente] = vertical ? [alzada[1], alzada[0]] : alzada
+  const vidrioFondo = real && crearVidrio(fondo, { borde: 24, fuerza: 42, antes: vertical ? 'blur(0.6px)' : 'blur(2px)', despues: 'saturate(1.12)' })
+  const vidrioLente = real && crearVidrio(lente, { borde: 18, fuerza: 9, zoom: aumento, dispersion: 0.022, densidad: 2, despues: 'blur(0.35px) brightness(1.1)' })
+  if (real) {
+    lente.style.width = `${anchoLente}px`
+    lente.style.height = `${altoLente}px`
+    vidrioLente.medir(anchoLente, altoLente)
+  }
   let paso = 0
   let largoReposo = reposo[0]
   let inicio = 0 // desfase de la lista dentro de la barra
@@ -102,8 +115,16 @@ export function crearGota({ barra, lista, gota, vertical, reposo, alzada, aument
     gota.style.width = `${w}px`
     gota.style.height = `${h}px`
     gota.style.transform = `translate(${cx - w / 2}px, ${cy - h / 2}px)`
-    gota.style.opacity = visible
+    gota.style.opacity = real ? visible * (1 - limitar(q * 2.2, 0, 1)) : visible
     gota.style.setProperty('--alza', q)
+    if (real) {
+      // Posición entera y sin `will-change`: con capas propias o medios píxeles Chromium descarta la refracción
+      lente.style.left = `${Math.round(cx - anchoLente / 2)}px`
+      lente.style.top = `${Math.round(cy - altoLente / 2)}px`
+      const [sx, sy] = [w / anchoLente, h / altoLente]
+      lente.style.transform = Math.abs(sx - 1) + Math.abs(sy - 1) < 0.01 ? 'none' : `scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`
+      lente.style.opacity = visible * limitar(q * 3, 0, 1)
+    }
 
     const sobre = cursor && !pulsada && !reducido ? puntero + scroll() : null
     let vivo = Boolean(pulsada) || Math.abs(meta - x) > 0.1 || Math.abs(v) > 1 || Math.abs(alza) > 0.002 || Math.abs(vAlza) > 0.02
@@ -117,7 +138,7 @@ export function crearGota({ barra, lista, gota, vertical, reposo, alzada, aument
       copias[i].style.transform = `translate(-50%, -50%) translate(${vertical ? 0 : desvio}px, ${vertical ? desvio : 0}px) scale(${zoom * s})`
       copias[i].style.opacity = Math.abs(d) < paso / 2 ? 1 : q // los vecinos solo se ven a través del vidrio levantado
       originales[i].style.transform = `scale(${s})`
-      originales[i].style.opacity = visible ? limitar((Math.abs(d) - largo / 2 + 8) / 12, 1 - visible, 1) : 1
+      originales[i].style.opacity = visible ? limitar((Math.abs(d) - largo / 2 + 8) / 12, Math.max(1 - visible, real ? q : 0), 1) : 1
     }
     cuadro = vivo ? requestAnimationFrame(dibujar) : 0
   }
@@ -191,6 +212,7 @@ export function crearGota({ barra, lista, gota, vertical, reposo, alzada, aument
   escuchas.forEach(([el, tipo, fn, captura]) => el.addEventListener(tipo, fn, captura))
   const observador = new ResizeObserver(() => {
     medir()
+    if (real) vidrioFondo.medir(fondo.offsetWidth, fondo.offsetHeight)
     if (activo >= 0 && !pulsada) x = meta = centro(activo)
     despertar()
   })
@@ -211,6 +233,10 @@ export function crearGota({ barra, lista, gota, vertical, reposo, alzada, aument
     destruir() {
       cancelAnimationFrame(cuadro)
       observador.disconnect()
+      if (real) {
+        vidrioFondo.destruir()
+        vidrioLente.destruir()
+      }
       escuchas.forEach(([el, tipo, fn, captura]) => el.removeEventListener(tipo, fn, captura))
     },
   }

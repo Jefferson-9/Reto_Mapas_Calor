@@ -29,7 +29,7 @@ function IconoSeccion({ item, bloqueado }) {
   return (
     <span className="relative block">
       <Icono className="size-[21px]" aria-hidden />
-      {bloqueado && <Marca className="absolute -right-2 -bottom-2 size-3 text-muted" aria-hidden />}
+      {bloqueado && <Marca className="absolute -right-2 -bottom-2 size-3 opacity-75" aria-hidden />}
     </span>
   )
 }
@@ -129,7 +129,7 @@ export function FloatingSidebar() {
     setMarcada(items[i].to)
     setAbierta(!abierta)
   }
-  const { barra, lista, gota } = useGota({
+  const { barra, lista, gota, fondo, lente } = useGota({
     vertical: true,
     activo,
     claves: items.map((i) => i.to).join(),
@@ -160,8 +160,9 @@ export function FloatingSidebar() {
 
   return (
     <div ref={caja} className="no-print fixed top-[calc(var(--bar-h)+32px)] bottom-4 left-4 z-30 hidden md:block" onBlur={(e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && cerrar()}>
-      <nav ref={barra} aria-label="Navegación (íconos)" className="glass-strong relative flex h-auto max-h-full w-[var(--rail-w)] touch-none flex-col rounded-full py-3 select-none">
-        <ul ref={lista} className="no-scrollbar min-h-0 overflow-y-auto">
+      <nav ref={barra} aria-label="Navegación (íconos)" className="relative flex h-auto max-h-full w-[var(--rail-w)] touch-none flex-col py-3 select-none">
+        <div ref={fondo} className="vidrio" aria-hidden />
+        <ul ref={lista} className="no-scrollbar relative min-h-0 overflow-y-auto rounded-full">
           {items.map((i, k) => {
             const bloqueado = motivo(i)
             const esActivo = k === activo
@@ -182,7 +183,7 @@ export function FloatingSidebar() {
                     setMarcada(i.to)
                     setAbierta(true)
                   }}
-                  className="grid size-12 place-items-center rounded-full text-ink-2/80 -outline-offset-2"
+                  className="grid size-12 place-items-center rounded-full text-white -outline-offset-2 focus-visible:outline-white"
                 >
                   <span data-gota>
                     <IconoSeccion item={i} bloqueado={bloqueado} />
@@ -192,7 +193,8 @@ export function FloatingSidebar() {
             )
           })}
         </ul>
-        <div ref={gota} className="gota text-brand-600" aria-hidden>
+        <div ref={lente} className="lente" aria-hidden />
+        <div ref={gota} className="gota" aria-hidden>
           {items.map((i) => (
             <span key={i.to}>
               <IconoSeccion item={i} bloqueado={motivo(i)} />
@@ -243,17 +245,18 @@ export function MobileTabBar() {
   // Una sección que no cabe en la barra se marca en «Más», que es donde se encuentra
   const enBarra = principales.findIndex((i) => estaEn(pathname, i.to))
   const activo = mas || (enBarra < 0 && todos.some((i) => estaEn(pathname, i.to))) ? principales.length : enBarra
-  const { barra, lista, gota } = useGota({
+  const { barra, lista, gota, fondo, lente } = useGota({
     vertical: false,
     activo,
     claves: pestanas.map((p) => p.to).join(),
     eventos: { alElegir: (i) => (pestanas[i].to ? navigate(pestanas[i].to) : setMas(true)) },
   })
-  const clase = 'grid min-h-14 w-full grid-cols-1 place-items-center rounded-full text-ink-2'
+  const clase = 'grid min-h-14 w-full grid-cols-1 place-items-center rounded-full text-white focus-visible:outline-white'
   return (
     <>
-      <nav ref={barra} aria-label="Navegación principal" className="glass-bar no-print fixed inset-x-3 bottom-[calc(10px+var(--safe-bottom))] z-40 touch-none rounded-full px-2 py-1.5 select-none md:hidden">
-        <ul ref={lista} className="flex">
+      <nav ref={barra} aria-label="Navegación principal" className="no-print fixed inset-x-3 bottom-[calc(10px+var(--safe-bottom))] z-40 touch-none px-2 py-1.5 select-none md:hidden">
+        <div ref={fondo} className="vidrio vidrio-denso" aria-hidden />
+        <ul ref={lista} className="relative flex">
           {pestanas.map((p) => (
             <li key={p.etiqueta} className="min-w-0 flex-1 basis-0">
               {p.to ? (
@@ -272,7 +275,8 @@ export function MobileTabBar() {
             </li>
           ))}
         </ul>
-        <div ref={gota} className="gota text-brand-700" aria-hidden>
+        <div ref={lente} className="lente" aria-hidden />
+        <div ref={gota} className="gota" aria-hidden>
           {pestanas.map((p) => (
             <span key={p.etiqueta}>
               <ContenidoPestana {...p} />

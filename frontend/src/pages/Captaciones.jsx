@@ -17,7 +17,7 @@ import { analiticaApi } from '../features/analitica/api'
 import { useApi } from '../hooks/useApi'
 import { fmtDecimal, fmtEntero, fmtPct, fmtUSD, fmtUSDCompacto, fmtUSDEntero, periodoCorto, periodoLargo } from '../utils/format'
 
-const AZUL = '#1f70c4'
+const AZUL = '#0069b2'
 const ORO = '#e0a526'
 const TIPOS = { ahorros: 'ahorros', dpf: 'depósitos a plazo' }
 const AGRUPACIONES = [

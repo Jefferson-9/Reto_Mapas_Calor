@@ -193,7 +193,7 @@ Todo lo que carga `seed_coac` es **sintético**: 24 barrios de Loja y Catamayo c
   - Ahorros y DPF de otro corte (octubre de 2025 para el crecimiento anual).
   - Metas de los KPI 3.1 a 3.7 y escala del NPS (la meta entregada es 9,5; el NPS estándar va de −100 a 100).
   - Provisiones, cartera total de la zona de influencia y jefatura de hogar, o los valores ya calculados para registrarlos a mano.
-- Identidad visual del manual de marca: los logos oficiales ya están aplicados; colores y tipografía Montserrat, pendientes.
+- Identidad visual del manual de marca: los logos y los colores oficiales ya están aplicados; la tipografía Montserrat, pendiente.
 - Validar fórmulas de indicadores, umbrales de clasificación, pesos y cortes de la matriz, pesos del potencial, matriz de permisos, resultados de visita y frecuencias de visita.
 - Límites geográficos oficiales (GAD/INEC) con fuente y licencia.
 - Política de retención de datos y de respaldos.
@@ -336,7 +336,7 @@ Migrar a MongoDB u otro motor exigiría reescribir esas implementaciones de repo
 
 ### Frontend
 
-- **Sistema visual**: tokens en `src/styles/index.css` (identidad COAC del prototipo), materiales de cristal en `src/styles/glass.css` (capa `components`), radios `--radius-panel/card/control`, Inter autoalojada (`@fontsource-variable/inter`).
+- **Sistema visual**: tokens en `src/styles/index.css` (identidad COAC del prototipo), materiales de cristal en `src/styles/glass.css` (capa `components`), refracción de las barras de navegación en `src/utils/vidrio.js` (solo navegadores Chromium; los demás usan desenfoque), radios `--radius-panel/card/control`, Inter autoalojada (`@fontsource-variable/inter`).
 - **Barra superior contextual**: cada pantalla declara con `useBarraSuperior()` sus filtros (geografía encadenada, período, variable) y su acción primaria; no se repiten en la página.
 - **Movimiento**: springs críticamente amortiguados (`utils/motion.js`), coreografía de ensamblado (`Ensamblado`/`Pieza`/`Grupo`), `prefers-reduced-motion` respetado; Recharts anima sus series y motion los contenedores (sin duplicar).
 - **Datos**: `useApi` y `useCursorList` cancelan solicitudes obsoletas con `AbortController`; caché por endpoint+filtros con TTL y límite, borrada al cerrar sesión.

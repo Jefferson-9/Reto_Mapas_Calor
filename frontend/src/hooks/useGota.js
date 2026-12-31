@@ -10,6 +10,8 @@ export function useGota({ vertical, activo, claves, eventos }) {
   const barra = useRef(null)
   const lista = useRef(null)
   const gota = useRef(null)
+  const fondo = useRef(null)
+  const lente = useRef(null)
   const motor = useRef(null)
   const ultimos = useRef(eventos)
   const reducido = useReducedMotion()
@@ -17,10 +19,10 @@ export function useGota({ vertical, activo, claves, eventos }) {
     ultimos.current = eventos
   })
   useLayoutEffect(() => {
-    const m = crearGota({ barra: barra.current, lista: lista.current, gota: gota.current, reducido, eventos: () => ultimos.current, ...(vertical ? VERTICAL : HORIZONTAL) })
+    const m = crearGota({ barra: barra.current, lista: lista.current, gota: gota.current, fondo: fondo.current, lente: lente.current, reducido, eventos: () => ultimos.current, ...(vertical ? VERTICAL : HORIZONTAL) })
     motor.current = m
     return () => m.destruir()
   }, [vertical, reducido, claves])
   useEffect(() => motor.current.fijar(activo), [activo, vertical, reducido, claves])
-  return { barra, lista, gota }
+  return { barra, lista, gota, fondo, lente }
 }

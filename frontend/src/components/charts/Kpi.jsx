@@ -34,7 +34,7 @@ export function AnimatedKPI({ valor, formato, className = '' }) {
   )
 }
 
-export function Sparkline({ datos, clave, color = '#1f70c4' }) {
+export function Sparkline({ datos, clave, color = '#0069b2' }) {
   const reducido = useReducedMotion()
   const id = `sp-${clave}`
   if (!datos?.length) return null

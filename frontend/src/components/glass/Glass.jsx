@@ -62,7 +62,7 @@ export const GlassButton = forwardRef(function GlassButton(
         redondo ? 'rounded-full' : 'rounded-control',
         VARIANTES[variante],
         TAMANOS[tam],
-        'disabled:cursor-not-allowed disabled:opacity-55',
+        'disabled:cursor-not-allowed disabled:opacity-70 disabled:saturate-50',
         className,
       )}
       {...rest}

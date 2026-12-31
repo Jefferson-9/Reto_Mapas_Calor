@@ -40,8 +40,8 @@ export function EncabezadoPagina({ titulo, subtitulo, extra, insignias }) {
   return (
     <Pieza className="flex flex-wrap items-end justify-between gap-3 px-1">
       <div className="min-w-0">
-        <h1 className="display text-2xl font-bold text-ink md:text-[28px]">{titulo}</h1>
-        {subtitulo && <p className="mt-1 text-sm text-muted">{subtitulo}</p>}
+        <h1 className="display text-2xl font-bold text-white print:text-ink md:text-[28px]">{titulo}</h1>
+        {subtitulo && <p className="mt-1 text-sm text-brand-100 print:text-muted">{subtitulo}</p>}
         {insignias && <div className="mt-2 flex flex-wrap gap-2">{insignias}</div>}
       </div>
       {extra && <div className="flex flex-wrap items-center gap-2">{extra}</div>}

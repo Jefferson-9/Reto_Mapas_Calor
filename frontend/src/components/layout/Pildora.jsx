@@ -64,7 +64,7 @@ function Opcion({ activa, onClick, children, detalle }) {
 /** Alternador segmentado (p. ej. Barrios / Parroquias). */
 export function Segmentado({ opciones, valor, alCambiar, etiqueta }) {
   return (
-    <div role="radiogroup" aria-label={etiqueta} className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-full bg-white/55 p-1 shadow-[inset_0_1px_2px_rgb(16_34_61/0.06)]">
+    <div role="radiogroup" aria-label={etiqueta} className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-full bg-[#dce8f3]/90 p-1 shadow-[inset_0_1px_2px_rgb(16_34_61/0.06)]">
       {opciones.map((o) => (
         <button
           key={o.valor}
@@ -72,7 +72,7 @@ export function Segmentado({ opciones, valor, alCambiar, etiqueta }) {
           role="radio"
           aria-checked={valor === o.valor}
           onClick={() => alCambiar(o.valor)}
-          className={`press min-h-9 shrink-0 rounded-full px-4 text-sm transition-colors pointer-coarse:min-h-11 ${valor === o.valor ? 'bg-white font-semibold text-ink shadow-[0_4px_12px_-6px_rgb(16_34_61/0.35)]' : 'text-muted hover:text-ink'}`}
+          className={`press min-h-9 shrink-0 rounded-full px-4 text-sm transition-colors pointer-coarse:min-h-11 ${valor === o.valor ? 'bg-white font-semibold text-ink shadow-[0_4px_12px_-6px_rgb(16_34_61/0.35)]' : 'text-ink-2 hover:text-ink'}`}
         >
           {o.etiqueta}
         </button>

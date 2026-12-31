@@ -33,9 +33,9 @@ const VARIABLES = [
 ]
 const formatoVariable = (v) => (x) => (v === 'var_atrasados' ? `${x > 0 ? '+' : ''}${fmtEntero(x)}` : fmtIndicador(v, x))
 
-function Toggle({ activo, onClick, icono: Icono, children, deshabilitado, titulo }) {
+function Toggle({ activo, onClick, icono: Icono, children, deshabilitado, titulo, sobreFondo = false }) {
   return (
-    <button type="button" onClick={onClick} disabled={deshabilitado} aria-pressed={activo} title={titulo} className={`press flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium disabled:opacity-45 ${activo ? 'bg-white text-brand-700 shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : 'text-ink-2 hover:bg-white/60'}`}>
+    <button type="button" onClick={onClick} disabled={deshabilitado} aria-pressed={activo} title={titulo} className={`press flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium disabled:opacity-45 ${activo ? 'bg-white text-brand-700 shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : sobreFondo ? 'glass-control text-ink-2 hover:bg-white' : 'text-ink-2 hover:bg-white/60'}`}>
       <Icono className="size-4" aria-hidden />
       {children}
     </button>
@@ -175,7 +175,7 @@ export default function Mapa() {
           <>
             {nivel === 'barrio' && <Segmentado etiqueta="Color del mapa" valor={modo} alCambiar={setModo} opciones={[{ valor: 'valor', etiqueta: 'Indicador' }, { valor: 'categoria', etiqueta: 'Cuadrantes' }]} />}
             <Segmentado etiqueta="Nivel geográfico" valor={nivel} alCambiar={setNivel} opciones={[{ valor: 'barrio', etiqueta: 'Barrios' }, { valor: 'parroquia', etiqueta: 'Parroquias' }, { valor: 'canton', etiqueta: 'Cantones' }]} />
-            <Toggle activo={tabla} onClick={() => setTabla((t) => !t)} icono={Table2}>
+            <Toggle sobreFondo activo={tabla} onClick={() => setTabla((t) => !t)} icono={Table2}>
               {tabla ? 'Ver mapa' : 'Ver tabla'}
             </Toggle>
           </>

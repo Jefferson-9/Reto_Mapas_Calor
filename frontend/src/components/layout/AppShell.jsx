@@ -8,13 +8,15 @@ import { CapaOffline } from '../offline/Conexion'
 import { FloatingSidebar, MobileTabBar } from './Navegacion'
 import { TopGlassBar } from './TopGlassBar'
 
+/** Azul profundo con las franjas cruzadas del manual de marca: dan al vidrio de las barras algo que doblar. */
 function Fondo() {
   return (
     <div className="backdrop" aria-hidden>
-      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-        <path d="M-80 640 C 320 520, 760 760, 1520 560" stroke="white" strokeOpacity="0.55" strokeWidth="1.4" fill="none" />
-        <path d="M-80 700 C 420 600, 840 820, 1520 640" stroke="white" strokeOpacity="0.35" strokeWidth="1" fill="none" />
-        <path d="M-60 180 C 380 60, 900 260, 1500 120" stroke="white" strokeOpacity="0.3" strokeWidth="1" fill="none" />
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="size-full" fill="none" stroke="#3aa0dc">
+        <path d="M-60 90 C 480 210, 1050 420, 1500 980" strokeWidth="64" strokeOpacity="0.2" />
+        <path d="M1500 200 C 1080 330, 760 600, 620 960" strokeWidth="58" strokeOpacity="0.17" />
+        <path d="M-60 520 C 320 470, 900 520, 1500 860" strokeWidth="50" strokeOpacity="0.15" />
+        <path d="M-60 330 C 120 420, 230 620, 260 960" strokeWidth="40" strokeOpacity="0.16" />
       </svg>
     </div>
   )

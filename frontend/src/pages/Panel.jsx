@@ -15,7 +15,7 @@ import { analiticaApi } from '../features/analitica/api'
 import { useApi } from '../hooks/useApi'
 import { fmtEntero, fmtFecha, fmtPct, fmtUSD, fmtUSDCompacto, fmtUSDEntero, periodoCorto, periodoLargo } from '../utils/format'
 
-const AZUL = '#1f70c4'
+const AZUL = '#0069b2'
 const ORO = '#e0a526'
 const MORA = '#8f5bd6'
 
