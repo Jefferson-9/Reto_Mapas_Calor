@@ -3,6 +3,7 @@ import { clasificacionApi } from '../../features/clasificacion/api'
 import { useApi } from '../../hooks/useApi'
 import { fmtEntero, fmtFechaHora, fmtIndicador, fmtPct, fmtUSD, periodoCorto } from '../../utils/format'
 import { ErrorState, LoadingState } from '../feedback/Estados'
+import { ExplicacionMatriz } from './ExplicacionMatriz'
 import { ChipCategoria } from './Partes'
 import { fmtUmbral, operador } from './formatos'
 
@@ -71,7 +72,7 @@ export function ExplicacionZona({ zonaId, periodo, item, alCerrar, conCierre = t
             ) : (
               <p className="flex items-start gap-2 text-sm text-ink-2">
                 <CircleSlash className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
-                Ninguna categoría cumplió todas sus reglas: la zona queda sin clasificar.
+                {data.explicacion.matriz ? 'Faltan datos para ubicar la zona en la matriz: queda sin clasificar.' : 'Ninguna categoría cumplió todas sus reglas: la zona queda sin clasificar.'}
               </p>
             )}
           </div>
@@ -98,6 +99,10 @@ export function ExplicacionZona({ zonaId, periodo, item, alCerrar, conCierre = t
             <h3 id={`reglas-${zonaId}`} className="text-sm font-bold text-ink">
               Cómo se decidió
             </h3>
+            {data.explicacion.matriz ? (
+              <ExplicacionMatriz matriz={data.explicacion.matriz} />
+            ) : (
+              <>
             <p className="text-xs text-muted">Las categorías se evalúan por prioridad (1 = mayor). Gana la primera cuyas reglas se cumplen todas (Y); un indicador sin datos no cumple la regla.</p>
             <ol className="flex flex-col gap-2">
               {evaluadas.map((c) => (
@@ -132,6 +137,8 @@ export function ExplicacionZona({ zonaId, periodo, item, alCerrar, conCierre = t
                 </li>
               ))}
             </ol>
+              </>
+            )}
           </section>
           <p className="text-xs text-muted">
             Criterios v{data.version} · calculado {fmtFechaHora(data.calculado_en)}

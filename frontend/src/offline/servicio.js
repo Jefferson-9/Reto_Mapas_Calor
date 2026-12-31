@@ -45,7 +45,6 @@ export async function guardarPaquete(uid, paquete) {
   if (estado.uid === uid) fijar({ paquete })
 }
 
-export const colaActiva = () => estado.cola
 export const vigente = (p, ahora = Date.now()) => Boolean(p && Date.parse(p.vence_en) > ahora)
 export const paqueteVigente = () => (vigente(estado.paquete) ? estado.paquete : null)
 

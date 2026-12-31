@@ -13,6 +13,7 @@ const TIPOS = [
   { valor: 'socios', etiqueta: 'Socios' },
   { valor: 'creditos', etiqueta: 'Créditos' },
   { valor: 'pagos_atrasados', etiqueta: 'Pagos atrasados' },
+  { valor: 'mercado', etiqueta: 'Mercado' },
   { valor: 'clasificacion', etiqueta: 'Clasificación' },
 ]
 

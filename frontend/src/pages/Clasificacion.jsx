@@ -1,5 +1,5 @@
 import { ArrowRight, Check, Info, ListOrdered, MousePointerClick, ShieldAlert } from 'lucide-react'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ExplicacionZona } from '../components/analisis/ExplicacionZona'
 import { ChipCategoria } from '../components/analisis/Partes'
@@ -9,6 +9,7 @@ import { GlassPanel } from '../components/glass/Glass'
 import { GlassModal } from '../components/glass/Overlay'
 import { Ensamblado, EncabezadoPagina } from '../components/layout/Ensamblado'
 import { Segmentado } from '../components/layout/Pildora'
+import { MatrizCuadrantes } from '../components/analisis/MatrizCuadrantes'
 import { GeoMap } from '../components/maps/GeoMap'
 import { MapLegend } from '../components/maps/MapLegend'
 import { DataTable, LoadMoreFooter } from '../components/tables/DataTable'
@@ -16,6 +17,7 @@ import { useAuth } from '../context/AuthContext'
 import { useBarraSuperior, useFiltros } from '../context/FiltrosContext'
 import { analiticaApi } from '../features/analitica/api'
 import { clasificacionApi } from '../features/clasificacion/api'
+import { fmtIndice } from '../features/clasificacion/matriz'
 import { useApi, useMediaQuery } from '../hooks/useApi'
 import { fmtEntero, fmtFecha, fmtPct, periodoLargo } from '../utils/format'
 
@@ -81,6 +83,12 @@ export default function Clasificacion() {
   const itemSel = enGeo.find((i) => i.id === zonaSel)
 
   const alZona = useCallback((id) => setZonaSel(id), [])
+  // La explicación va arriba: si quedó fuera de la vista al elegir una zona, se vuelve a ella
+  const refExplicacion = useRef(null)
+  useEffect(() => {
+    const el = refExplicacion.current
+    if (zonaSel && el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [zonaSel])
   const categoriasLeyenda = (data?.categorias || []).map((c) => ({ nombre: c.nombre, color: c.color_hex }))
   const sinVersion = data && !data.version
 
@@ -102,10 +110,17 @@ export default function Clasificacion() {
       ),
     },
     { clave: 'categoria', titulo: 'Categoría', render: (f) => <ChipCategoria categoria={f.categoria} /> },
-    { clave: 'tasa_morosidad', titulo: 'Morosidad', alinear: 'derecha', render: (f) => fmtPct(f.indicadores?.tasa_morosidad) },
-    { clave: 'penetracion_pct', titulo: 'Penetración', alinear: 'derecha', render: (f) => fmtPct(f.indicadores?.penetracion_pct) },
-    { clave: 'creditos_atrasados', titulo: 'Atrasados', alinear: 'derecha', render: (f) => fmtEntero(f.indicadores?.creditos_atrasados) },
-    { clave: 'total_socios', titulo: 'Socios', alinear: 'derecha', render: (f) => fmtEntero(f.indicadores?.total_socios) },
+    ...(data?.matriz
+      ? [
+          { clave: 'oportunidad', titulo: 'Oportunidad', alinear: 'derecha', render: (f) => fmtIndice(f.indices?.oportunidad) },
+          { clave: 'fortaleza', titulo: 'Fortaleza', alinear: 'derecha', render: (f) => fmtIndice(f.indices?.fortaleza) },
+        ]
+      : [
+          { clave: 'tasa_morosidad', titulo: 'Morosidad', alinear: 'derecha', render: (f) => fmtPct(f.indicadores?.tasa_morosidad) },
+          { clave: 'penetracion_pct', titulo: 'Penetración', alinear: 'derecha', render: (f) => fmtPct(f.indicadores?.penetracion_pct) },
+          { clave: 'creditos_atrasados', titulo: 'Atrasados', alinear: 'derecha', render: (f) => fmtEntero(f.indicadores?.creditos_atrasados) },
+          { clave: 'total_socios', titulo: 'Socios', alinear: 'derecha', render: (f) => fmtEntero(f.indicadores?.total_socios) },
+        ]),
     { clave: 'frecuencia', titulo: 'Visita sugerida', render: (f) => (f.categoria?.frecuencia_visita_dias ? `Cada ${f.categoria.frecuencia_visita_dias} días` : '—') },
   ]
 
@@ -157,7 +172,7 @@ export default function Clasificacion() {
                 <h2 className="flex items-center gap-2 text-lg font-bold tracking-[-0.02em] text-ink">
                   <ListOrdered className="size-5 text-brand-600" aria-hidden /> Zonas por atención requerida
                 </h2>
-                <p className="text-sm text-muted">Primero la categoría de mayor prioridad; dentro de ella, mayor morosidad y menor penetración.</p>
+                <p className="text-sm text-muted">Primero la categoría de mayor prioridad; dentro de ella, {data?.matriz ? 'mayor índice de oportunidad' : 'mayor morosidad y menor penetración'}.</p>
               </div>
             </div>
             {data && !cargando && (
@@ -204,8 +219,19 @@ export default function Clasificacion() {
 
           <div className="flex min-w-0 flex-col gap-[var(--gap)] xl:col-span-5">
             {escritorio && (
-              <GlassPanel className="p-5 md:p-6 xl:sticky xl:top-[calc(var(--bar-h)+32px)]">
+              <div ref={refExplicacion} className={`scroll-mt-[calc(var(--bar-h)+32px)] ${data?.matriz ? '' : 'xl:sticky xl:top-[calc(var(--bar-h)+32px)]'}`}>
+              <GlassPanel className="p-5 md:p-6">
                 {explicacion || <EmptyState icono={MousePointerClick} titulo="Explicación de la categoría" texto="Elija una zona de la lista o del mapa para ver por qué tiene su categoría." />}
+              </GlassPanel>
+              </div>
+            )}
+            {data?.matriz && (
+              <GlassPanel className="flex flex-col gap-3 p-4 md:p-5">
+                <div>
+                  <h2 className="text-lg font-bold tracking-[-0.02em] text-ink">Matriz de oportunidad y fortaleza</h2>
+                  <p className="text-sm text-muted">Cada punto es una zona; tóquelo para ver su explicación.</p>
+                </div>
+                <MatrizCuadrantes items={enGeo} matriz={data.matriz} categorias={data.categorias} seleccion={zonaSel} alZona={alZona} />
               </GlassPanel>
             )}
             {verMapa && (

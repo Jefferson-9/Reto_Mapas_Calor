@@ -22,7 +22,8 @@ const MIN_PERIODOS = 2
 const MAX_PERIODOS = 12
 const INDICADORES_INICIALES = ['total_creditos', 'creditos_atrasados', 'tasa_morosidad']
 const PALETA = ['#1f70c4', '#e0a526', '#8f5bd6', '#2e9e6b', '#c8341c', '#0b8a9a', '#d9631f', '#5b6b85', '#b84d8f', '#6c8f1f']
-const ejeY = (ind) => (ind === 'monto_cartera' || ind === 'saldo_vencido' ? fmtUSDCompacto : ind === 'tasa_morosidad' || ind === 'penetracion_pct' ? (v) => `${v}%` : fmtEntero)
+const MONTOS = ['monto_cartera', 'saldo_vencido', 'potencial_colocacion']
+const ejeY = (ind) => (MONTOS.includes(ind) ? fmtUSDCompacto : ind.endsWith('_pct') || ind === 'tasa_morosidad' ? (v) => `${v}%` : fmtEntero)
 
 function Alternar({ activo, onClick, children, deshabilitado }) {
   return (
@@ -258,7 +259,7 @@ export default function Comparar() {
 
         <Grupito titulo="Indicadores" contador={`${indicadores.length} elegidos`} aviso={indicadores.length === 0 ? 'Elija al menos un indicador.' : null}>
           <div className="flex flex-wrap gap-2">
-            {Object.entries(INDICADORES).map(([k, d]) => (
+            {Object.entries(INDICADORES).filter(([, d]) => !d.sinHistoria).map(([k, d]) => (
               <Alternar key={k} activo={indicadores.includes(k)} onClick={() => alternarIndicador(k)}>
                 {d.etiqueta}
               </Alternar>

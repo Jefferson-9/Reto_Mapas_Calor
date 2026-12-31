@@ -17,6 +17,7 @@ from core.responses import created, ok
 from core.security.permissions import requiere
 from core.security.throttles import CargasRateThrottle
 from core.utils.texto import nombre_archivo_seguro
+from modules.cartera.services.cargas import TIPOS
 
 
 def _pagina(request):
@@ -82,7 +83,7 @@ class CargaAccionView(APIView):
     def post(self, request, carga_id, accion):
         svc = servicio_cargas()
         if accion == "confirmar":
-            return ok(svc.confirmar(carga_id, request.user))
+            return ok(svc.confirmar(carga_id, request.user, aceptar_periodo=request.data.get("aceptar_periodo") is True))
         if accion == "cancelar":
             return ok(svc.cancelar(carga_id, request.user))
         raise DomainError("ACCION_INVALIDA", "Acción no válida.", status=404)
@@ -142,7 +143,7 @@ class EsquemaEditarView(APIView):
 
     @extend_schema(tags=["esquemas"], request=EsquemaActualizarSerializer, responses={200: dict})
     def put(self, request, tipo):
-        if tipo not in ("socios", "creditos", "pagos", "limites"):
+        if tipo not in (*TIPOS, "limites"):
             raise DomainError("NO_ENCONTRADO", "Tipo de esquema no válido.", status=404)
         ser = EsquemaActualizarSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
@@ -154,7 +155,7 @@ class PlantillaView(APIView):
 
     @extend_schema(tags=["esquemas"], responses={(200, "text/csv"): str})
     def get(self, request, tipo):
-        if tipo not in ("socios", "creditos", "pagos"):
+        if tipo not in TIPOS:
             raise DomainError("NO_ENCONTRADO", "Tipo no válido.", status=404)
         resp = HttpResponse(servicio_esquemas().plantilla(tipo), content_type="text/csv; charset=utf-8")
         resp["Content-Disposition"] = f'attachment; filename="plantilla_{tipo}.csv"'

@@ -6,7 +6,16 @@ from core.exceptions import DomainError, NoEncontrado
 from core.pagination import decode_cursor, encode_cursor
 from core.utils.numeros import redondear
 from core.utils.periodos import es_periodo, fin_de_periodo, periodo_anterior
-from modules.analitica.services.calculos import INDICADORES, agregar_por_nivel, comparar_valores, rangos_leyenda
+from modules.analitica.services.calculos import (
+    COMPARABLES,
+    INDICADORES,
+    INDICADORES_ZONA,
+    RAZONES,
+    agregar_por_nivel,
+    comparar_valores,
+    mercado,
+    rangos_leyenda,
+)
 from modules.cartera.services.indicadores import agregar
 
 NIVELES = ("provincia", "canton", "parroquia", "barrio")
@@ -17,6 +26,12 @@ VARIABLES_MAPA = {
     "creditos_atrasados": "Pagos atrasados",
     "tasa_morosidad": "Tasa de morosidad (%)",
     "penetracion_pct": "Penetración de socios (%)",
+    "par30_pct": "Cartera en riesgo, PAR 30 (%)",
+    "hogares": "Hogares estimados",
+    "negocios": "Negocios estimados",
+    "brecha_penetracion_pct": "Brecha de penetración (%)",
+    "cuota_mercado_pct": "Cuota de mercado (%)",
+    "potencial_colocacion": "Potencial de colocación (USD)",
     "var_atrasados": "Variación de pagos atrasados",
 }
 
@@ -26,7 +41,7 @@ def _s(v):
 
 
 def _ind_json(ind):
-    return None if ind is None else {k: _s(ind[k]) for k in INDICADORES}
+    return None if ind is None else {k: _s(ind[k]) for k in INDICADORES_ZONA if k in ind}
 
 
 class ServicioConsultas:
@@ -82,14 +97,14 @@ class ServicioConsultas:
             raise NoEncontrado()
         filas_p = filas.get(periodo, {})
         items = []
-        for a in agregar_por_nivel(jer, hojas, filas_p, nivel, padre_id):
+        for a in agregar_por_nivel(jer, hojas, filas_p, nivel, padre_id, self.campo.contar_prospectos(hojas)):
             ultima = max((filas_p[h]["ultima_carga_at"] for h in a["hojas"] if h in filas_p and filas_p[h]["ultima_carga_at"]), default=None)
             items.append({"zona": self._zona_json(jer, a["zona_id"]), "indicadores": _ind_json(a["indicadores"]), "sin_datos": a["indicadores"] is None,
                           "ultima_carga_at": ultima})
         if filtro_min:
             campo, minimo = filtro_min
             items = [i for i in items if i["indicadores"] and i["indicadores"][campo] is not None and Decimal(str(i["indicadores"][campo])) >= minimo]
-        if orden in INDICADORES:
+        if orden in INDICADORES_ZONA:
             con = [i for i in items if i["indicadores"] and i["indicadores"][orden] is not None]
             sin = [i for i in items if not (i["indicadores"] and i["indicadores"][orden] is not None)]
             con.sort(key=lambda i: Decimal(str(i["indicadores"][orden])), reverse=desc)
@@ -122,11 +137,11 @@ class ServicioConsultas:
         for k in INDICADORES:
             v, a = (actual or {}).get(k), (previo or {}).get(k)
             var = None
-            es_razon = k in ("tasa_morosidad", "penetracion_pct")
+            es_razon = k in RAZONES
             if v is not None and a is not None and (es_razon or a != 0):
                 dif = Decimal(str(v)) - Decimal(str(a))
                 var = str(redondear(dif if es_razon else dif / Decimal(str(a)) * 100))
-            kpis[k] = {"valor": _s(v), "anterior": _s(a), "variacion": var, "tipo_variacion": "puntos" if k in ("tasa_morosidad", "penetracion_pct") else "porcentaje"}
+            kpis[k] = {"valor": _s(v), "anterior": _s(a), "variacion": var, "tipo_variacion": "puntos" if k in RAZONES else "porcentaje"}
         evolucion = [{"periodo": p, **(_ind_json(total(p)) or {k: None for k in INDICADORES})} for p in todos if p <= periodo][-12:]
         for e in evolucion:
             e["sin_datos"] = e["total_socios"] is None
@@ -166,7 +181,7 @@ class ServicioConsultas:
             raise DomainError("VALIDACION", "Indique el período de comparación para la variación de pagos atrasados.")
         periodos = [periodo] + ([periodo_comparar] if variable == "var_atrasados" else [])
         jer, hojas, filas = self._base(ambito, periodos)
-        agregados = agregar_por_nivel(jer, hojas, filas.get(periodo, {}), nivel, padre_id)
+        agregados = agregar_por_nivel(jer, hojas, filas.get(periodo, {}), nivel, padre_id, self.campo.contar_prospectos(hojas))
         previos = {a["zona_id"]: a for a in agregar_por_nivel(jer, hojas, filas.get(periodo_comparar, {}), nivel, padre_id)} if variable == "var_atrasados" else {}
         cats = self.clasificacion.categorias_de(periodo, [a["zona_id"] for a in agregados]) if nivel == "barrio" else {}
         geoms = self.territorio.geometrias([a["zona_id"] for a in agregados], detalle)
@@ -192,6 +207,7 @@ class ServicioConsultas:
         hay = [v for v in valores if v is not None]
         return {
             "periodo": periodo, "nivel": nivel, "variable": variable, "variable_etiqueta": VARIABLES_MAPA[variable],
+            "categorias": self.clasificacion.categorias_vigentes() if nivel == "barrio" else [],
             "zonas": {"type": "FeatureCollection", "features": poligonos}, "calor": {"type": "FeatureCollection", "features": centroides},
             "leyenda": rangos_leyenda(hay), "max_peso": max((abs(float(v)) for v in hay), default=0),
             "sin_datos_suficientes": len(hay) == 0, "mensaje": None if hay else "No hay datos suficientes para la variable y el período elegidos.",
@@ -231,11 +247,15 @@ class ServicioConsultas:
 
         fs = [filas.get(periodo, {})[h] for h in sub if h in filas.get(periodo, {})]
         ind = agregar(fs, {h: jer.por_id[h]["hogares_estimados"] for h in sub}) if fs else None
+        prospectos = self.campo.contar_prospectos(sub)
+        if ind:
+            ind.update(mercado(fs, jer.por_id, prospectos))
         cat = self.clasificacion.categorias_de(periodo, [zona_id]).get(zona_id) if zona_id in jer.hojas else None
         return {"zona": self._zona_json(jer, zona_id), "ruta": [jer.por_id[a]["nombre"] for a in reversed(jer.ancestros(zona_id))],
                 "periodo": periodo, "indicadores": _ind_json(ind), "sin_datos": ind is None,
                 "categoria": {"nombre": cat["nombre"], "color_hex": cat["color_hex"]} if cat else None,
-                "prospectos": sum(self.campo.contar_prospectos(sub).values()) if ambito.marcadores_individuales else None}
+                "matriz": self.clasificacion.matriz_de(periodo, zona_id) if zona_id in jer.hojas else None,
+                "prospectos": sum(prospectos.values()) if ambito.marcadores_individuales else None}
 
     # ----- CU-10: comparación temporal -----
     def comparar(self, ambito, zona_ids, periodos, indicadores):
@@ -243,7 +263,7 @@ class ServicioConsultas:
             raise DomainError("VALIDACION", "Seleccione entre 1 y 10 zonas.")
         if len(periodos) < 2 or len(periodos) > 12 or not all(es_periodo(p) for p in periodos):
             raise DomainError("VALIDACION", "Seleccione entre 2 y 12 períodos válidos.")
-        indicadores = [i for i in indicadores if i in INDICADORES] or ["total_creditos", "creditos_atrasados", "tasa_morosidad"]
+        indicadores = [i for i in indicadores if i in COMPARABLES] or ["total_creditos", "creditos_atrasados", "tasa_morosidad"]
         periodos = sorted(set(periodos))
         jer, hojas, filas = self._base(ambito, periodos)
         visibles = self.territorio.zonas_visibles(ambito, jer)
@@ -257,7 +277,7 @@ class ServicioConsultas:
             por_periodo = {}
             for p in periodos:
                 fs = [filas.get(p, {})[h] for h in sub if h in filas.get(p, {})]
-                por_periodo[p] = agregar(fs, hog) if fs else None
+                por_periodo[p] = {**agregar(fs, hog), **mercado(fs, jer.por_id, {})} if fs else None
             series = []
             for ind in indicadores:
                 serie = [(p, None if por_periodo[p] is None else por_periodo[p][ind]) for p in periodos]

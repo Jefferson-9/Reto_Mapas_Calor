@@ -1,4 +1,3 @@
-import { motion, useReducedMotion } from 'motion/react'
 import { CircleSlash, FlaskConical, Info, Lock, RefreshCw, SearchX, TriangleAlert } from 'lucide-react'
 import { GlassButton, Skeleton } from '../glass/Glass'
 import { GlassModal, GlassTooltip } from '../glass/Overlay'
@@ -96,16 +95,5 @@ export function ConfirmDialog({ abierto, alCerrar, alConfirmar, titulo, texto, c
     >
       {children}
     </GlassModal>
-  )
-}
-
-/** Cruce suave entre esqueleto y contenido real (sin desvanecer toda la pantalla). */
-export function Cruce({ listo, esqueleto, children }) {
-  const reducido = useReducedMotion()
-  if (!listo) return esqueleto
-  return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: reducido ? 0.12 : 0.24 } }}>
-      {children}
-    </motion.div>
   )
 }

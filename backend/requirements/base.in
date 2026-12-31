@@ -5,6 +5,7 @@ drf-spectacular
 django-cors-headers
 psycopg[binary]
 pandas
+python-calamine
 reportlab
 gunicorn
 whitenoise

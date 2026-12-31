@@ -173,6 +173,7 @@ class VisitaSerializer(serializers.Serializer):
     resultado = serializers.CharField(max_length=20, required=False, allow_blank=True)
     motivo_no_realizada = serializers.CharField(max_length=300, required=False, allow_blank=True)
     observaciones = serializers.CharField(max_length=500, required=False, allow_blank=True)
+    monto_colocado = serializers.DecimalField(max_digits=14, decimal_places=2, required=False, allow_null=True)
 
 
 class VisitasView(APIView):

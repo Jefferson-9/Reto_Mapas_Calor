@@ -19,17 +19,36 @@ const NIVELES = [
   { valor: 'canton', etiqueta: 'Cantones' },
 ]
 // Títulos cortos de columna (el detalle completo está en INDICADORES)
-const COLUMNAS = [
+const GRUPOS = [
+  { valor: 'cartera', etiqueta: 'Cartera' },
+  { valor: 'mercado', etiqueta: 'Oportunidad y mercado' },
+]
+const COLUMNAS_CARTERA = [
   ['total_socios', 'Socios'],
   ['total_creditos', 'Créditos'],
   ['monto_cartera', 'Cartera'],
   ['creditos_atrasados', 'Atrasados'],
   ['saldo_vencido', 'Saldo vencido'],
   ['tasa_morosidad', 'Morosidad'],
-  ['penetracion_pct', 'Penetración'],
+  ['par30_pct', 'PAR 30'],
 ]
+const COLUMNAS_MERCADO = [
+  ['hogares', 'Hogares'],
+  ['negocios', 'Negocios'],
+  ['total_socios', 'Socios'],
+  ['penetracion_pct', 'Penetración'],
+  ['brecha_penetracion_pct', 'Brecha'],
+  ['cuota_mercado_pct', 'Cuota'],
+  ['potencial_colocacion', 'Potencial'],
+]
+const COLUMNAS = { cartera: COLUMNAS_CARTERA, mercado: COLUMNAS_MERCADO }
+const NOTAS = {
+  cartera: 'PAR 30: monto total de los créditos con más de 30 días de atraso, sobre la cartera de la zona.',
+  mercado:
+    'Brecha: hogares que aún no son socios. Cuota: socios sobre socios más posibles socios registrados; sin posibles socios registrados no se calcula. Potencial: hogares sin socio por la cartera promedio por socio; es un techo estimado, no una meta.',
+}
 const CAMPOS = Object.entries(INDICADORES).map(([valor, d]) => ({ valor, etiqueta: d.etiqueta }))
-const ORDENES = [{ valor: 'nombre', etiqueta: 'Nombre de zona' }, ...CAMPOS]
+const ordenesDe = (grupo) => [{ valor: 'nombre', etiqueta: 'Nombre de zona' }, ...COLUMNAS[grupo].map(([valor]) => ({ valor, etiqueta: INDICADORES[valor].etiqueta }))]
 const VACIA = { items: [], next_cursor: null, has_more: false, total_count: 0 }
 
 const normalizarNumero = (t) => t.trim().replace(',', '.')
@@ -39,6 +58,7 @@ export default function Indicadores() {
   const { periodo, seleccion, opciones } = useFiltros()
   useBarraSuperior({ geo: true, periodo: true, accion: BotonExportar }, [])
   const [nivel, setNivel] = useState('barrio')
+  const [grupo, setGrupo] = useState('cartera')
   const [orden, setOrden] = useState({ campo: 'nombre', desc: false })
   const [filtroCampo, setFiltroCampo] = useState('tasa_morosidad')
   const [filtroTexto, setFiltroTexto] = useState('')
@@ -70,6 +90,11 @@ export default function Indicadores() {
   const cargando = !periodo || lista.cargando
 
   const alOrdenar = (campo) => setOrden((o) => (o.campo === campo ? { campo, desc: !o.desc } : { campo, desc: campo !== 'nombre' }))
+  const cambiarGrupo = (g) => {
+    setGrupo(g)
+    // No se ordena por una columna que deja de verse
+    if (!COLUMNAS[g].some(([c]) => c === orden.campo)) setOrden({ campo: 'nombre', desc: false })
+  }
   const limpiarFiltro = () => setFiltroTexto('')
   const zonaPadre = seleccion.zonaId ? opciones[seleccion.nivelZona]?.find((z) => z.id === seleccion.zonaId) : null
   const etiquetaNivel = NIVELES.find((n) => n.valor === nivel)?.etiqueta
@@ -92,8 +117,9 @@ export default function Indicadores() {
         </span>
       ),
     },
-    ...COLUMNAS.map(([clave, titulo]) => ({ clave, titulo, alinear: 'derecha', ordenable: true, render: (f) => fmtIndicador(clave, f.indicadores?.[clave]) })),
-    { clave: 'ultima_carga_at', titulo: 'Última carga', render: (f) => <span className="whitespace-nowrap text-muted">{fmtFecha(f.ultima_carga_at)}</span> },
+    ...COLUMNAS[grupo].map(([clave, titulo]) => ({ clave, titulo, alinear: 'derecha', ordenable: true, render: (f) => fmtIndicador(clave, f.indicadores?.[clave]) })),
+    // La fecha de carga ya está sobre la tabla; en «mercado» se cede el espacio al potencial
+    ...(grupo === 'cartera' ? [{ clave: 'ultima_carga_at', titulo: 'Última carga', render: (f) => <span className="whitespace-nowrap text-muted">{fmtFecha(f.ultima_carga_at)}</span> }] : []),
   ]
 
   return (
@@ -141,7 +167,7 @@ export default function Indicadores() {
           </div>
           {/* En móvil las filas son tarjetas: el orden se elige aquí */}
           <div className="flex flex-wrap items-center gap-2 md:hidden">
-            <PildoraSelect prefijo="Ordenar" etiquetaAccesible="Ordenar por" valor={orden.campo} opciones={ORDENES} alCambiar={(c) => setOrden({ campo: c, desc: c !== 'nombre' })} todos={null} />
+            <PildoraSelect prefijo="Ordenar" etiquetaAccesible="Ordenar por" valor={orden.campo} opciones={ordenesDe(grupo)} alCambiar={(c) => setOrden({ campo: c, desc: c !== 'nombre' })} todos={null} />
             <GlassButton
               icono={orden.desc ? ArrowDownWideNarrow : ArrowUpNarrowWide}
               onClick={() => setOrden((o) => ({ ...o, desc: !o.desc }))}
@@ -155,6 +181,10 @@ export default function Indicadores() {
             <CalendarClock className="size-4 shrink-0" aria-hidden />
             Última carga del período: <span className="font-semibold text-ink-2">{meta ? fmtFechaHora(meta.ultima) : '—'}</span>
           </p>
+        </div>
+
+        <div className="flex">
+          <Segmentado etiqueta="Grupo de indicadores" valor={grupo} alCambiar={cambiarGrupo} opciones={GRUPOS} />
         </div>
 
         <div className="glass-inset -mx-1 rounded-card p-1 md:p-2">
@@ -184,6 +214,7 @@ export default function Indicadores() {
             <LoadMoreFooter mostrando={lista.items.length} total={lista.total} hayMas={lista.hasMore} cargando={lista.cargandoMas} alVerMas={lista.verMas} />
           )}
         </div>
+        <p className="px-1 text-xs text-muted">{NOTAS[grupo]}</p>
         <p className="px-1 text-xs text-muted">«Sin datos» indica que la zona no tiene información en el período; no equivale a cero. Las zonas sin dato del indicador ordenado se listan al final.</p>
       </GlassPanel>
     </Ensamblado>

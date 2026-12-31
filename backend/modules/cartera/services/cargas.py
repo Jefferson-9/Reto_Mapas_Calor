@@ -4,33 +4,43 @@ import re
 
 from core.exceptions import DomainError, NoEncontrado
 from core.repositories.base import EventoAuditoria
-from core.security.privacy import cedula_hash, normalizar_cedula
+from core.security.privacy import cedula_hash, cedula_mascara, identificador_mascara, normalizar_cedula
 from core.utils.periodos import es_periodo
-from modules.cartera.services import lector
+from modules.cartera.services import lector, saldos
 from modules.cartera.services.mapeo import mapear
 from modules.cartera.services.validacion import VALIDADORES, aplicar_mapeo, enmascarar_fila
 
-TIPOS = ("socios", "creditos", "pagos")
+TIPOS_CORTE = saldos.TIPOS_CORTE
+TIPOS = ("socios", "creditos", "pagos", *TIPOS_CORTE)
+VALIDADORES_TIPO = {**VALIDADORES, **saldos.VALIDADORES_CORTE}
+LOTE_CORTE = 5000
+FILAS_MUESTRA = 10
 ESTADOS_EDITABLES = ("requiere_revision",)
 _POSIBLE_CEDULA = re.compile(r"^\d{10,13}$")
+_POSIBLE_SOCIO = re.compile(r"^[A-Za-z]{0,3}\d{4,}$")
 
 
-def _mascara_generica(fila):
-    """Previsualización antes del mapeo: enmascara cualquier valor con forma de cédula."""
+def _mascara_generica(fila, tipo):
+    """Previsualización antes del mapeo: enmascara cualquier valor con forma de cédula (o de número de socio en los saldos)."""
+    if tipo in TIPOS_CORTE:
+        return {k: (identificador_mascara(v) if _POSIBLE_SOCIO.match(str(v).strip()) else str(v)[:120]) for k, v in fila.items()}
     return {k: ("******" + str(v)[-4:] if _POSIBLE_CEDULA.match(str(v).strip()) else str(v)[:120]) for k, v in fila.items()}
 
 
 def fila_para_staging(fila_mapeada, datos):
     """Fila mapeada sin la cédula completa (se conserva solo la huella y la máscara) para correcciones posteriores."""
-    f = {k: v for k, v in fila_mapeada.items() if k != "cedula"}
+    f = {k: v for k, v in fila_mapeada.items() if k not in ("cedula", "numero_socio")}
     if datos.get("cedula_hash"):
         f["cedula_hash"], f["cedula_mascara"] = datos["cedula_hash"], datos.get("cedula_mascara", "")
+    if datos.get("socio_hash"):
+        f["socio_hash"], f["socio_mascara"] = datos["socio_hash"], datos["socio_mascara"]
     return f
 
 
 class ServicioCargas:
     def __init__(self, cargas, esquemas, datos, observados, territorio, indicadores, auditoria, uow, parametros, almacen, reloj,
-                 servicio_esquemas, al_recalcular=()):
+                 servicio_esquemas, saldos_repo, al_recalcular=()):
+        self.saldos = saldos_repo
         self.cargas = cargas
         self.esquemas = esquemas
         self.datos = datos
@@ -72,17 +82,18 @@ class ServicioCargas:
     def subir(self, archivo, nombre, tipo, periodo, reemplazo, actor):
         errores = []
         if tipo not in TIPOS:
-            errores.append({"campo": "tipo", "mensaje": "Seleccione el tipo de información: socios, créditos o pagos."})
+            errores.append({"campo": "tipo", "mensaje": "Seleccione el tipo de información: socios, créditos, pagos, ahorros o depósitos a plazo."})
         if not es_periodo(periodo):
             errores.append({"campo": "periodo", "mensaje": "Indique el período en formato AAAA-MM."})
-        if not nombre.lower().endswith(".csv"):
-            errores.append({"campo": "archivo", "mensaje": "El archivo debe tener extensión .csv."})
+        extension = nombre.lower().rpartition(".")[2]
+        if extension not in lector.EXTENSIONES:
+            errores.append({"campo": "archivo", "mensaje": "El archivo debe tener extensión .csv o .xlsx."})
         if errores:
             raise DomainError("VALIDACION", "Revise los datos de la carga.", errores)
         p = self.parametros.todos()
-        ruta, sha, _ = self.almacen.guardar(archivo, "csv", p["max_mb_carga"] * 1024 * 1024)
+        ruta, sha, _ = self.almacen.guardar(archivo, extension, p["max_mb_carga"] * 1024 * 1024)
         try:
-            formato = lector.detectar_formato(self.almacen.muestra(ruta))
+            formato = lector.abrir(self.almacen.ruta(ruta))
             if not reemplazo and self.cargas.existe_completada(sha, tipo, periodo):
                 raise DomainError("ARCHIVO_YA_CARGADO", "Este mismo archivo ya se cargó para el tipo y período indicados. "
                                   "Marque «reemplazar» si desea procesarlo de nuevo.", status=409)
@@ -111,7 +122,7 @@ class ServicioCargas:
         if guardar_alias:
             self.servicio_esquemas.agregar_alias(carga["tipo"], {k: v for k, v in mapeo_manual.items() if v}, actor)
         self.cargas.borrar_staging(carga_id, ["valido", "observado", "rechazado"])
-        formato = lector.detectar_formato(self.almacen.muestra(carga["ruta_archivo"]))
+        formato = lector.abrir(self.almacen.ruta(carga["ruta_archivo"]))
         return self._mapear_y_clasificar(carga_id, mapeo_manual, formato)
 
     def _mapear_y_clasificar(self, carga_id, mapeo_manual, formato):
@@ -123,7 +134,7 @@ class ServicioCargas:
             etiquetas = {c["campo"]: c["etiqueta"] for c in campos}
             muestra = []
             for bloque in lector.leer_bloques(self.almacen.ruta(carga["ruta_archivo"]), formato, 10**9):
-                muestra = [_mascara_generica(f) for f in bloque[:5]]
+                muestra = [_mascara_generica(f, carga["tipo"]) for f in bloque[:5]]
                 break
             self.cargas.actualizar(carga_id, {
                 "estado": "requiere_revision", "mapeo": m["mapeo"], "faltantes": m["faltantes"], "esquema_id": esquema["id"],
@@ -142,12 +153,16 @@ class ServicioCargas:
             "estado": "requiere_revision", "mapeo": m["mapeo"], "faltantes": [], "esquema_id": esquema["id"], "leidos": cont["leidos"],
             "observados": cont["observado"], "rechazados": cont["rechazado"], "cargados": 0,
             "mensaje": "Archivo validado. Revise el resumen y confirme la carga.",
-            "resumen": {"validos": cont["valido"], "observados": cont["observado"], "rechazados": cont["rechazado"], "no_reconocidas": m["no_reconocidas"]},
+            "resumen": {"validos": cont["valido"], "observados": cont["observado"], "rechazados": cont["rechazado"], "no_reconocidas": m["no_reconocidas"],
+                        **({"corte": cont["corte"]} if "corte" in cont else {})},
         })
         return self.obtener(carga_id)
 
     def _contexto(self, carga):
-        return {"agencias": self.datos.agencias_por_codigo(), "decimales_min": self.parametros.valor("decimales_minimos_coordenada"),
+        agencias = self.datos.agencias_por_codigo()
+        if carga["tipo"] in TIPOS_CORTE:
+            agencias = {saldos.codigo_agencia(k): v for k, v in agencias.items()}
+        return {"agencias": agencias, "decimales_min": self.parametros.valor("decimales_minimos_coordenada"),
                 "periodo": carga["periodo"], "vistos": set(), "cedulas_db": {}, "socios_db": {}, "creditos_db": {}}
 
     def _preparar_bloque(self, tipo, filas, ctx):
@@ -161,7 +176,7 @@ class ServicioCargas:
 
     def _validar_filas(self, tipo, filas, campos, ctx):
         self._preparar_bloque(tipo, filas, ctx)
-        resultados = [VALIDADORES[tipo](f, campos, ctx) for f in filas]
+        resultados = [VALIDADORES_TIPO[tipo](f, campos, ctx) for f in filas]
         if tipo == "socios":
             puntos = [(i, r.datos["latitud"], r.datos["longitud"]) for i, r in enumerate(resultados) if r.datos.get("precision_valida")]
             zonas = self.territorio.zonas_de_puntos(puntos)
@@ -178,24 +193,36 @@ class ServicioCargas:
         ctx = self._contexto(carga)
         cont = {"leidos": 0, "valido": 0, "observado": 0, "rechazado": 0}
         max_filas = self.parametros.valor("max_filas_carga")
+        corte = carga["tipo"] in TIPOS_CORTE
+        mascara = identificador_mascara if corte else cedula_mascara
+        columnas, totales = set(mapeo.values()), saldos.acumulador()
         for bloque in lector.leer_bloques(self.almacen.ruta(carga["ruta_archivo"]), formato, max_filas):
             mapeadas = [aplicar_mapeo(f, mapeo) for f in bloque]
             resultados = self._validar_filas(carga["tipo"], mapeadas, campos, ctx)
             staging = []
             for i, (orig, fm, r) in enumerate(zip(bloque, mapeadas, resultados)):
                 n = cont["leidos"] + i + 2  # línea del CSV (1 = encabezados)
-                datos = {**r.datos, "_fila": fila_para_staging(fm, r.datos)}
+                valido = r.clasificacion == "valido"
+                if corte:
+                    orig = {k: v for k, v in orig.items() if k in columnas}  # lo que no se importa tampoco se guarda
+                    if valido:
+                        saldos.acumular(totales, carga["tipo"], r.datos)
+                        if n > FILAS_MUESTRA + 1:
+                            orig = {}  # la fila original solo se necesita en la muestra y en las observadas
+                datos = r.datos if corte and valido else {**r.datos, "_fila": fila_para_staging(fm, r.datos)}
                 staging.append({"numero_fila": n, "clasificacion": r.clasificacion, "datos": datos,
-                                "fila_raw": enmascarar_fila(orig, mapeo, campos), "motivos": r.motivos})
+                                "fila_raw": enmascarar_fila(orig, mapeo, campos, mascara), "motivos": r.motivos})
                 cont[r.clasificacion] += 1
             cont["leidos"] += len(bloque)
             self.cargas.guardar_staging(carga["id"], staging)
         if cont["leidos"] == 0:
             raise DomainError("ARCHIVO_VACIO", "El archivo no tiene registros.")
+        if corte:
+            cont["corte"] = saldos.resumen_corte(totales, carga["tipo"], self.saldos.contar(carga["tipo"], carga["periodo"]))
         return cont
 
     # ---------- paso 3: confirmación transaccional ----------
-    def confirmar(self, carga_id, actor):
+    def confirmar(self, carga_id, actor, aceptar_periodo=False):
         try:
             with self.uow.atomic():
                 carga = self.cargas.bloquear(carga_id)
@@ -203,7 +230,12 @@ class ServicioCargas:
                     raise NoEncontrado()
                 if carga["estado"] != "requiere_revision" or carga["faltantes"]:
                     raise DomainError("ESTADO_INVALIDO", "La carga no está lista para confirmarse.")
-                resultado = self._persistir(carga, actor)
+                fecha_max = (carga["resumen"].get("corte") or {}).get("fecha_max")
+                if fecha_max and fecha_max[:7] != carga["periodo"] and not aceptar_periodo:
+                    raise DomainError("PERIODO_NO_COINCIDE", f"La fecha más reciente del archivo es {fecha_max}, pero la carga es del período "
+                                      f"{carga['periodo']}. Cancele y súbalo con el período correcto, o confirme expresamente que es correcto.")
+                persistir = self._persistir_corte if carga["tipo"] in TIPOS_CORTE else self._persistir
+                resultado = persistir(carga, actor)
         except DomainError:
             raise
         except Exception:
@@ -243,6 +275,26 @@ class ServicioCargas:
         self._auditar(actor, "carga_confirmada", f"Carga confirmada: {cargados} cargados, {obs} observados, {carga['rechazados']} rechazados",
                       carga, nuevo={**resumen, "cambios": total["cambios"], "cambios_truncados": total["cambios_truncados"]})
         return {**self.obtener(carga["id"], con_muestra=False), "periodos_recalculados": periodos}
+
+    def _persistir_corte(self, carga, actor):
+        """Ahorros y DPF: la carga reemplaza por completo la foto del período. No tienen zona, así que no recalculan indicadores."""
+        tipo, periodo = carga["tipo"], carga["periodo"]
+        if not carga["resumen"].get("validos"):
+            raise DomainError("SIN_REGISTROS_VALIDOS", "El archivo no tiene registros válidos: no se reemplaza la información del período.")
+        ahora = self.reloj()
+        reemplazados = self.saldos.retirar_corte(tipo, periodo, actor.id, f"Reemplazado por la carga n.º {carga['id']}", ahora)
+        cargados = sum(self.saldos.insertar(tipo, periodo, [f["datos"] for f in filas], carga["id"])
+                       for filas in self.cargas.iterar_staging(carga["id"], "valido", LOTE_CORTE))
+        obs = sum(self.observados.crear_lote(carga["id"], tipo, periodo, filas)
+                  for filas in self.cargas.iterar_staging(carga["id"], "observado", LOTE_CORTE))
+        self.cargas.borrar_staging(carga["id"], ["valido", "observado"])
+        resumen = {"nuevos": cargados, "actualizados": 0, "sin_cambio": 0, "observados": obs, "rechazados": carga["rechazados"],
+                   "leidos": carga["leidos"], "corte": {**carga["resumen"]["corte"], "reemplaza": reemplazados}}
+        self.cargas.actualizar(carga["id"], {"estado": "completada", "cargados": cargados, "observados": obs, "confirmada_en": ahora,
+                                             "resumen": resumen, "mensaje": "Carga completada."})
+        self._auditar(actor, "carga_confirmada", f"Carga confirmada: {cargados} cargados, {obs} observados, {carga['rechazados']} rechazados, "
+                      f"{reemplazados} reemplazados", carga, nuevo=resumen)
+        return {**self.obtener(carga["id"], con_muestra=False), "periodos_recalculados": []}
 
     def _periodos_afectados(self, carga, fechas):
         """Pagos: solo su período. Socios/créditos: períodos con datos desde la fecha más antigua del archivo."""

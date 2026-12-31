@@ -17,6 +17,10 @@ VARIABLES = {
     "penetracion_pct": "Penetración de socios (%)",
 }
 
+# Solo en las versiones con matriz: sus reglas se generan a partir de los cortes
+INDICES = {"indice_oportunidad": "Índice de oportunidad", "indice_fortaleza": "Índice de fortaleza"}
+ETIQUETAS = {**VARIABLES, **INDICES}
+
 OPERADORES = {
     ">": lambda v, u: v > u,
     ">=": lambda v, u: v >= u,
@@ -72,7 +76,7 @@ def intervalos_categoria(reglas):
     return out
 
 
-def validar_version(categorias):
+def validar_version(categorias, variables=VARIABLES):
     """RF-011.02. Devuelve (errores, advertencias). Con errores no se permite guardar."""
     errores, advertencias = [], []
     if not categorias:
@@ -104,7 +108,7 @@ def validar_version(categorias):
         validas = True
         for j, r in enumerate(reglas):
             rp = f"{pref}.reglas[{j}]"
-            if r.get("variable") not in VARIABLES:
+            if r.get("variable") not in variables:
                 errores.append({"campo": f"{rp}.variable", "mensaje": "Variable no permitida."})
                 validas = False
             if r.get("operador") not in OPERADORES:
@@ -123,7 +127,7 @@ def validar_version(categorias):
         if validas and reglas:
             for var, iv in intervalos_categoria(reglas).items():
                 if vacio(iv):
-                    errores.append({"campo": f"{pref}.reglas", "mensaje": f"Las reglas de «{nombre}» sobre «{VARIABLES[var]}» se contradicen: ninguna zona podría cumplirlas."})
+                    errores.append({"campo": f"{pref}.reglas", "mensaje": f"Las reglas de «{nombre}» sobre «{ETIQUETAS[var]}» se contradicen: ninguna zona podría cumplirlas."})
     if not errores:
         ordenadas = sorted(categorias, key=lambda c: c["prioridad"])
         for a_idx, a in enumerate(ordenadas):
@@ -147,7 +151,7 @@ def evaluar(indicador, categorias):
             else:
                 ok = OPERADORES[r["operador"]](float(valor), r["umbral"])
             cumple_todas &= ok
-            detalle.append({"variable": r["variable"], "etiqueta": VARIABLES[r["variable"]], "operador": r["operador"], "umbral": r["umbral"],
+            detalle.append({"variable": r["variable"], "etiqueta": ETIQUETAS[r["variable"]], "operador": r["operador"], "umbral": r["umbral"],
                             "valor": None if valor is None else str(valor), "cumple": ok, "sin_datos": valor is None})
         evaluadas.append({"categoria_id": c.get("id"), "categoria": c["nombre"], "prioridad": c["prioridad"], "cumple": cumple_todas, "reglas": detalle})
         if cumple_todas:

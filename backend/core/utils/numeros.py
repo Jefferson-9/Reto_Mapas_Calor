@@ -14,3 +14,12 @@ def razon_pct(numerador, denominador):
     if denominador in (None, 0) or Decimal(denominador) == 0 or numerador is None:
         return None
     return redondear(Decimal(numerador) / Decimal(denominador) * 100)
+
+
+def normalizar(valores):
+    """Min-máx a [0, 1] entre las zonas del mismo nivel y ámbito. Valores iguales → 0.5 (sin diferenciación)."""
+    presentes = [v for v in valores.values() if v is not None]
+    if not presentes:
+        return {k: None for k in valores}
+    lo, hi = min(presentes), max(presentes)
+    return {k: (None if v is None else (0.5 if hi == lo else (v - lo) / (hi - lo))) for k, v in valores.items()}

@@ -11,7 +11,8 @@ PUBLICOS = [
 
 
 class ServicioParametros:
-    def __init__(self, repo, auditoria, uow):
+    def __init__(self, repo, auditoria, uow, al_cambiar=None):
+        self.al_cambiar = al_cambiar or {}  # {parámetro: acción} tras cambiar su valor
         self.repo = repo
         self.auditoria = auditoria
         self.uow = uow
@@ -60,4 +61,7 @@ class ServicioParametros:
                     valor_nuevo=dif_despues,
                 )
             )
+            for clave, accion in self.al_cambiar.items():
+                if clave in cambios and antes[clave] != despues[clave]:
+                    accion()
         return despues

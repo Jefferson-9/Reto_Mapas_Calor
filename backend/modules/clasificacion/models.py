@@ -10,6 +10,8 @@ class VersionCriterio(models.Model):
     nota = models.CharField(max_length=300, blank=True, default="")
     creado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
+    # Matriz oportunidad / fortaleza: {pesos: {oportunidad, fortaleza}, corte_oportunidad, corte_fortaleza}; None = versión por reglas
+    matriz = models.JSONField(null=True, blank=True)
     aprobado_por = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
     aprobado_en = models.DateTimeField(null=True, blank=True)
     motivo_rechazo = models.CharField(max_length=300, blank=True, default="")

@@ -17,7 +17,7 @@ import { CAMPOS_INFO, datosApi, EDITABLES, ESTADOS_OBSERVADO, etiquetaCampo, eti
 import { useApi, useCursorList } from '../../hooks/useApi'
 import { fmtEntero, fmtFechaHora, periodoCorto } from '../../utils/format'
 
-const AFECTADAS = ['/panel', '/mapa', '/indicadores', '/comparar', '/clasificacion', '/reportes', '/potencial']
+const AFECTADAS = ['/captaciones', '/panel', '/mapa', '/indicadores', '/comparar', '/clasificacion', '/reportes', '/potencial']
 const RE_ISO = /^\d{4}-\d{2}-\d{2}$/
 const RE_DECIMAL = /^-?\d+(\.\d+)?$/
 const RE_ENTERO = /^\d+$/
@@ -242,6 +242,9 @@ function controlDe(campo, valor) {
   return { type: 'text' }
 }
 
+// La API nunca devuelve estos datos completos: el campo empieza vacío y solo se envía si se escribe algo
+const esIdentidad = (campo) => campo === 'cedula' || campo === 'numero_socio'
+
 function reglas(campo) {
   const t = CAMPOS_INFO[campo]?.tipo
   if (campo === 'cedula') return { validate: (v) => !v || /^\d{10,13}$/.test(v.trim()) || 'La cédula debe tener de 10 a 13 dígitos.' }
@@ -254,7 +257,7 @@ function reglas(campo) {
 function FormCorregir({ obs, alCerrar, alHecho }) {
   const campos = EDITABLES[obs.tipo] || []
   const base = obs.datos?._fila || {}
-  const iniciales = Object.fromEntries(campos.map((c) => [c, c === 'cedula' ? '' : String(base[c] ?? '')]))
+  const iniciales = Object.fromEntries(campos.map((c) => [c, esIdentidad(c) ? '' : String(base[c] ?? '')]))
   const conMotivo = new Set((obs.motivos || []).map((m) => m.campo))
   const [sueltos, setSueltos] = useState([])
   const [aunObservado, setAunObservado] = useState(false)
@@ -271,7 +274,7 @@ function FormCorregir({ obs, alCerrar, alHecho }) {
     const cambios = {}
     for (const c of campos) {
       const nuevo = (v.datos[c] ?? '').trim()
-      if (c === 'cedula' ? nuevo : nuevo !== iniciales[c].trim()) cambios[c] = nuevo
+      if (esIdentidad(c) ? nuevo : nuevo !== iniciales[c].trim()) cambios[c] = nuevo
     }
     try {
       await datosApi.corregir(obs.id, cambios, v.nota.trim())
@@ -297,7 +300,12 @@ function FormCorregir({ obs, alCerrar, alHecho }) {
           const id = `corr-${c}`
           const err = errors.datos?.[c]
           const info = CAMPOS_INFO[c] || {}
-          const ayuda = c === 'cedula' ? `Actual: ${base.cedula_mascara || 'sin cédula'}. Escriba la cédula completa solo si necesita corregirla; el servidor guarda únicamente su huella.` : info.ayuda
+          const ayuda =
+            c === 'cedula'
+              ? `Actual: ${base.cedula_mascara || 'sin cédula'}. Escriba la cédula completa solo si necesita corregirla; el servidor guarda únicamente su huella.`
+              : c === 'numero_socio'
+                ? `Actual: ${base.socio_mascara || 'sin número'}. Escríbalo completo solo si necesita corregirlo; el servidor guarda únicamente su huella.`
+                : info.ayuda
           return (
             <Campo
               key={c}
@@ -316,7 +324,7 @@ function FormCorregir({ obs, alCerrar, alHecho }) {
               <input
                 {...register(`datos.${c}`, reglas(c))}
                 {...controlDe(c, iniciales[c])}
-                {...(c === 'cedula' ? { inputMode: 'numeric', autoComplete: 'off', placeholder: 'Sin cambios' } : { autoComplete: 'off' })}
+                {...(c === 'cedula' ? { inputMode: 'numeric', autoComplete: 'off', placeholder: 'Sin cambios' } : c === 'numero_socio' ? { autoComplete: 'off', placeholder: 'Sin cambios' } : { autoComplete: 'off' })}
                 {...ariaCampo(id, err, ayuda)}
                 className={claseControl(err)}
               />

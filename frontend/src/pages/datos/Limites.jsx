@@ -28,6 +28,7 @@ const PROPIEDADES = [
   ['tipo_zona', 'provincia, canton, parroquia o barrio (también «sector»)', true],
   ['zona_superior_codigo', 'Código de la zona del nivel inmediato superior (no aplica a provincias)', true],
   ['hogares_estimados', 'Número entero de hogares (para la penetración)', false],
+  ['negocios_estimados', 'Número entero de negocios de la zona', false],
   ['fuente_oficial', 'Fuente de los límites (p. ej. INEC, GAD)', false],
 ]
 
@@ -41,6 +42,7 @@ const EJEMPLO = `{
       "tipo_zona": "barrio",
       "zona_superior_codigo": "LOJ-VAL",
       "hogares_estimados": 600,
+      "negocios_estimados": 85,
       "fuente_oficial": "DEMO (sintético)"
     },
     "geometry": { "type": "Polygon", "coordinates": [[[-79.18, -3.952], …]] }

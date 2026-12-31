@@ -31,14 +31,14 @@ export function explicacion(p, zonaId) {
   return i?.explicacion || { zona_id: Number(zonaId), periodo: p.periodo, sin_datos: true, mensaje: 'La explicación de esta zona no está guardada en el dispositivo.' }
 }
 
-/** Orden sugerido local: igual que el servidor (prioridad de la categoría y, a igual prioridad, mayor morosidad). */
+/** Orden sugerido local: igual que el servidor (prioridad de la categoría y, a igual prioridad, mayor oportunidad y mayor morosidad). */
 export function sugerirOrden(p, zonaIds) {
   const por = new Map(itemsZonas(p).map((i) => [i.zona.id, i]))
   const clave = (id) => {
     const i = por.get(id)
-    return [i?.categoria ? i.categoria.prioridad : 1e6, -(Number(i?.indicadores?.tasa_morosidad) || 0)]
+    return [i?.categoria ? i.categoria.prioridad : 1e6, -(i?.indices?.oportunidad || 0), -(Number(i?.indicadores?.tasa_morosidad) || 0)]
   }
-  return { zona_ids: [...zonaIds].sort((a, b) => clave(a)[0] - clave(b)[0] || clave(a)[1] - clave(b)[1]), sin_conexion: true }
+  return { zona_ids: [...zonaIds].sort((a, b) => clave(a)[0] - clave(b)[0] || clave(a)[1] - clave(b)[1] || clave(a)[2] - clave(b)[2]), sin_conexion: true }
 }
 
 const ACTIVOS = new Set(['pendiente', 'enviando', 'rechazado'])

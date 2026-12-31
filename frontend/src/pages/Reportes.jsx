@@ -15,6 +15,7 @@ const TIPOS = [
   { valor: 'socios', etiqueta: 'Socios', detalle: 'Socios, hogares estimados y penetración (%) por zona.' },
   { valor: 'creditos', etiqueta: 'Créditos', detalle: 'Créditos activos y monto de cartera (USD) por zona.' },
   { valor: 'pagos_atrasados', etiqueta: 'Pagos atrasados', detalle: 'Créditos con pagos atrasados, saldo vencido (USD) y tasa de morosidad (%) por zona.' },
+  { valor: 'mercado', etiqueta: 'Oportunidad y mercado', detalle: 'Hogares, negocios, brecha de penetración, cuota de mercado, potencial de colocación (USD) y PAR 30 por zona.' },
   { valor: 'clasificacion', etiqueta: 'Clasificación', detalle: 'Orden de atención, categoría, frecuencia de visita, morosidad y penetración por barrio. Requiere criterios vigentes.' },
 ]
 const NIVELES = [
@@ -36,7 +37,7 @@ const INCLUYE = [
 ]
 
 const esquema = z.object({
-  tipo: z.enum(['socios', 'creditos', 'pagos_atrasados', 'clasificacion'], { message: 'Elija el tipo de reporte.' }),
+  tipo: z.enum(['socios', 'creditos', 'pagos_atrasados', 'mercado', 'clasificacion'], { message: 'Elija el tipo de reporte.' }),
   nivel: z.enum(['provincia', 'canton', 'parroquia', 'barrio'], { message: 'Elija el nivel geográfico.' }),
   formato: z.enum(['pdf', 'csv'], { message: 'Elija el formato.' }),
 })

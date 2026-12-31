@@ -35,7 +35,8 @@ def servicio_parametros():
     from core.parametros import ServicioParametros
     from core.repositories.parametros import PostgresParametrosRepository
 
-    return ServicioParametros(PostgresParametrosRepository(), auditoria(), uow())
+    return ServicioParametros(PostgresParametrosRepository(), auditoria(), uow(),
+                              al_cambiar={"habilitar_registro_visitas": lambda: servicio_clasificacion().recalcular_ultimo()})
 
 
 def reloj():
@@ -85,10 +86,12 @@ def _repos_cartera():
         PostgresObservadoRepository,
     )
     from modules.cartera.repositories.datos import PostgresDatosRepository, PostgresIndicadorRepository
+    from modules.cartera.repositories.saldos import PostgresSaldosRepository
 
     return {
         "cargas": PostgresCargaRepository(), "esquemas": PostgresEsquemaRepository(), "observados": PostgresObservadoRepository(),
         "datos": PostgresDatosRepository(), "indicadores": PostgresIndicadorRepository(),
+        "saldos": PostgresSaldosRepository(),
     }
 
 
@@ -122,7 +125,7 @@ def servicio_cargas():
     r = _repos_cartera()
     return ServicioCargas(
         r["cargas"], r["esquemas"], r["datos"], r["observados"], repo_territorio(), servicio_indicadores(), auditoria(), uow(),
-        servicio_parametros(), almacen(), reloj(), servicio_esquemas(), al_recalcular=_al_recalcular(),
+        servicio_parametros(), almacen(), reloj(), servicio_esquemas(), r["saldos"], al_recalcular=_al_recalcular(),
     )
 
 
@@ -131,7 +134,7 @@ def servicio_observados():
 
     r = _repos_cartera()
     return ServicioObservados(r["observados"], servicio_esquemas(), r["datos"], servicio_cargas(), servicio_indicadores(), auditoria(),
-                              uow(), reloj(), al_recalcular=_al_recalcular())
+                              uow(), reloj(), r["saldos"], al_recalcular=_al_recalcular())
 
 
 def servicio_limites():
@@ -148,7 +151,8 @@ def servicio_clasificacion():
     from modules.clasificacion.repositories.clasificacion import PostgresClasificacionRepository
     from modules.clasificacion.services.clasificacion import ServicioClasificacion
 
-    return ServicioClasificacion(PostgresClasificacionRepository(), _repos_cartera()["indicadores"], servicio_territorio(), auditoria(), uow(), reloj())
+    return ServicioClasificacion(PostgresClasificacionRepository(), _repos_cartera()["indicadores"], servicio_territorio(), auditoria(), uow(), reloj(),
+                                 _repo_campo(), servicio_parametros())
 
 
 def servicio_campo():
@@ -177,6 +181,20 @@ def servicio_consultas():
     r = _repos_cartera()
     return ServicioConsultas(servicio_territorio(), r["indicadores"], r["cargas"], r["datos"], servicio_clasificacion(), _repo_campo(),
                              servicio_parametros())
+
+
+def servicio_captaciones():
+    from modules.analitica.services.captaciones import ServicioCaptaciones
+
+    return ServicioCaptaciones(_repos_cartera()["saldos"])
+
+
+def servicio_kpi():
+    from modules.analitica.repositories.kpi import PostgresKPIRepository
+    from modules.analitica.services.kpi import ServicioKPI
+
+    r = _repos_cartera()
+    return ServicioKPI(PostgresKPIRepository(), r["indicadores"], r["saldos"], auditoria(), uow(), reloj())
 
 
 def servicio_potencial():

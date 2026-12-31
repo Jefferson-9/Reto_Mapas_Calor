@@ -4,6 +4,7 @@ import { useId, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { ESTADOS_VERSION } from '../../features/clasificacion/api'
+import { EJES, fmtIndice } from '../../features/clasificacion/matriz'
 import { fmtFechaHora } from '../../utils/format'
 import { Chip, GlassButton } from '../glass/Glass'
 import { GlassModal } from '../glass/Overlay'
@@ -52,6 +53,18 @@ export function TarjetaVersion({ version: v, alPlantilla, alAprobar, alRechazar,
       </div>
 
       {v.nota && <p className="text-sm text-ink-2">{v.nota}</p>}
+      {v.matriz && (
+        <ul className="flex flex-col gap-0.5 text-xs text-ink-2">
+          {EJES.map((e) => (
+            <li key={e.valor}>
+              <span className="font-semibold">
+                {e.etiqueta} (corte {fmtIndice(v.matriz[`corte_${e.valor}`])}):
+              </span>{' '}
+              {e.componentes.map((c) => `${c.etiqueta} ${fmtIndice(v.matriz.pesos[e.valor][c.clave])}`).join(' · ')}
+            </li>
+          ))}
+        </ul>
+      )}
       {v.estado === 'rechazada' && v.motivo_rechazo && (
         <p className="rounded-control bg-[#fbe9e5] px-3 py-2 text-sm text-danger-ink">
           <span className="font-semibold">Motivo del rechazo:</span> {v.motivo_rechazo}

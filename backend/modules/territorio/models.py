@@ -29,6 +29,7 @@ class Zona(models.Model):
     centroide = models.PointField(srid=4326, null=True, blank=True)
     poligono = models.MultiPolygonField(srid=4326, null=True, blank=True)
     hogares_estimados = models.PositiveIntegerField(null=True, blank=True)
+    negocios_estimados = models.PositiveIntegerField(null=True, blank=True)
     fuente_oficial = models.CharField(max_length=200, blank=True, default="")
     vigente = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

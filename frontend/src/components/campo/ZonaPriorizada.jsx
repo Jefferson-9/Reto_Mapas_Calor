@@ -1,7 +1,8 @@
 import { CalendarClock, CircleCheck, CircleMinus, CircleX, X } from 'lucide-react'
-import { campoApi, textoRegla } from '../../features/campo/api'
+import { campoApi, ESTADOS_FRECUENCIA, textoDias, textoRegla } from '../../features/campo/api'
 import { useApi } from '../../hooks/useApi'
 import { fmtEntero, fmtIndicador, fmtPct, fmtUSD, periodoCorto } from '../../utils/format'
+import { ExplicacionMatriz } from '../analisis/ExplicacionMatriz'
 import { ErrorState, LoadingState } from '../feedback/Estados'
 import { Chip } from '../glass/Glass'
 import { Casilla, CategoriaChip } from './Campos'
@@ -15,6 +16,13 @@ function Frecuencia({ dias }) {
       Visitar cada {dias} {dias === 1 ? 'día' : 'días'}
     </Chip>
   )
+}
+
+/** Días desde la última visita y si cumple la frecuencia de su categoría (solo con el registro de visitas habilitado). */
+function UltimaVisita({ visitas }) {
+  if (!visitas) return null
+  const e = ESTADOS_FRECUENCIA[visitas.estado_frecuencia]
+  return <Chip tono={e?.tono || 'neutro'}>{visitas.dias_sin_visita == null ? 'Nunca visitada' : `Visitada ${textoDias(visitas.dias_sin_visita).toLowerCase()}`}</Chip>
 }
 
 /** Tarjeta de zona priorizada (lista del oficial o del jefe): orden, categoría, indicadores y frecuencia. */
@@ -39,6 +47,7 @@ export function TarjetaZona({ item, activa = false, alElegir, marcada, alMarcar 
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <CategoriaChip categoria={item.categoria} />
               <Frecuencia dias={item.frecuencia_visita_dias} />
+              <UltimaVisita visitas={item.visitas} />
               {item.sin_datos && <Chip tono="ambar">Sin datos del período</Chip>}
             </div>
             {ind && (
@@ -61,6 +70,22 @@ export function MotivoPrioridad({ zonaId, periodo }) {
   if (data.sin_datos) return <p className="rounded-card bg-white/60 p-3 text-sm text-ink-2">{data.mensaje || `Sin datos para ${periodoCorto(periodo)}.`}</p>
   const evaluadas = data.explicacion?.evaluadas || []
   const ganadora = data.explicacion?.categoria
+  if (data.explicacion?.matriz)
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-sm text-ink-2">
+          {ganadora ? (
+            <>
+              Clasificada como <strong className="text-ink">{ganadora}</strong> por sus índices de oportunidad y fortaleza.
+            </>
+          ) : (
+            'Faltan datos para ubicar la zona en la matriz.'
+          )}
+          {data.version && <span className="text-muted"> Criterios v{data.version}.</span>}
+        </p>
+        <ExplicacionMatriz matriz={data.explicacion.matriz} />
+      </div>
+    )
   return (
     <div className="flex flex-col gap-2">
       <p className="text-sm text-ink-2">
@@ -125,6 +150,7 @@ export function DetalleZonaAsignada({ item, periodo, alCerrar, acciones, encabez
       <div className="flex flex-wrap gap-1.5">
         <CategoriaChip categoria={item.categoria} />
         <Frecuencia dias={item.frecuencia_visita_dias} />
+        <UltimaVisita visitas={item.visitas} />
       </div>
       {item.sin_datos || !ind ? (
         <p className="rounded-card bg-white/60 p-3 text-sm text-ink-2">Sin datos para {periodoCorto(periodo)} en esta zona.</p>

@@ -2,11 +2,19 @@
 
 from decimal import Decimal
 
+from core.utils.numeros import normalizar
 from modules.cartera.services.indicadores import agregar, tendencia
+from modules.cartera.services.mercado import mercado
 
 PALETA_SECUENCIAL = ["#fde7b0", "#f8c46a", "#ef9a3a", "#d9631f", "#a8351a"]
 VARIABLES_POTENCIAL = ["penetracion_baja", "hogares", "crecimiento", "prospectos", "mora_baja"]
-INDICADORES = ["total_socios", "total_creditos", "monto_cartera", "creditos_atrasados", "saldo_vencido", "tasa_morosidad", "penetracion_pct"]
+INDICADORES = ["total_socios", "total_creditos", "monto_cartera", "creditos_atrasados", "saldo_vencido", "tasa_morosidad", "par30_pct", "penetracion_pct"]
+# Oportunidad y mercado: usan datos de la zona y los posibles socios registrados, no solo la cartera
+MERCADO = ["hogares", "negocios", "brecha_penetracion_pct", "cuota_mercado_pct", "potencial_colocacion"]
+INDICADORES_ZONA = INDICADORES + MERCADO
+# La cuota de mercado, los hogares y los negocios no tienen historia: solo se conoce su valor actual
+COMPARABLES = [*INDICADORES, "brecha_penetracion_pct", "potencial_colocacion"]
+RAZONES = {"tasa_morosidad", "par30_pct", "penetracion_pct"}
 
 
 def rangos_leyenda(valores, clases=5, paleta=PALETA_SECUENCIAL):
@@ -26,8 +34,11 @@ def rangos_leyenda(valores, clases=5, paleta=PALETA_SECUENCIAL):
     return [{"desde": limites[i], "hasta": limites[i + 1], "color": paleta[min(len(paleta) - 1, int(i * paso))]} for i in range(len(limites) - 1)]
 
 
-def agregar_por_nivel(jer, hojas, filas_por_zona, nivel, padre_id=None):
-    """Zonas del nivel pedido (en ámbito) con indicadores sumando sus hojas en ámbito. Sin hojas con datos → None."""
+def agregar_por_nivel(jer, hojas, filas_por_zona, nivel, padre_id=None, prospectos=None):
+    """Zonas del nivel pedido (en ámbito) con indicadores sumando sus hojas en ámbito. Sin hojas con datos → None.
+
+    Con `prospectos` ({zona: cantidad}) añade los indicadores de mercado.
+    """
     hogares = {z: jer.por_id[z]["hogares_estimados"] for z in hojas if z in jer.por_id}
     destino = {}
     for h in hojas:
@@ -41,7 +52,10 @@ def agregar_por_nivel(jer, hojas, filas_por_zona, nivel, padre_id=None):
     out = []
     for zid, hs in destino.items():
         filas = [filas_por_zona[h] for h in hs if h in filas_por_zona]
-        out.append({"zona_id": zid, "hojas": hs, "indicadores": agregar(filas, hogares) if filas else None})
+        ind = agregar(filas, hogares) if filas else None
+        if ind and prospectos is not None:
+            ind.update(mercado(filas, jer.por_id, prospectos))
+        out.append({"zona_id": zid, "hojas": hs, "indicadores": ind})
     return out
 
 
@@ -53,15 +67,6 @@ def comparar_valores(serie):
         pasos.append({"desde": p0, "hasta": p1, "diferencia": None if dif is None else str(dif), "tendencia": tendencia(v0, v1),
                       "falta_informacion": v0 is None or v1 is None})
     return pasos
-
-
-def normalizar(valores):
-    """Min-máx a [0, 1] entre las zonas del mismo nivel y ámbito. Valores iguales → 0.5 (sin diferenciación)."""
-    presentes = [v for v in valores.values() if v is not None]
-    if not presentes:
-        return {k: None for k in valores}
-    lo, hi = min(presentes), max(presentes)
-    return {k: (None if v is None else (0.5 if hi == lo else (v - lo) / (hi - lo))) for k, v in valores.items()}
 
 
 def puntajes(crudos, pesos, bandas):

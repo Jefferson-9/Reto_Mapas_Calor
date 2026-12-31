@@ -130,7 +130,7 @@ class PostgresCargaRepository(ICargaRepository):
                 yield {"fila": o.numero_fila, "clasificacion": "observado", "campo": m.get("campo"), "motivo": m.get("motivo")}
 
     def ultima_carga_en(self, periodo=None):
-        qs = CargaDatos.objects.filter(estado="completada", tipo__in=["socios", "creditos", "pagos"])
+        qs = CargaDatos.objects.filter(estado="completada", tipo__in=["socios", "creditos", "pagos"])  # solo lo que alimenta indicadores de zona
         if periodo:
             qs = qs.filter(Q(periodo__lte=periodo) | Q(periodo__isnull=True))
         return qs.aggregate(m=Max("confirmada_en"))["m"]
@@ -184,10 +184,15 @@ class IObservadoRepository(ABC):
     def resumen(self) -> dict: ...
 
 
+def _sin_huellas(datos):
+    """Las huellas de cédula y número de socio son de uso interno: no salen en la API (tampoco dentro de `_fila`)."""
+    return {k: (_sin_huellas(v) if k == "_fila" else v) for k, v in datos.items() if k not in ("cedula_hash", "socio_hash")}
+
+
 def obs_dto(o):
     return {
         "id": o.id, "carga_id": o.carga_id, "archivo": o.carga.nombre_archivo, "tipo": o.tipo, "periodo": o.periodo,
-        "numero_fila": o.numero_fila, "fila_raw": o.fila_raw, "datos": {k: v for k, v in o.datos.items() if k != "cedula_hash"},
+        "numero_fila": o.numero_fila, "fila_raw": o.fila_raw, "datos": _sin_huellas(o.datos),
         "motivos": o.motivos, "estado": o.estado, "resuelto_por": o.resuelto_por.username if o.resuelto_por_id else None,
         "resolved_at": o.resolved_at, "nota": o.nota, "created_at": o.created_at,
     }

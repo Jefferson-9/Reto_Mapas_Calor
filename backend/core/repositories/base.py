@@ -3,7 +3,6 @@
 Los servicios dependen de estas interfaces; las implementaciones se inyectan desde `config/container.py`.
 """
 
-import contextlib
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 
@@ -12,11 +11,6 @@ class IUnitOfWork(ABC):
     @abstractmethod
     def atomic(self):
         """Context manager transaccional: todo o nada."""
-
-
-class FakeUnitOfWork(IUnitOfWork):
-    def atomic(self):
-        return contextlib.nullcontext()
 
 
 @dataclass
@@ -36,12 +30,3 @@ class IAuditoria(ABC):
     @abstractmethod
     def registrar(self, evento: EventoAuditoria) -> dict:
         """Agrega un evento encadenado (append-only)."""
-
-
-class FakeAuditoria(IAuditoria):
-    def __init__(self):
-        self.eventos = []
-
-    def registrar(self, evento):
-        self.eventos.append(evento)
-        return {"secuencia": len(self.eventos)}

@@ -44,3 +44,34 @@ class ResultadoPredictivo(models.Model):
     class Meta:
         db_table = "resultado_predictivo"
         constraints = [models.UniqueConstraint(fields=["ejecucion", "zona"], name="resultado_ejecucion_zona_unico")]
+
+
+class MetaKPI(models.Model):
+    """Meta de un KPI estratégico por trimestre, o del año completo (trimestre 0)."""
+
+    codigo = models.CharField(max_length=5)
+    anio = models.PositiveSmallIntegerField()
+    trimestre = models.PositiveSmallIntegerField(default=0)
+    valor = models.DecimalField(max_digits=9, decimal_places=2)
+    definida_por = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+")  # nulo: archivo del cliente
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "meta_kpi"
+        constraints = [models.UniqueConstraint(fields=["codigo", "anio", "trimestre"], name="meta_kpi_unica"),
+                       models.CheckConstraint(condition=Q(trimestre__lte=4), name="meta_kpi_trimestre")]
+
+
+class ValorKPI(models.Model):
+    """Valor de un KPI registrado por la cooperativa para un mes: los que no salen de los archivos, o el dato oficial."""
+
+    codigo = models.CharField(max_length=5)
+    periodo = models.CharField(max_length=7)
+    valor = models.DecimalField(max_digits=9, decimal_places=2)
+    nota = models.CharField(max_length=300, blank=True, default="")
+    registrado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "valor_kpi"
+        constraints = [models.UniqueConstraint(fields=["codigo", "periodo"], name="valor_kpi_unico")]

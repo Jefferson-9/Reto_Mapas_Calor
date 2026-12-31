@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Flame, Layers, MapPinned, Shapes, Table2, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ExplicacionMatriz } from '../components/analisis/ExplicacionMatriz'
 import { ErrorState, EtiquetaProvisional, InsigniaDemo } from '../components/feedback/Estados'
 import { BotonExportar } from '../components/feedback/ExportarReporte'
 import { Chip, GlassPanel } from '../components/glass/Glass'
@@ -22,6 +23,12 @@ const VARIABLES = [
   { valor: 'monto_cartera', etiqueta: 'Monto de créditos' },
   { valor: 'creditos_atrasados', etiqueta: 'Pagos atrasados' },
   { valor: 'tasa_morosidad', etiqueta: 'Tasa de morosidad' },
+  { valor: 'par30_pct', etiqueta: 'Cartera en riesgo (PAR 30)' },
+  { valor: 'hogares', etiqueta: 'Hogares estimados' },
+  { valor: 'negocios', etiqueta: 'Negocios estimados' },
+  { valor: 'brecha_penetracion_pct', etiqueta: 'Brecha de penetración' },
+  { valor: 'cuota_mercado_pct', etiqueta: 'Cuota de mercado' },
+  { valor: 'potencial_colocacion', etiqueta: 'Potencial de colocación' },
   { valor: 'var_atrasados', etiqueta: 'Variación de pagos atrasados' },
 ]
 const formatoVariable = (v) => (x) => (v === 'var_atrasados' ? `${x > 0 ? '+' : ''}${fmtEntero(x)}` : fmtIndicador(v, x))
@@ -58,6 +65,7 @@ function DetalleZona({ zonaId, periodo, alCerrar }) {
               {data.categoria.nombre}
             </span>
           )}
+          {data.matriz && <ExplicacionMatriz matriz={data.matriz} />}
           {data.sin_datos ? (
             <p className="rounded-card bg-white/60 p-3 text-sm text-ink-2">Sin datos para {periodoCorto(periodo)} en esta zona.</p>
           ) : (
@@ -68,7 +76,13 @@ function DetalleZona({ zonaId, periodo, alCerrar }) {
                 ['Monto de cartera', fmtUSD(data.indicadores.monto_cartera)],
                 ['Con pagos atrasados', fmtEntero(data.indicadores.creditos_atrasados)],
                 ['Tasa de morosidad', fmtPct(data.indicadores.tasa_morosidad)],
+                ['PAR 30', fmtPct(data.indicadores.par30_pct)],
+                ['Hogares', fmtEntero(data.indicadores.hogares)],
+                ['Negocios', fmtEntero(data.indicadores.negocios)],
                 ['Penetración', fmtPct(data.indicadores.penetracion_pct)],
+                ['Brecha', fmtPct(data.indicadores.brecha_penetracion_pct)],
+                ['Cuota de mercado', fmtPct(data.indicadores.cuota_mercado_pct)],
+                ['Potencial de colocación', fmtIndicador('potencial_colocacion', data.indicadores.potencial_colocacion)],
               ].map(([k, v]) => (
                 <div key={k} className="glass-inset rounded-2xl p-3">
                   <dt className="text-xs text-muted">{k}</dt>
@@ -92,6 +106,7 @@ export default function Mapa() {
   const [variable, setVariable] = useState('total_socios')
   const [comparar, setComparar] = useState(null)
   const [nivel, setNivel] = useState('barrio')
+  const [modo, setModo] = useState('valor')
   const [capas, setCapas] = useState({ zonas: true, calor: true, puntos: false, prospectos: false })
   const [zona, setZona] = useState(null)
   const [tabla, setTabla] = useState(false)
@@ -101,6 +116,8 @@ export default function Mapa() {
   const [avisoPuntos, setAvisoPuntos] = useState(null)
   const mapRef = useRef(null)
 
+  // Las categorías son de cada barrio: en otros niveles el mapa vuelve al indicador
+  const porCategoria = modo === 'categoria' && nivel === 'barrio'
   const periodoComparar = variable === 'var_atrasados' ? comparar || periodos.items[Math.max(0, periodos.items.indexOf(periodo) - 1)] : null
   const opsVariable = VARIABLES.map((v) => ({ valor: v.valor, etiqueta: v.etiqueta }))
   useBarraSuperior(
@@ -108,9 +125,9 @@ export default function Mapa() {
       geo: true,
       periodo: true,
       accion: BotonExportar,
-      extra: <PildoraSelect prefijo="Variable" etiquetaAccesible="Variable del mapa" valor={variable} opciones={opsVariable} alCambiar={setVariable} todos={null} ancho={280} />,
+      extra: !porCategoria && <PildoraSelect prefijo="Variable" etiquetaAccesible="Variable del mapa" valor={variable} opciones={opsVariable} alCambiar={setVariable} todos={null} ancho={280} />,
     },
-    [variable],
+    [variable, porCategoria],
   )
 
   const { data, error, recargar } = useApi(
@@ -140,13 +157,14 @@ export default function Mapa() {
   const alZona = useCallback((id) => setZona(id), [])
   const fmt = useMemo(() => formatoVariable(variable), [variable])
   const filasTabla = useMemo(() => (data?.zonas.features || []).map((f) => f.properties), [data])
+  const capasMapa = useMemo(() => (porCategoria ? { ...capas, zonas: true, calor: false } : capas), [capas, porCategoria])
   const encuadre = `${seleccion.zonaId}-${nivel}`
 
   return (
     <Ensamblado className="flex flex-col gap-[var(--gap)]">
       <EncabezadoPagina
         titulo="Mapa y mapa de calor"
-        subtitulo={`${VARIABLES.find((v) => v.valor === variable)?.etiqueta} · ${periodoCorto(periodo)}${periodoComparar ? ` frente a ${periodoCorto(periodoComparar)}` : ''}`}
+        subtitulo={`${porCategoria ? 'Oportunidad y fortaleza por zona' : VARIABLES.find((v) => v.valor === variable)?.etiqueta} · ${periodoCorto(periodo)}${periodoComparar ? ` frente a ${periodoCorto(periodoComparar)}` : ''}`}
         insignias={
           <>
             <EtiquetaProvisional />
@@ -155,6 +173,7 @@ export default function Mapa() {
         }
         extra={
           <>
+            {nivel === 'barrio' && <Segmentado etiqueta="Color del mapa" valor={modo} alCambiar={setModo} opciones={[{ valor: 'valor', etiqueta: 'Indicador' }, { valor: 'categoria', etiqueta: 'Cuadrantes' }]} />}
             <Segmentado etiqueta="Nivel geográfico" valor={nivel} alCambiar={setNivel} opciones={[{ valor: 'barrio', etiqueta: 'Barrios' }, { valor: 'parroquia', etiqueta: 'Parroquias' }, { valor: 'canton', etiqueta: 'Cantones' }]} />
             <Toggle activo={tabla} onClick={() => setTabla((t) => !t)} icono={Table2}>
               {tabla ? 'Ver mapa' : 'Ver tabla'}
@@ -199,7 +218,8 @@ export default function Mapa() {
             maxPeso={data?.max_peso}
             puntos={cerca && capas.puntos ? puntos : undefined}
             prospectos={cerca && capas.prospectos ? prospectos : undefined}
-            capas={capas}
+            capas={capasMapa}
+            modoColor={porCategoria ? 'categoria' : 'valor'}
             seleccion={zona}
             encuadre={encuadre}
             onZona={alZona}
@@ -209,8 +229,12 @@ export default function Mapa() {
           />
           {/* Controles flotantes de cristal */}
           <div className="absolute top-3 left-3 z-10 flex max-w-[calc(100%-80px)] flex-wrap gap-1 rounded-full glass-strong p-1">
-            <Toggle activo={capas.zonas} onClick={() => setCapas((c) => ({ ...c, zonas: !c.zonas }))} icono={Shapes}>Zonas</Toggle>
-            <Toggle activo={capas.calor} onClick={() => setCapas((c) => ({ ...c, calor: !c.calor }))} icono={Flame}>Calor</Toggle>
+            {!porCategoria && (
+              <>
+                <Toggle activo={capas.zonas} onClick={() => setCapas((c) => ({ ...c, zonas: !c.zonas }))} icono={Shapes}>Zonas</Toggle>
+                <Toggle activo={capas.calor} onClick={() => setCapas((c) => ({ ...c, calor: !c.calor }))} icono={Flame}>Calor</Toggle>
+              </>
+            )}
             {individuales && (
               <>
                 <Toggle activo={capas.puntos} onClick={() => setCapas((c) => ({ ...c, puntos: !c.puntos }))} icono={Users} titulo="Visible con zoom cercano">Socios</Toggle>
@@ -218,7 +242,7 @@ export default function Mapa() {
               </>
             )}
           </div>
-          {variable === 'var_atrasados' && (
+          {variable === 'var_atrasados' && !porCategoria && (
             <div className="absolute top-[68px] left-3 z-10">
               <PildoraSelect prefijo="Comparar con" valor={periodoComparar} opciones={periodos.items.filter((p) => p !== periodo).map((p) => ({ valor: p, etiqueta: periodoCorto(p) }))} alCambiar={setComparar} todos={null} />
             </div>
@@ -230,8 +254,8 @@ export default function Mapa() {
             </p>
           )}
           {avisoPuntos && capas.puntos && cerca && <p className="glass-strong absolute top-[68px] right-3 z-10 rounded-xl px-3 py-1.5 text-xs font-medium">{avisoPuntos}</p>}
-          {data && !movil && (
-            <MapLegend className="absolute bottom-8 left-3 z-10" titulo={data.variable_etiqueta} leyenda={data.leyenda} formato={fmt} />
+          {data && (!movil || porCategoria) && !(movil && zona) && (
+            <MapLegend className="absolute bottom-8 left-3 z-10" titulo={porCategoria ? 'Cuadrantes' : data.variable_etiqueta} categorias={porCategoria ? data.categorias.map((c) => ({ nombre: c.nombre, color: c.color_hex })) : undefined} leyenda={data.leyenda} formato={fmt} />
           )}
           <AnimatePresence>
             {zona && (

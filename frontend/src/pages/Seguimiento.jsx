@@ -1,17 +1,18 @@
-import { ArrowDown, ArrowUp, ClipboardList, GitCompareArrows, Minus, TriangleAlert, UserRound } from 'lucide-react'
+import { ArrowDown, ArrowUp, ClipboardList, GitCompareArrows, Minus, Target, TriangleAlert, UserRound } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { RangoFechas } from '../components/campo/RangoFechas'
 import { BarraProgreso } from '../components/charts/ChartParts'
 import { KpiCard } from '../components/charts/Kpi'
 import { EmptyState, ErrorState, EtiquetaProvisional, FuncionBloqueada } from '../components/feedback/Estados'
-import { GlassButton, GlassPanel } from '../components/glass/Glass'
+import { Chip, GlassButton, GlassPanel } from '../components/glass/Glass'
 import { Ensamblado, EncabezadoPagina, Grupo } from '../components/layout/Ensamblado'
-import { PildoraSelect } from '../components/layout/Pildora'
+import { PildoraSelect, Segmentado } from '../components/layout/Pildora'
 import { DataTable } from '../components/tables/DataTable'
 import { useBarraSuperior, useFiltros } from '../context/FiltrosContext'
-import { campoApi, fmtDia, hoyISO, inicioMesISO } from '../features/campo/api'
+import { CategoriaChip } from '../components/campo/Campos'
+import { campoApi, ESTADOS_FRECUENCIA, fmtDia, hoyISO, inicioMesISO, textoDias } from '../features/campo/api'
 import { useApi } from '../hooks/useApi'
-import { fmtEntero, fmtIndicador, fmtPct, INDICADORES, periodoCorto } from '../utils/format'
+import { fmtEntero, fmtIndicador, fmtPct, fmtUSD, INDICADORES, periodoCorto } from '../utils/format'
 
 const MENSAJE_BLOQUEO = 'El seguimiento de visitas no está habilitado: requiere la aprobación de la cooperativa. Un administrador puede activarlo en Parámetros cuando exista esa aprobación.'
 const ADVERTENCIA_RESPALDO = 'Los cambios observados entre los períodos no demuestran por sí solos que se deban a las visitas.'
@@ -101,6 +102,88 @@ function AntesDespues({ zonaId, alCambiarZona }) {
   )
 }
 
+const linea = (texto) => <span className="whitespace-nowrap">{texto}</span>
+const EFECTIVIDAD = [
+  { clave: 'visitas', titulo: 'Visitas', alinear: 'derecha', render: (f) => fmtEntero(f.visitas) },
+  { clave: 'conversion_pct', titulo: 'Conversión', alinear: 'derecha', render: (f) => linea(fmtPct(f.conversion_pct)) },
+  { clave: 'exito_pct', titulo: 'Éxito', alinear: 'derecha', render: (f) => linea(fmtPct(f.exito_pct)) },
+  { clave: 'monto_colocado', titulo: 'Monto colocado', alinear: 'derecha', render: (f) => fmtUSD(f.monto_colocado) },
+]
+const COLUMNAS_ZONA = [
+  {
+    clave: 'zona',
+    titulo: 'Zona',
+    movil: 'titulo',
+    render: (f) => (
+      <span className="flex flex-col items-start gap-1">
+        <span className="font-semibold text-ink">{f.zona}</span>
+        <span className="text-xs font-normal text-muted">{f.oficial}</span>
+      </span>
+    ),
+  },
+  { clave: 'categoria', titulo: 'Categoría', render: (f) => (f.categoria ? <CategoriaChip categoria={f.categoria} /> : '—') },
+  {
+    clave: 'dias_sin_visita',
+    titulo: 'Última visita',
+    render: (f) => {
+      const e = ESTADOS_FRECUENCIA[f.estado_frecuencia]
+      return (
+        <span className="flex flex-col items-start gap-1">
+          <span className="whitespace-nowrap">{textoDias(f.dias_sin_visita)}</span>
+          {e ? <Chip tono={e.tono}>{`${e.texto} · cada ${f.frecuencia_visita_dias} días`}</Chip> : <span className="text-xs text-muted">Sin frecuencia definida</span>}
+        </span>
+      )
+    },
+  },
+  ...EFECTIVIDAD,
+]
+const COLUMNAS_RUTA = [
+  {
+    clave: 'ruta',
+    titulo: 'Ruta',
+    movil: 'titulo',
+    render: (f) => (
+      <span className="flex flex-col items-start gap-1">
+        <span className="font-semibold text-ink">{f.ruta}</span>
+        <span className="text-xs font-normal text-muted">{f.oficial}</span>
+      </span>
+    ),
+  },
+  { clave: 'fecha', titulo: 'Fecha', render: (f) => <span className="whitespace-nowrap">{fmtDia(f.fecha)}</span> },
+  { clave: 'zonas_visitadas', titulo: 'Zonas visitadas', alinear: 'derecha', render: (f) => (f.zonas_previstas == null ? fmtEntero(f.zonas_visitadas) : `${f.zonas_visitadas} de ${f.zonas_previstas}`) },
+  ...EFECTIVIDAD,
+]
+
+/** Efectividad de las visitas y frecuencia de atención, por zona o por ruta. */
+function Resultados({ datos, cargando }) {
+  const [vista, setVista] = useState('zonas')
+  const porZona = vista === 'zonas'
+  const filas = useMemo(() => (porZona ? (datos?.zonas || []).map((z) => ({ ...z, id: z.zona_id })) : (datos?.rutas || []).map((r) => ({ ...r, id: r.ruta_id }))), [datos, porZona])
+  return (
+    <GlassPanel className="p-2 md:p-3" aria-labelledby="res-titulo">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-3 pt-3 pb-2">
+        <div className="min-w-0">
+          <h2 id="res-titulo" className="flex items-center gap-2 text-lg font-bold tracking-[-0.02em]">
+            <Target className="size-5 text-brand-600" aria-hidden /> Resultados por {porZona ? 'zona' : 'ruta'}
+          </h2>
+          <p className="text-sm text-muted">{porZona ? 'Primero las zonas con más días sin visita' : 'Primero las rutas más recientes'}</p>
+        </div>
+        <Segmentado etiqueta="Agrupar resultados" valor={vista} alCambiar={setVista} opciones={[{ valor: 'zonas', etiqueta: 'Zonas' }, { valor: 'rutas', etiqueta: 'Rutas' }]} />
+      </div>
+      <DataTable
+        etiqueta={`Resultados por ${porZona ? 'zona' : 'ruta'}`}
+        filas={filas}
+        cargando={cargando}
+        columnas={porZona ? COLUMNAS_ZONA : COLUMNAS_RUTA}
+        vacio={<EmptyState icono={Target} titulo={porZona ? 'Sin zonas asignadas' : 'Sin rutas en el rango'} texto="No hay resultados para el oficial y las fechas elegidas." />}
+      />
+      <p className="px-3 py-3 text-xs text-muted">
+        Conversión: visitas con socio captado o crédito colocado, sobre las realizadas. Éxito: créditos colocados sobre visitas realizadas. La última visita cuenta aunque sea anterior al rango.
+      </p>
+    </GlassPanel>
+  )
+}
+
 /** CU-18 (condicionado): visitas previstas frente a realizadas por oficial y rango de fechas. */
 export default function Seguimiento() {
   const [hoy] = useState(hoyISO)
@@ -181,6 +264,13 @@ export default function Seguimiento() {
         <KpiCard etiqueta="No realizadas" valor={d?.no_realizadas} formato={fmtEntero} pie="Del total registrado" pieValor={listo ? `${fmtEntero(d.no_realizadas)} de ${fmtEntero(d.visitas_registradas)}` : '—'} cargando={!listo && rangoOk} />
       </Grupo>
 
+      <Grupo className="grid grid-cols-1 gap-[var(--gap)] sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard etiqueta="Conversión" valor={d?.resultados.conversion_pct} formato={fmtPct} pie="Socios captados" pieValor={listo ? fmtEntero(d.resultados.socios_captados) : '—'} cargando={!listo && rangoOk} />
+        <KpiCard etiqueta="Éxito por visita" valor={d?.resultados.exito_pct} formato={fmtPct} pie="Créditos colocados" pieValor={listo ? `${fmtEntero(d.resultados.creditos_colocados)} de ${fmtEntero(d.resultados.visitas)}` : '—'} cargando={!listo && rangoOk} />
+        <KpiCard etiqueta="Monto colocado" valor={d?.resultados.monto_colocado} formato={fmtUSD} pie="Visitas realizadas" pieValor={listo ? fmtEntero(d.resultados.visitas) : '—'} cargando={!listo && rangoOk} />
+        <KpiCard etiqueta="Frecuencia cumplida" valor={d?.frecuencia.porcentaje} formato={fmtPct} pie="Zonas al día" pieValor={listo ? `${fmtEntero(d.frecuencia.zonas_al_dia)} de ${fmtEntero(d.frecuencia.zonas_con_frecuencia)}` : '—'} cargando={!listo && rangoOk} />
+      </Grupo>
+
       {listo && d.porcentaje != null && (
         <GlassPanel className="flex flex-col gap-2 p-4 md:p-5">
           <div className="flex items-baseline justify-between gap-2 text-sm">
@@ -190,6 +280,8 @@ export default function Seguimiento() {
           <BarraProgreso valor={Number(d.porcentaje)} max={100} etiqueta="Porcentaje de visitas previstas realizadas" />
         </GlassPanel>
       )}
+
+      <Resultados datos={d} cargando={rangoOk && !listo && !seg.error} />
 
       <GlassPanel className="p-2 md:p-3" aria-labelledby="pend-titulo">
         <div className="px-3 pt-3 pb-2">

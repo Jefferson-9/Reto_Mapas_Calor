@@ -147,10 +147,12 @@ describe('rutas protegidas y navegación', () => {
         <FloatingSidebar />
       </MemoryRouter>,
     )
-    const boton = screen.getByRole('button', { name: 'Expandir navegación' })
-    expect(boton).toHaveAttribute('aria-expanded', 'false')
-    fireEvent.click(boton)
-    expect(screen.getByRole('button', { name: 'Contraer navegación' })).toHaveAttribute('aria-expanded', 'true')
+    // La sección activa es la que abre y cierra el menú
+    const activa = screen.getByRole('link', { name: 'Panel: abrir el menú' })
+    expect(activa).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('navigation', { name: 'Navegación principal' })).not.toBeInTheDocument()
+    fireEvent.click(activa)
+    expect(screen.getByRole('link', { name: 'Panel: cerrar el menú' })).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByRole('navigation', { name: 'Navegación principal' })).toBeInTheDocument()
     expect(screen.getByLabelText(/Registro de visitas.*no habilitado/)).toBeInTheDocument()
   })

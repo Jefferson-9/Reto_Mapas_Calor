@@ -7,13 +7,16 @@ from decimal import Decimal
 
 from core.utils.numeros import razon_pct, redondear
 
-SUMABLES = ["total_socios", "total_creditos", "monto_cartera", "creditos_atrasados", "saldo_vencido"]
+SUMABLES = ["total_socios", "total_creditos", "monto_cartera", "creditos_atrasados", "saldo_vencido", "monto_par30"]
+MONTOS = ("monto_cartera", "saldo_vencido", "monto_par30")
 
 
 def calcular_razones(comp, hogares):
-    """tasa_morosidad = saldo_vencido / monto_cartera × 100; penetracion = socios / hogares × 100 (None = «Sin datos»)."""
+    """tasa_morosidad = saldo_vencido / monto_cartera × 100; penetracion = socios / hogares × 100;
+    par30 = monto de los créditos con más de 30 días de atraso / monto_cartera × 100 (None = «Sin datos»)."""
     return {
         "tasa_morosidad": razon_pct(comp["saldo_vencido"], comp["monto_cartera"]),
+        "par30_pct": razon_pct(comp["monto_par30"], comp["monto_cartera"]),
         "penetracion_pct": razon_pct(comp["total_socios"], hogares) if hogares else None,
     }
 
@@ -25,7 +28,7 @@ def agregar(filas, hogares_por_zona):
     """
     if not filas:
         return None
-    total = {k: (Decimal(0) if k in ("monto_cartera", "saldo_vencido") else 0) for k in SUMABLES}
+    total = {k: (Decimal(0) if k in MONTOS else 0) for k in SUMABLES}
     hogares, hogares_completos = 0, True
     for f in filas:
         for k in SUMABLES:
@@ -35,8 +38,8 @@ def agregar(filas, hogares_por_zona):
             hogares_completos = False
         else:
             hogares += h
-    total["monto_cartera"] = redondear(total["monto_cartera"])
-    total["saldo_vencido"] = redondear(total["saldo_vencido"])
+    for k in MONTOS:
+        total[k] = redondear(total[k])
     total.update(calcular_razones(total, hogares if hogares_completos and hogares > 0 else None))
     return total
 
@@ -78,8 +81,7 @@ class ServicioIndicadores:
             hog = zonas.get(comp["zona_id"], {}).get("hogares_estimados")
             filas.append({
                 **comp,
-                "monto_cartera": redondear(comp["monto_cartera"]),
-                "saldo_vencido": redondear(comp["saldo_vencido"]),
+                **{k: redondear(comp[k]) for k in MONTOS},
                 **calcular_razones(comp, hog),
                 "ultima_carga_at": ultimas[comp["periodo"]],
             })

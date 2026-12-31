@@ -23,10 +23,11 @@ from core.repositories.base import EventoAuditoria
 from core.security.privacy import cedula_hash, cedula_mascara
 from core.utils.periodos import fin_de_periodo, sumar_meses
 from modules.analitica.models import ConfiguracionAnalisis
-from modules.campo.models import AsignacionZonaOficial, PosibleSocio, RutaVisita, RutaVisitaDetalle
+from modules.campo.models import AsignacionZonaOficial, PosibleSocio, RutaVisita, RutaVisitaDetalle, Visita
 from modules.cartera.esquemas_iniciales import ESQUEMAS_INICIALES
 from modules.cartera.models import CargaDatos, Credito, EsquemaCarga, Pago, RegistroObservado, Socio
 from modules.clasificacion.models import CategoriaClasificacion, VersionCriterio
+from modules.clasificacion.services.matriz import COMPONENTES
 from modules.territorio.models import Agencia, Ubicacion, Zona
 from modules.usuarios.catalogo import MATRIZ, PERMISOS, ROLES
 from modules.usuarios.models import Permiso, Rol, Usuario
@@ -74,6 +75,11 @@ BARRIOS = [
     ("CAT-CAT-03", "CAT-CAT", "Trapichillo", -3.9938, -79.3660, 800, 1000, (20, 0.08, 0.0, 1)),
 ]
 
+# Negocios por cada 100 hogares (sintético); el resto de barrios usa NEGOCIOS_BASE
+NEGOCIOS = {"LOJ-SAG-01": 42, "LOJ-SAG-02": 26, "LOJ-SAG-03": 18, "LOJ-SUC-01": 20, "LOJ-SUC-03": 15, "LOJ-VAL-01": 19, "LOJ-VAL-02": 22, "LOJ-VAL-04": 13,
+            "LOJ-SSB-01": 17, "LOJ-SSB-03": 16, "CAT-CAT-01": 30, "CAT-CAT-02": 12}
+NEGOCIOS_BASE = 9
+
 USUARIOS = [
     ("admin", "María Fernanda Ochoa", "Administradora de la plataforma", "admin", None, True),
     ("gerencia", "Jorge Eduardo Castillo", "Gerente general", "gerencia", None, True),
@@ -105,6 +111,15 @@ CRITERIOS = [
          [("penetracion_pct", "<", 8), ("tasa_morosidad", "<", 10)]),
         ("Zona consolidada", "#2E9E6B", 4, 30, "Presencia alta y cartera sana: mantener la relación.", [("penetracion_pct", ">=", 8)]),
     ]),
+]
+
+# Matriz del cliente: verde alta/fuerte, naranja alta/débil, azul baja/fuerte, gris baja/débil. Pesos, cortes y frecuencias provisionales.
+MATRIZ_DEMO = {"pesos": {eje: {c: 25 for c in comps} for eje, comps in COMPONENTES.items()}, "corte_oportunidad": 50, "corte_fortaleza": 50}
+CUADRANTES_DEMO = [
+    ("alta_fuerte", "Alta oportunidad / Fuerte", "#2E9E6B", 7, "Zona con mercado y buena presencia: sostener visitas semanales o quincenales."),
+    ("alta_debil", "Alta oportunidad / Débil", "#E8920C", 15, "Hay mercado y poca presencia: prospectar y vincular nuevos socios."),
+    ("baja_fuerte", "Baja oportunidad / Fuerte", "#1F70C4", 30, "Presencia consolidada con poco mercado nuevo: retener a los socios."),
+    ("baja_debil", "Baja oportunidad / Débil", "#4B5563", 60, "Poco mercado y poca presencia: ahorrar tiempo y combustible en visitas."),
 ]
 
 PROSPECTOS = [
@@ -147,7 +162,8 @@ class Command(BaseCommand):
                 self._datos_financieros(admin)
             self._observados(admin)
             self._criterios()
-            self._campo(admin)
+            self._campo()
+            self._matriz()
             self._analitica(admin)
         if self.creado:
             container.auditoria().registrar(EventoAuditoria(
@@ -195,6 +211,14 @@ class Command(BaseCommand):
             nuevos += c
         if Zona.objects.filter(tipo_zona="barrio", poligono__isnull=True).exists():
             self._geometrias()
+        sin_negocios = Zona.objects.filter(codigo__in=[b[0] for b in BARRIOS], fuente_oficial=FUENTE_DEMO, negocios_estimados__isnull=True, hogares_estimados__isnull=False)
+        completados = 0
+        for z in sin_negocios:
+            z.negocios_estimados = z.hogares_estimados * NEGOCIOS.get(z.codigo, NEGOCIOS_BASE) // 100
+            z.save(update_fields=["negocios_estimados", "updated_at"])
+            completados += 1
+        if completados:
+            self.creado.append(f"negocios estimados de {completados} barrios")
         if nuevos:
             self.creado.append(f"{nuevos} barrios sintéticos")
 
@@ -371,7 +395,21 @@ class Command(BaseCommand):
         container.servicio_clasificacion().recalcular_periodos(PERIODOS)
         self.creado.append("criterios v1 (anterior) y v2 (vigente) DEMO")
 
-    def _campo(self, admin):
+    def _matriz(self):
+        """Versión con la matriz de 4 cuadrantes. Solo reemplaza a la vigente si esta es la de demostración; si no, queda pendiente."""
+        if VersionCriterio.objects.filter(matriz__isnull=False).exists():
+            return
+        svc, autor = container.servicio_clasificacion(), Usuario.objects.get(username="metodologia")
+        anterior = svc.vigente()
+        cats = [{"cuadrante": q, "nombre": n, "color_hex": c, "prioridad": i, "frecuencia_visita_dias": f, "descripcion": d}
+                for i, (q, n, c, f, d) in enumerate(CUADRANTES_DEMO, 1)]
+        v = svc.crear_version("DEMO — Matriz oportunidad / fortaleza de 4 cuadrantes (pesos y cortes provisionales).", cats, autor, MATRIZ_DEMO)
+        aplicar = not anterior or anterior["nota"].startswith("DEMO")
+        if aplicar:
+            svc.aprobar(v["id"], autor)
+        self.creado.append(f"criterios v{v['version']} con la matriz de 4 cuadrantes ({'vigente' if aplicar else 'pendiente de aprobación'}) DEMO")
+
+    def _campo(self):
         zonas = {z.codigo: z for z in Zona.objects.filter(tipo_zona="barrio")}
         jefes = {"MATRIZ": Usuario.objects.get(username="jefe"), "SUR": Usuario.objects.get(username="jefesur")}
         if not AsignacionZonaOficial.objects.exists():
@@ -394,6 +432,33 @@ class Command(BaseCommand):
             for i, cod in enumerate(["LOJ-SUC-03", "LOJ-VAL-04", "LOJ-SUC-05"]):
                 RutaVisitaDetalle.objects.create(ruta=r, orden=i + 1, zona=zonas[cod])
             self.creado.append("ruta de demostración")
+        if not Visita.objects.exists():
+            self._visitas(zonas)
+
+    def _visitas(self, zonas):
+        """Seis recorridos quincenales por oficial hasta hoy, con varias visitas por zona. Dos zonas quedan sin visitar a propósito."""
+        rnd = random.Random(20261001)
+        hoy, visitas = datetime.date.today(), []
+        for username, codigos in ASIGNACIONES.items():
+            of = Usuario.objects.get(username=username)
+            visitables = [c for c in codigos if c not in ("LOJ-CAR-02", "LOJ-PUN-02")]
+            for n in range(6):
+                fecha = hoy - datetime.timedelta(days=3 + 14 * (5 - n) + rnd.randint(0, 3))
+                ruta = RutaVisita.objects.create(nombre=f"Recorrido quincenal {n + 1} — demostración", oficial=of, fecha_prevista=fecha)
+                for i, cod in enumerate(rnd.sample(visitables, 3)):
+                    RutaVisitaDetalle.objects.create(ruta=ruta, orden=i + 1, zona=zonas[cod])
+                    if rnd.random() < 0.12:
+                        continue  # parada prevista que quedó pendiente
+                    for _ in range(rnd.randint(2, 5)):
+                        comun = {"zona": zonas[cod], "oficial": of, "ruta": ruta, "fecha_visita": fecha, "observaciones": "Registro de demostración"}
+                        if rnd.random() < 0.12:
+                            visitas.append(Visita(realizada=False, motivo_no_realizada=rnd.choice(["Negocio cerrado", "Lluvia intensa", "El titular no estaba"]), **comun))
+                            continue
+                        resultado = rnd.choices(["credito_colocado", "socio_captado", "pago_comprometido", "interes", "sin_interes"], [18, 14, 15, 30, 23])[0]
+                        monto = Decimal(max(10, round(math.exp(math.log(3800) + rnd.gauss(0, 0.6)) / 50)) * 50) if resultado == "credito_colocado" else None
+                        visitas.append(Visita(resultado=resultado, monto_colocado=monto, **comun))
+        Visita.objects.bulk_create(visitas)
+        self.creado.append(f"{len(visitas)} visitas en {6 * len(ASIGNACIONES)} recorridos (active «Registro y seguimiento de visitas» en Parámetros para verlas)")
 
     def _analitica(self, admin):
         if not ConfiguracionAnalisis.objects.exists():

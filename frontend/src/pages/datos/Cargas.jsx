@@ -16,14 +16,21 @@ import { DataTable, LoadMoreFooter } from '../../components/tables/DataTable'
 import { useAuth } from '../../context/AuthContext'
 import { useBarraSuperior } from '../../context/FiltrosContext'
 import { useToast } from '../../context/ToastContext'
-import { datosApi, ESTADOS_CARGA, etiquetaTipo, TIPOS_CARGA } from '../../features/datos/api'
+import { datosApi, ESTADOS_CARGA, etiquetaTipo, TIPOS_CARGA, TIPOS_CORTE } from '../../features/datos/api'
 import { useApi, useCursorList } from '../../hooks/useApi'
-import { fmtEntero, fmtFechaHora, periodoCorto } from '../../utils/format'
+import { fmtEntero, fmtFecha, fmtFechaHora, fmtUSD, periodoCorto } from '../../utils/format'
 
 const PASOS = ['Archivo', 'Columnas', 'Revisión', 'Resultado']
 const ERRORES_ARCHIVO = ['ARCHIVO_INVALIDO', 'CODIFICACION_INVALIDA', 'ARCHIVO_DEMASIADO_GRANDE', 'ARCHIVO_VACIO', 'ARCHIVO_YA_CARGADO']
 // Pantallas cuyos datos cambian al confirmar una carga (la caché del cliente se invalida)
-const AFECTADAS = ['/panel', '/mapa', '/indicadores', '/comparar', '/clasificacion', '/reportes', '/periodos', '/observados', '/potencial']
+const AFECTADAS = ['/captaciones', '/panel', '/mapa', '/indicadores', '/comparar', '/clasificacion', '/reportes', '/periodos', '/observados', '/potencial']
+
+const EXTENSIONES = ['.csv', '.xlsx']
+const tieneExtension = (nombre) => EXTENSIONES.some((x) => nombre.toLowerCase().endsWith(x))
+
+// Los archivos de la cooperativa llevan la fecha de corte en el nombre (…-2026-10-31…)
+const periodoDelNombre = (nombre = '') => nombre.match(/(20\d{2})-(0[1-9]|1[0-2])/)?.[0]
+const periodoDistinto = (c) => Boolean(c?.resumen?.corte?.fecha_max) && c.resumen.corte.fecha_max.slice(0, 7) !== c.periodo
 
 const pasoDe = (c) => (!c ? 0 : c.estado === 'requiere_revision' ? (c.faltantes?.length ? 1 : 2) : 3)
 
@@ -48,7 +55,7 @@ export default function Cargas() {
   const confirmar = async () => {
     setOcupado(true)
     try {
-      const c = await datosApi.confirmar(carga.id)
+      const c = await datosApi.confirmar(carga.id, periodoDistinto(carga))
       cacheInvalidate(...AFECTADAS)
       setCarga(c)
       setPeriodosRecalc(c.periodos_recalculados || [])
@@ -90,7 +97,7 @@ export default function Cargas() {
     <Ensamblado className="flex flex-col gap-[var(--gap)]">
       <EncabezadoPagina
         titulo="Carga de datos"
-        subtitulo="Importe archivos CSV de socios, créditos o pagos: se validan, se revisan y solo se guardan al confirmar"
+        subtitulo="Importe archivos Excel o CSV de socios, créditos, pagos, ahorros o depósitos a plazo: se validan, se revisan y solo se guardan al confirmar"
         insignias={<Chip tono="azul" icono={Info}>Importación síncrona</Chip>}
       />
 
@@ -190,12 +197,12 @@ function PasoArchivo({ parametros, alSubida, alFallo }) {
   const esquema = useMemo(
     () =>
       z.object({
-        tipo: z.enum(['socios', 'creditos', 'pagos'], { error: 'Seleccione el tipo de información.' }),
+        tipo: z.enum(TIPOS_CARGA.map((t) => t.valor), { error: 'Seleccione el tipo de información.' }),
         periodo: z.string().trim().regex(RE_PERIODO, 'Indique el período en formato AAAA-MM.'),
         archivo: z.any().superRefine((v, ctx) => {
           const f = v?.[0]
-          if (!f) ctx.addIssue({ code: 'custom', message: 'Seleccione un archivo .csv.' })
-          else if (!f.name.toLowerCase().endsWith('.csv')) ctx.addIssue({ code: 'custom', message: 'El archivo debe tener extensión .csv.' })
+          if (!f) ctx.addIssue({ code: 'custom', message: 'Seleccione un archivo .csv o .xlsx.' })
+          else if (!tieneExtension(f.name)) ctx.addIssue({ code: 'custom', message: 'El archivo debe tener extensión .csv o .xlsx.' })
           else if (maxMb && f.size > maxMb * 1024 * 1024) ctx.addIssue({ code: 'custom', message: `El archivo supera el límite de ${maxMb} MB.` })
         }),
         reemplazo: z.boolean(),
@@ -206,10 +213,12 @@ function PasoArchivo({ parametros, alSubida, alFallo }) {
     register,
     handleSubmit,
     setError,
+    setValue,
     control,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(esquema), defaultValues: { tipo: undefined, periodo: periodoActual(), archivo: undefined, reemplazo: false } })
   const archivo = useWatch({ control, name: 'archivo' })?.[0]
+  const esCorte = TIPOS_CORTE.includes(useWatch({ control, name: 'tipo' }))
 
   const enviar = async (v) => {
     setSueltos([])
@@ -254,14 +263,19 @@ function PasoArchivo({ parametros, alSubida, alFallo }) {
       </fieldset>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Campo id="carga-periodo" etiqueta="Período (AAAA-MM)" error={errors.periodo?.message} ayuda="Mes al que corresponden los datos.">
+        <Campo id="carga-periodo" etiqueta="Período (AAAA-MM)" error={errors.periodo?.message} ayuda={esCorte ? 'Mes del corte. Si el nombre del archivo trae la fecha, se completa solo al elegirlo.' : 'Mes al que corresponden los datos.'}>
           <input type="month" inputMode="numeric" placeholder="AAAA-MM" {...register('periodo')} {...ariaCampo('carga-periodo', errors.periodo, true)} className={claseControl(errors.periodo)} />
         </Campo>
-        <Campo id="carga-archivo" etiqueta="Archivo CSV" error={errors.archivo?.message} ayuda={archivo ? `${archivo.name} · ${(archivo.size / 1024).toLocaleString('es-EC', { maximumFractionDigits: 1 })} KB` : `Codificación UTF-8, hasta ${maxMb ?? '—'} MB.`}>
+        <Campo id="carga-archivo" etiqueta="Archivo Excel o CSV" error={errors.archivo?.message} ayuda={archivo ? `${archivo.name} · ${(archivo.size / 1024).toLocaleString('es-EC', { maximumFractionDigits: 1 })} KB` : `Excel (.xlsx) o CSV en UTF-8, hasta ${maxMb ?? '—'} MB.`}>
           <input
             type="file"
-            accept=".csv,text/csv"
-            {...register('archivo')}
+            accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            {...register('archivo', {
+              onChange: (e) => {
+                const p = periodoDelNombre(e.target.files?.[0]?.name)
+                if (p) setValue('periodo', p, { shouldValidate: true })
+              },
+            })}
             {...ariaCampo('carga-archivo', errors.archivo, true)}
             className={claseControl(errors.archivo, 'py-2 text-sm file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:font-semibold file:text-brand-700')}
           />
@@ -273,14 +287,14 @@ function PasoArchivo({ parametros, alSubida, alFallo }) {
           id="carga-reemplazo"
           {...register('reemplazo')}
           etiqueta="Reemplazar si este mismo archivo ya se cargó"
-          descripcion="Márquelo solo si necesita procesar de nuevo un archivo idéntico para el mismo tipo y período. Los registros existentes se actualizan, no se duplican."
+          descripcion={`Márquelo solo si necesita procesar de nuevo un archivo idéntico para el mismo tipo y período. ${esCorte ? 'La información del período se reemplaza completa.' : 'Los registros existentes se actualizan, no se duplican.'}`}
         />
       </div>
 
       <ListaErrores mensajes={sueltos} />
       {isSubmitting && (
         <Aviso tono="info" icono={RefreshCw} titulo="Validando el archivo…">
-          La importación es síncrona: se lee y valida el archivo completo. Puede tardar unos segundos; no cierre esta pantalla.
+          La importación es síncrona: se lee y valida el archivo completo. Puede tardar unos segundos (hasta un par de minutos en archivos grandes); no cierre esta pantalla.
         </Aviso>
       )}
       <div className="flex flex-wrap justify-end gap-2">
@@ -405,6 +419,8 @@ function PasoRevision({ carga, alConfirmar, alCancelar }) {
   const r = carga.resumen || {}
   const conErrores = (carga.observados || 0) + (carga.rechazados || 0) > 0
   const muestra = carga.muestra || []
+  const otroMes = periodoDistinto(carga)
+  const [periodoAceptado, setPeriodoAceptado] = useState(false)
   const bajar = () => datosApi.errores(carga.id).catch((e) => toast.error(e.message))
   return (
     <div className="flex flex-col gap-5">
@@ -423,6 +439,16 @@ function PasoRevision({ carga, alConfirmar, alCancelar }) {
       <Aviso tono="info">
         Nada se ha guardado todavía. Los <strong>observados</strong> quedan excluidos de mapas e indicadores hasta que se corrijan en la bandeja de depuración; los <strong>rechazados</strong> no se cargan.
       </Aviso>
+      {r.corte && <ResumenCorte corte={r.corte} periodo={carga.periodo} tipo={carga.tipo} otroMes={otroMes} />}
+      {otroMes && (
+        <Casilla
+          id="carga-acepta-periodo"
+          checked={periodoAceptado}
+          onChange={(e) => setPeriodoAceptado(e.target.checked)}
+          etiqueta={`Los datos sí corresponden a ${periodoCorto(carga.periodo)}`}
+          descripcion="Es obligatorio marcarlo para confirmar, porque las fechas del archivo son de otro mes."
+        />
+      )}
       {r.no_reconocidas?.length > 0 && (
         <div>
           <h4 className="mb-2 text-sm font-semibold text-ink-2">Columnas del archivo que no se importarán</h4>
@@ -461,7 +487,7 @@ function PasoRevision({ carga, alConfirmar, alCancelar }) {
         <GlassButton icono={Ban} onClick={alCancelar}>
           Cancelar carga
         </GlassButton>
-        <GlassButton variante="primario" icono={ArrowRight} onClick={alConfirmar} disabled={!r.validos && !carga.observados}>
+        <GlassButton variante="primario" icono={ArrowRight} onClick={alConfirmar} disabled={(otroMes && !periodoAceptado) || (!r.validos && (Boolean(r.corte) || !carga.observados))}>
           Confirmar carga
         </GlassButton>
       </div>
@@ -495,11 +521,15 @@ function PasoResultado({ carga, periodos, alNueva, puedeValidar }) {
         <Cifra etiqueta="Observados" valor={fmtEntero(r.observados ?? carga.observados)} tono="ambar" detalle="En la bandeja de depuración" />
         <Cifra etiqueta="Rechazados" valor={fmtEntero(r.rechazados ?? carga.rechazados)} tono="rojo" />
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Cifra etiqueta="Nuevos" valor={fmtEntero(r.nuevos)} tono="azul" />
-        <Cifra etiqueta="Actualizados" valor={fmtEntero(r.actualizados)} tono="azul" />
-        <Cifra etiqueta="Sin cambio" valor={fmtEntero(r.sin_cambio)} />
-      </div>
+      {r.corte ? (
+        <CifrasCorte corte={r.corte} tipo={carga.tipo} />
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <Cifra etiqueta="Nuevos" valor={fmtEntero(r.nuevos)} tono="azul" />
+          <Cifra etiqueta="Actualizados" valor={fmtEntero(r.actualizados)} tono="azul" />
+          <Cifra etiqueta="Sin cambio" valor={fmtEntero(r.sin_cambio)} />
+        </div>
+      )}
       {periodos?.length > 0 && (
         <p className="text-sm text-ink-2">
           Indicadores recalculados para: {periodos.map(periodoCorto).join(', ')}.
@@ -521,6 +551,35 @@ function PasoResultado({ carga, periodos, alNueva, puedeValidar }) {
         </GlassButton>
       </div>
     </div>
+  )
+}
+
+/* Ahorros y DPF: totales para cotejar con el archivo y avisos sobre el corte */
+function CifrasCorte({ corte, tipo }) {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <Cifra etiqueta={tipo === 'dpf' ? 'Monto total' : 'Saldo total'} valor={fmtUSD(corte.monto)} tono="azul" detalle="Suma de los registros válidos" />
+      <Cifra etiqueta="Sin número de socio" valor={fmtEntero(corte.sin_socio)} detalle="Suman al saldo, no a los socios" />
+      {corte.sin_provincia != null && <Cifra etiqueta="Sin provincia" valor={fmtEntero(corte.sin_provincia)} />}
+    </div>
+  )
+}
+
+function ResumenCorte({ corte, periodo, tipo, otroMes }) {
+  return (
+    <>
+      <CifrasCorte corte={corte} tipo={tipo} />
+      {otroMes && (
+        <Aviso tono="aviso" titulo="Compruebe el período">
+          La fecha más reciente del archivo es {fmtFecha(`${corte.fecha_max}T00:00:00`)}, pero eligió {periodoCorto(periodo)}. Si no coincide, cancele y vuelva a subirlo con el período correcto.
+        </Aviso>
+      )}
+      {corte.reemplaza > 0 && (
+        <Aviso tono="aviso" titulo="Se reemplazará la información del período">
+          Ya hay {fmtEntero(corte.reemplaza)} registros de {periodoCorto(periodo)}. Al confirmar se eliminan y quedan los de este archivo.
+        </Aviso>
+      )}
+    </>
   )
 }
 
@@ -566,7 +625,8 @@ function PanelLimites({ parametros }) {
         <Cifra etiqueta="Filas máximas" valor={parametros ? fmtEntero(parametros.max_filas_carga) : '—'} />
       </div>
       <ul className="mt-4 flex list-disc flex-col gap-1 pl-5 text-sm text-ink-2">
-        <li>CSV en UTF-8 con fila de encabezados; separador coma o punto y coma.</li>
+        <li>Excel (.xlsx, se lee la primera hoja) o CSV en UTF-8 con separador coma o punto y coma; siempre con fila de encabezados.</li>
+        <li>Ahorros y depósitos a plazo se cargan completos por corte: un archivo nuevo del mismo período reemplaza al anterior.</li>
         <li>La importación es síncrona: se valida al subir y se guarda solo al confirmar.</li>
         <li>Los encabezados se reconocen por nombre o alias; si falta alguno, podrá asignarlo a mano.</li>
       </ul>

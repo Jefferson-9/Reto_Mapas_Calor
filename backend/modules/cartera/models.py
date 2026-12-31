@@ -2,7 +2,8 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
-TIPOS_CARGA = [("socios", "Socios"), ("creditos", "Créditos"), ("pagos", "Pagos"), ("limites", "Límites geográficos")]
+TIPOS_CARGA = [("socios", "Socios"), ("creditos", "Créditos"), ("pagos", "Pagos"), ("ahorros", "Ahorros"), ("dpf", "Depósitos a plazo fijo"),
+               ("limites", "Límites geográficos")]
 
 
 class EsquemaCarga(models.Model):
@@ -141,6 +142,54 @@ class Pago(models.Model):
         ]
 
 
+class SaldoCorte(models.Model):
+    """Base de los saldos por corte. No se enlaza a `Socio`: el archivo no trae nombre ni ubicación, solo el número de socio (como huella)."""
+
+    periodo = models.CharField(max_length=7)
+    agencia = models.ForeignKey("territorio.Agencia", on_delete=models.PROTECT, related_name="+")
+    socio_hash = models.CharField(max_length=64, blank=True, default="")  # vacío si el archivo no trae número de socio
+    socio_mascara = models.CharField(max_length=20, blank=True, default="")
+    fecha_apertura = models.DateField()
+    atributos = models.JSONField(default=dict, blank=True)
+    carga = models.ForeignKey(CargaDatos, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        abstract = True
+
+
+class CuentaAhorro(SaldoCorte):
+    saldo = models.DecimalField(max_digits=14, decimal_places=2)
+    promedio_semestral = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    fecha_ultimo_movimiento = models.DateField(null=True, blank=True)
+    estado_cuenta = models.CharField(max_length=20)
+    producto = models.CharField(max_length=80, blank=True, default="")
+    provincia = models.CharField(max_length=60, blank=True, default="")
+    genero = models.CharField(max_length=1, blank=True, default="")
+    edad = models.PositiveSmallIntegerField(null=True, blank=True)
+    nivel_instruccion = models.CharField(max_length=40, blank=True, default="")
+
+    class Meta:
+        db_table = "cuenta_ahorro"
+        indexes = [models.Index(fields=["periodo", "agencia"]), models.Index(fields=["periodo", "provincia"]),
+                   models.Index(fields=["periodo", "socio_hash"])]
+
+
+class DepositoPlazo(SaldoCorte):
+    monto = models.DecimalField(max_digits=14, decimal_places=2)
+    tasa = models.DecimalField(max_digits=7, decimal_places=4, null=True, blank=True)
+    interes = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    plazo_meses = models.PositiveIntegerField(null=True, blank=True)
+    fecha_vencimiento = models.DateField()
+    estado_deposito = models.CharField(max_length=20)
+    segmento = models.CharField(max_length=30, blank=True, default="")
+    frecuencia = models.CharField(max_length=30, blank=True, default="")
+    renovacion = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "deposito_plazo"
+        indexes = [models.Index(fields=["periodo", "agencia"]), models.Index(fields=["periodo", "socio_hash"])]
+
+
 class RegistroObservado(models.Model):
     ESTADOS = [("pendiente", "Pendiente"), ("corregido", "Corregido"), ("descartado", "Descartado"), ("conservado", "Conservado")]
     carga = models.ForeignKey(CargaDatos, on_delete=models.PROTECT, related_name="observados_set")
@@ -171,6 +220,8 @@ class IndicadorZonaPeriodo(models.Model):
     monto_cartera = models.DecimalField(max_digits=16, decimal_places=2, default=0)
     creditos_atrasados = models.PositiveIntegerField(default=0)
     saldo_vencido = models.DecimalField(max_digits=16, decimal_places=2, default=0)
+    monto_par30 = models.DecimalField(max_digits=16, decimal_places=2, default=0)
+    par30_pct = models.DecimalField(max_digits=7, decimal_places=2, null=True, blank=True)
     tasa_morosidad = models.DecimalField(max_digits=7, decimal_places=2, null=True, blank=True)
     penetracion_pct = models.DecimalField(max_digits=7, decimal_places=2, null=True, blank=True)
     ultima_carga_at = models.DateTimeField(null=True, blank=True)

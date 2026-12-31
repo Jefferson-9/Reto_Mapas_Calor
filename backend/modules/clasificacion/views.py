@@ -22,12 +22,14 @@ class CategoriaSerializer(serializers.Serializer):
     prioridad = serializers.IntegerField()
     frecuencia_visita_dias = serializers.IntegerField(required=False, allow_null=True)
     descripcion = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
-    reglas = ReglaSerializer(many=True)
+    reglas = ReglaSerializer(many=True, required=False, default=list)
+    cuadrante = serializers.CharField(max_length=12, required=False, allow_null=True, default=None)
 
 
 class VersionSerializer(serializers.Serializer):
     nota = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
     categorias = CategoriaSerializer(many=True)
+    matriz = serializers.DictField(required=False, allow_null=True, default=None)
 
 
 def periodo_param(request):
@@ -57,7 +59,7 @@ class CriteriosView(APIView):
         ser = VersionSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         d = ser.validated_data
-        return created(servicio_clasificacion().crear_version(d["nota"], [dict(c) for c in d["categorias"]], request.user))
+        return created(servicio_clasificacion().crear_version(d["nota"], [dict(c) for c in d["categorias"]], request.user, d["matriz"]))
 
 
 class CriteriosValidarView(APIView):
@@ -67,7 +69,8 @@ class CriteriosValidarView(APIView):
     def post(self, request):
         ser = VersionSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
-        return ok(servicio_clasificacion().validar([dict(c) for c in ser.validated_data["categorias"]]))
+        d = ser.validated_data
+        return ok(servicio_clasificacion().validar([dict(c) for c in d["categorias"]], d["matriz"]))
 
 
 class RechazoSerializer(serializers.Serializer):

@@ -48,6 +48,13 @@ export const RESULTADOS_VISITA = [
   { valor: 'interes', etiqueta: 'Mostró interés' },
   { valor: 'sin_interes', etiqueta: 'Sin interés' },
 ]
+// Cumplimiento de la frecuencia de visita que define la categoría de la zona
+export const ESTADOS_FRECUENCIA = {
+  al_dia: { tono: 'verde', texto: 'Al día' },
+  atrasada: { tono: 'rojo', texto: 'Atrasada' },
+  sin_visitas: { tono: 'ambar', texto: 'Sin visitas' },
+}
+export const textoDias = (dias) => (dias == null ? 'Nunca visitada' : dias === 0 ? 'Hoy' : `Hace ${dias} ${dias === 1 ? 'día' : 'días'}`)
 export const etiquetaResultado = (v) => RESULTADOS_VISITA.find((r) => r.valor === v)?.etiqueta || '—'
 
 const OPERADORES = { '>': 'mayor que', '>=': 'mayor o igual que', '<': 'menor que', '<=': 'menor o igual que', '==': 'igual a', entre: 'entre' }

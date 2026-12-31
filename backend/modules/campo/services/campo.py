@@ -6,6 +6,7 @@ import uuid
 from core.exceptions import DomainError, FuncionDeshabilitada, NoEncontrado, SinPermiso
 from core.repositories.base import EventoAuditoria
 from core.utils.geo import validar_coordenadas
+from modules.campo.services.efectividad import CREDITO, cumplimiento, dias_desde, estado_frecuencia, resumir
 
 RESULTADOS = {"socio_captado", "credito_colocado", "pago_comprometido", "interes", "sin_interes"}
 ADVERTENCIA_CAUSALIDAD = ("Los cambios observados entre los períodos no demuestran por sí solos que se deban a las visitas: "
@@ -25,6 +26,12 @@ def _horas_cliente(datos):
     """Hora de creación en el dispositivo (registros sin conexión); la hora del servidor es la del propio evento de auditoría."""
     c = datos.get("client_created_at")
     return {"client_created_at": c.isoformat() if hasattr(c, "isoformat") else str(c)} if c else {}
+
+
+def _oportunidad(con_indices):
+    """Clave de orden: a igual categoría, primero la zona con más oportunidad (0 si la versión vigente no usa la matriz)."""
+    indices = (con_indices or {}).get("indices")
+    return -indices["oportunidad"] if indices and indices["oportunidad"] is not None else 0
 
 
 class ServicioCampo:
@@ -99,6 +106,9 @@ class ServicioCampo:
                 hojas |= jer.hojas_de(z)
         cats = self.clasificacion.categorias_de(periodo, hojas)
         inds = {i["zona_id"]: i for i in self.indicadores.leer([periodo], hojas)}
+        hoy = self.reloj().date()
+        con_visitas = self.parametros.valor("habilitar_registro_visitas")
+        ultimas = self.repo.ultimas_visitas(hojas, hoy) if con_visitas else {}
         items = []
         for zid in hojas:
             z = jer.por_id[zid]
@@ -107,17 +117,24 @@ class ServicioCampo:
             items.append({
                 "zona": {"id": zid, "codigo": z["codigo"], "nombre": z["nombre"], "centroide": z["centroide"]},
                 "categoria": {"id": cat["id"], "nombre": cat["nombre"], "color_hex": cat["color_hex"], "prioridad": cat["prioridad"]} if cat else None,
+                "indices": cat["indices"] if cat else None,
                 "frecuencia_visita_dias": cat["frecuencia_visita_dias"] if cat else None,
                 "indicadores": {k: (None if ind is None or ind[k] is None else str(ind[k])) for k in
                                 ("total_socios", "total_creditos", "monto_cartera", "creditos_atrasados", "tasa_morosidad", "penetracion_pct")} if ind else None,
                 "sin_datos": ind is None,
+                "visitas": self._atencion(ultimas.get(zid), hoy, cat) if con_visitas else None,
             })
-        items.sort(key=lambda i: (i["categoria"]["prioridad"] if i["categoria"] else 10**6,
+        items.sort(key=lambda i: (i["categoria"]["prioridad"] if i["categoria"] else 10**6, _oportunidad(i),
                                   -float(i["indicadores"]["tasa_morosidad"]) if i["indicadores"] and i["indicadores"]["tasa_morosidad"] else 0,
                                   i["zona"]["nombre"]))
         for n, i in enumerate(items, 1):
             i["orden"] = n
         return {"periodo": periodo, "items": items}
+
+    @staticmethod
+    def _atencion(ultima, referencia, cat):
+        dias = dias_desde(ultima, referencia)
+        return {"ultima_visita": ultima, "dias_sin_visita": dias, "estado_frecuencia": estado_frecuencia(dias, cat["frecuencia_visita_dias"] if cat else None)}
 
     def lista_de_oficial(self, oficial_id, periodo, actor):
         """RF-015.05: el jefe consulta la lista priorizada de cada oficial de su agencia."""
@@ -167,7 +184,7 @@ class ServicioCampo:
     def sugerir_orden(self, zona_ids, periodo):
         cats = self.clasificacion.categorias_de(periodo, zona_ids)
         inds = {i["zona_id"]: i for i in self.indicadores.leer([periodo], zona_ids)}
-        return sorted(zona_ids, key=lambda z: (cats[z]["prioridad"] if cats.get(z) else 10**6,
+        return sorted(zona_ids, key=lambda z: (cats[z]["prioridad"] if cats.get(z) else 10**6, _oportunidad(cats.get(z)),
                                                -float(inds[z]["tasa_morosidad"]) if z in inds and inds[z]["tasa_morosidad"] is not None else 0))
 
     def _validar_zonas_ruta(self, zona_ids, actor):
@@ -280,6 +297,9 @@ class ServicioCampo:
             errores.append({"campo": "fecha_visita", "mensaje": "La fecha de la visita no puede ser futura."})
         if realizada and datos.get("resultado") not in RESULTADOS:
             errores.append({"campo": "resultado", "mensaje": "Indique el resultado de la visita."})
+        monto = datos.get("monto_colocado") if realizada and datos.get("resultado") == CREDITO else None
+        if realizada and datos.get("resultado") == CREDITO and (monto is None or monto <= 0):
+            errores.append({"campo": "monto_colocado", "mensaje": "Indique el monto del crédito colocado, mayor que cero."})
         if not realizada and not (datos.get("motivo_no_realizada") or "").strip():
             errores.append({"campo": "motivo_no_realizada", "mensaje": "Indique el motivo por el que no se realizó."})
         if not datos.get("zona_id"):
@@ -298,10 +318,13 @@ class ServicioCampo:
                 "client_uuid": cu, "client_created_at": datos.get("client_created_at"), "zona_id": datos["zona_id"], "oficial_id": actor.id,
                 "ruta_id": ruta_id, "fecha_visita": datos["fecha_visita"], "realizada": realizada,
                 "resultado": datos.get("resultado", "") if realizada else "", "motivo_no_realizada": (datos.get("motivo_no_realizada") or "")[:300] if not realizada else "",
-                "observaciones": (datos.get("observaciones") or "")[:500],
+                "observaciones": (datos.get("observaciones") or "")[:500], "monto_colocado": monto,
             })
             self._auditar(actor, "visita_registrada" if realizada else "visita_no_realizada", f"Visita#{v['id']}",
-                          f"Visita en «{v['zona']}» ({'realizada' if realizada else 'no realizada'})", {"resultado": v["resultado"], "ruta_id": ruta_id, **_horas_cliente(datos)})
+                          f"Visita en «{v['zona']}» ({'realizada' if realizada else 'no realizada'})",
+                          {"resultado": v["resultado"], "monto_colocado": v["monto_colocado"], "ruta_id": ruta_id, **_horas_cliente(datos)})
+            if realizada:
+                self.clasificacion.recalcular_ultimo()  # la visita cambia la fortaleza de la zona
         return v, True
 
     def visitas(self, actor, filtros, cursor, tamano):
@@ -330,7 +353,56 @@ class ServicioCampo:
         return {"desde": desde, "hasta": hasta, "previstas": total, "realizadas": realizadas,
                 "porcentaje": round(realizadas / total * 100, 2) if total else None, "pendientes": pendientes,
                 "visitas_registradas": len(data["visitas"]),
-                "no_realizadas": sum(1 for v in data["visitas"] if not v["realizada"])}
+                "no_realizadas": sum(1 for v in data["visitas"] if not v["realizada"]),
+                "resultados": resumir(data["visitas"]), "rutas": self._por_ruta(data), **self._por_zona(oficiales, data["visitas"], hasta)}
+
+    @staticmethod
+    def _por_ruta(data):
+        """Efectividad y monto colocado de cada ruta prevista o visitada en el rango."""
+        rutas, zonas = {}, {}
+        for p in data["previstas"]:
+            rutas[p["ruta_id"]] = {"ruta_id": p["ruta_id"], "ruta": p["ruta"], "oficial": p["oficial"], "fecha": p["fecha_prevista"]}
+            zonas.setdefault(p["ruta_id"], set()).add(p["zona_id"])
+        visitas = {}
+        for v in data["visitas"]:
+            if v["ruta_id"]:
+                visitas.setdefault(v["ruta_id"], []).append(v)
+                r = rutas.setdefault(v["ruta_id"], {"ruta_id": v["ruta_id"], "ruta": v["ruta__nombre"], "oficial": v["oficial__nombre_completo"], "fecha": v["fecha_visita"]})
+                if v["ruta_id"] not in zonas:  # ruta prevista fuera del rango: se toma su primera visita
+                    r["fecha"] = min(r["fecha"], v["fecha_visita"])
+        out = []
+        for rid, r in rutas.items():
+            propias = visitas.get(rid, [])
+            hechas = {v["zona_id"] for v in propias if v["realizada"]}
+            previstas = zonas.get(rid)
+            out.append({**r, "zonas_previstas": len(previstas) if previstas else None,
+                        "zonas_visitadas": len(hechas & previstas) if previstas else len(hechas), **resumir(propias)})
+        return sorted(out, key=lambda r: (r["fecha"], r["ruta_id"]), reverse=True)
+
+    def _por_zona(self, oficiales, visitas, hasta):
+        """Efectividad del rango y frecuencia de atención de cada zona asignada o visitada, con la más desatendida primero."""
+        zonas = {}
+        for a in self.repo.asignaciones(oficiales):
+            zonas.setdefault(a["zona_id"], {"zona": a["zona"], "oficiales": set()})["oficiales"].add(a["oficial"])
+        propias = {}
+        for v in visitas:
+            propias.setdefault(v["zona_id"], []).append(v)
+            zonas.setdefault(v["zona_id"], {"zona": v["zona__nombre"], "oficiales": {v["oficial__nombre_completo"]}})
+        referencia = min(hasta, self.reloj().date())
+        periodos = self.indicadores.periodos()
+        # La categoría (y su frecuencia) es la del último período con datos hasta la fecha final
+        periodo = max((p for p in periodos if p <= hasta.strftime("%Y-%m")), default=periodos[0] if periodos else None)
+        cats = self.clasificacion.categorias_de(periodo, list(zonas)) if periodo else {}
+        ultimas = self.repo.ultimas_visitas(zonas, referencia)
+        items = []
+        for zid, z in zonas.items():
+            cat = cats.get(zid)
+            items.append({"zona_id": zid, "zona": z["zona"], "oficial": ", ".join(sorted(z["oficiales"])),
+                          "categoria": {"nombre": cat["nombre"], "color_hex": cat["color_hex"]} if cat else None,
+                          "frecuencia_visita_dias": cat["frecuencia_visita_dias"] if cat else None,
+                          **self._atencion(ultimas.get(zid), referencia, cat), **resumir(propias.get(zid, []))})
+        items.sort(key=lambda i: (i["dias_sin_visita"] is not None, -(i["dias_sin_visita"] or 0), i["zona"]))
+        return {"zonas": items, "frecuencia": cumplimiento([i["estado_frecuencia"] for i in items]), "periodo_categorias": periodo}
 
     def antes_despues(self, zona_id, periodo_antes, periodo_despues, ambito):
         """RF-018.04/05: indicadores de la zona antes y después, con advertencia obligatoria de no causalidad."""

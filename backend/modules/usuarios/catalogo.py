@@ -1,4 +1,4 @@
-"""Catálogo de 22 permisos y matriz inicial roles × permisos (sección 7.2).
+"""Catálogo de 24 permisos y matriz inicial roles × permisos (sección 7.2).
 
 Matriz por defecto, editable por seed/configuración y pendiente de validación con la cooperativa.
 """
@@ -11,6 +11,8 @@ PERMISOS = [
     ("clasificacion.ver", "Consultar clasificación de zonas", "Consulta y análisis"),
     ("reportes.generar", "Generar y descargar reportes", "Consulta y análisis"),
     ("potencial.ver", "Consultar potencial de captación", "Consulta y análisis"),
+    ("kpi.ver", "Consultar los KPI estratégicos", "Consulta y análisis"),
+    ("kpi.gestionar", "Registrar valores y metas de los KPI", "Consulta y análisis"),
     ("criterios.definir", "Definir versiones de criterios", "Criterios"),
     ("criterios.aprobar", "Aprobar o rechazar criterios", "Criterios"),
     ("zonas.asignar", "Asignar zonas a oficiales", "Trabajo de campo"),
@@ -32,14 +34,14 @@ _TODOS_CONSULTA = ["panel.ver", "mapa.ver", "indicadores.ver", "clasificacion.ve
 
 MATRIZ = {
     "admin": _TODOS_CONSULTA
-    + ["comparar.ver", "reportes.generar", "potencial.ver", "datos.cargar", "datos.validar", "limites.gestionar",
+    + ["comparar.ver", "kpi.ver", "kpi.gestionar", "reportes.generar", "potencial.ver", "datos.cargar", "datos.validar", "limites.gestionar",
        "historial.ver", "usuarios.gestionar", "analisis.ejecutar", "config.gestionar"],
-    "gerencia": _TODOS_CONSULTA + ["comparar.ver", "seguimiento.ver", "reportes.generar", "potencial.ver"],
+    "gerencia": _TODOS_CONSULTA + ["comparar.ver", "kpi.ver", "kpi.gestionar", "seguimiento.ver", "reportes.generar", "potencial.ver"],
     "jefe_agencia": _TODOS_CONSULTA
     + ["comparar.ver", "zonas.asignar", "seguimiento.ver", "prospectos.registrar", "reportes.generar", "potencial.ver"],
     "oficial": _TODOS_CONSULTA + ["zonas.propias", "rutas.gestionar", "visitas.registrar", "prospectos.registrar"],
-    "supervisor": _TODOS_CONSULTA + ["comparar.ver", "seguimiento.ver", "reportes.generar"],
-    "metodologia": _TODOS_CONSULTA + ["comparar.ver", "criterios.definir", "criterios.aprobar", "reportes.generar", "potencial.ver"],
+    "supervisor": _TODOS_CONSULTA + ["comparar.ver", "kpi.ver", "seguimiento.ver", "reportes.generar"],
+    "metodologia": _TODOS_CONSULTA + ["comparar.ver", "kpi.ver", "criterios.definir", "criterios.aprobar", "reportes.generar", "potencial.ver"],
 }
 
 ROLES = {

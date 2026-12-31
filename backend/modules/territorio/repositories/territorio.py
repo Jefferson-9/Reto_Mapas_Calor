@@ -36,9 +36,6 @@ class ITerritorioRepository(ABC):
     def crear_ubicaciones(self, items) -> list: ...
 
     @abstractmethod
-    def actualizar_ubicacion(self, ubicacion_id, lat, lng, direccion, zona_id) -> None: ...
-
-    @abstractmethod
     def upsert_zona(self, datos) -> tuple[int, bool]: ...
 
     @abstractmethod
@@ -56,7 +53,7 @@ def _zona_dto(z):
         "id": z.id, "codigo": z.codigo, "nombre": z.nombre, "tipo_zona": z.tipo_zona, "nivel": Zona.NIVEL[z.tipo_zona],
         "zona_superior_id": z.zona_superior_id, "agencia_id": z.agencia_id,
         "centroide": [z.centroide.x, z.centroide.y] if z.centroide else None,
-        "hogares_estimados": z.hogares_estimados, "fuente_oficial": z.fuente_oficial, "vigente": z.vigente,
+        "hogares_estimados": z.hogares_estimados, "negocios_estimados": z.negocios_estimados, "fuente_oficial": z.fuente_oficial, "vigente": z.vigente,
     }
 
 
@@ -141,11 +138,6 @@ class PostgresTerritorioRepository(ITerritorioRepository):
         ]
         return [o.id for o in Ubicacion.objects.bulk_create(objs, batch_size=500)]
 
-    def actualizar_ubicacion(self, ubicacion_id, lat, lng, direccion, zona_id):
-        Ubicacion.objects.filter(id=ubicacion_id).update(
-            punto=Point(float(lng), float(lat), srid=4326), latitud=lat, longitud=lng, direccion=(direccion or "")[:200], zona_id=zona_id
-        )
-
     def upsert_zona(self, datos):
         geom = GEOSGeometry(json.dumps(datos["geometria"]), srid=4326)
         if geom.geom_type == "Polygon":
@@ -156,6 +148,7 @@ class PostgresTerritorioRepository(ITerritorioRepository):
         defaults = {
             "nombre": datos["nombre"], "tipo_zona": datos["tipo_zona"], "zona_superior_id": superior_id, "poligono": geom,
             "centroide": geom.point_on_surface, "hogares_estimados": datos.get("hogares_estimados"),
+            "negocios_estimados": datos.get("negocios_estimados"),
             "fuente_oficial": datos.get("fuente_oficial", "")[:200], "vigente": True,
         }
         if datos.get("agencia_codigo"):
