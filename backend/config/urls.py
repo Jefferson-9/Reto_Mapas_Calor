@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
@@ -15,8 +16,11 @@ api_v1 = [
     path("", include("modules.auditoria.urls")),
     path("", include("modules.analitica.urls")),
     path("", include("modules.reportes.urls")),
-    path("schema/", SpectacularAPIView.as_view(), name="schema"),
-    path("docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
 ]
+if settings.DEBUG:  # la descripción completa de la API no se publica fuera de desarrollo
+    api_v1 += [
+        path("schema/", SpectacularAPIView.as_view(), name="schema"),
+        path("docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
+    ]
 
 urlpatterns = [path("api/v1/", include(api_v1))]

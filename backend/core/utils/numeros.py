@@ -3,6 +3,11 @@ from decimal import ROUND_HALF_UP, Decimal
 DOS = Decimal("0.01")
 
 
+def entero(texto):
+    """Entero de un parámetro de la URL; None si falta o no es un número."""
+    return int(texto) if texto and str(texto).isdecimal() else None
+
+
 def redondear(valor, q=DOS):
     if valor is None:
         return None

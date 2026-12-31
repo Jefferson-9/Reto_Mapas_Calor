@@ -8,6 +8,7 @@ import datetime
 import decimal
 import json
 
+from django.core.exceptions import ValidationError
 from django.db.models import Q
 
 from core.exceptions import DomainError
@@ -26,6 +27,17 @@ def encode_cursor(values):
     return base64.urlsafe_b64encode(raw).decode().rstrip("=")
 
 
+def _cursor_invalido():
+    return DomainError("CURSOR_INVALIDO", "El cursor de paginación no es válido.")
+
+
+def tamano_pagina(valor):
+    try:
+        return max(1, min(int(valor or 15), 100))
+    except (TypeError, ValueError):
+        raise DomainError("VALIDACION", "El tamaño de página debe ser un número.") from None
+
+
 def decode_cursor(cursor, n):
     try:
         pad = "=" * (-len(cursor) % 4)
@@ -34,7 +46,7 @@ def decode_cursor(cursor, n):
             raise ValueError
         return values
     except (ValueError, TypeError, json.JSONDecodeError):
-        raise DomainError("CURSOR_INVALIDO", "El cursor de paginación no es válido.") from None
+        raise _cursor_invalido() from None
 
 
 def _keyset_filter(ordering, values):
@@ -50,13 +62,16 @@ def _keyset_filter(ordering, values):
 
 def cursor_page(qs, ordering, cursor, size, to_dto):
     """Devuelve {items, next_cursor, has_more, total_count}. total_count solo en la primera página."""
-    size = max(1, min(int(size or 15), 100))
+    size = tamano_pagina(size)
     if ordering[-1].lstrip("-") != "id":
         ordering = [*ordering, "-id" if ordering[0].startswith("-") else "id"]
     total = qs.count() if not cursor else None
     page_qs = qs.order_by(*ordering)
     if cursor:
-        page_qs = page_qs.filter(_keyset_filter(ordering, decode_cursor(cursor, len(ordering))))
+        try:
+            page_qs = page_qs.filter(_keyset_filter(ordering, decode_cursor(cursor, len(ordering))))
+        except (TypeError, ValueError, ValidationError):  # valores de otro tipo que los de las columnas
+            raise _cursor_invalido() from None
     rows = list(page_qs[: size + 1])
     has_more = len(rows) > size
     rows = rows[:size]

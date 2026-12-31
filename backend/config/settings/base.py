@@ -118,6 +118,8 @@ REST_FRAMEWORK = {
         "sincronizacion": "240/hour",
     },
     "UNAUTHENTICATED_USER": None,
+    # Un solo proxy delante (Vite o Nginx): de X-Forwarded-For solo vale la última dirección
+    "NUM_PROXIES": 1,
 }
 
 SIMPLE_JWT = {

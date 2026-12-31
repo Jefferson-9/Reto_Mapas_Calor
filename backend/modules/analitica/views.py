@@ -10,11 +10,8 @@ from core.responses import ok
 from core.security.permissions import requiere
 from core.security.scope import ambito_de
 from core.utils.geo import validar_bbox
+from core.utils.numeros import entero
 from modules.analitica.services.calculos import INDICADORES_ZONA
-
-
-def _int(v):
-    return int(v) if v and str(v).isdigit() else None
 
 
 class PeriodosView(APIView):
@@ -31,7 +28,7 @@ class PanelView(APIView):
         nivel = request.query_params.get("nivel", "barrio")
         if nivel not in ("barrio", "parroquia"):
             nivel = "barrio"
-        return ok(servicio_consultas().resumen(ambito_de(request.user), request.query_params.get("periodo"), nivel, _int(request.query_params.get("zona"))))
+        return ok(servicio_consultas().resumen(ambito_de(request.user), request.query_params.get("periodo"), nivel, entero(request.query_params.get("zona"))))
 
 
 class IndicadoresView(APIView):
@@ -50,7 +47,7 @@ class IndicadoresView(APIView):
             except InvalidOperation:
                 raise DomainError("VALIDACION", "Valor mínimo no numérico.") from None
         return ok(servicio_consultas().indicadores_por_zona(
-            ambito_de(request.user), q.get("periodo"), q.get("nivel", "barrio"), _int(q.get("padre")), orden, q.get("desc") == "1", filtro,
+            ambito_de(request.user), q.get("periodo"), q.get("nivel", "barrio"), entero(q.get("padre")), orden, q.get("desc") == "1", filtro,
             q.get("cursor"), q.get("page_size") or servicio_parametros().valor("tamano_pagina"),
         ))
 
@@ -70,7 +67,7 @@ class KPIView(APIView):
     @extend_schema(tags=["analitica"], responses={200: dict})
     def get(self, request):
         q = request.query_params
-        return ok(servicio_kpi().tablero(ambito_de(request.user), q.get("periodo"), _int(q.get("comparar", "12"))))
+        return ok(servicio_kpi().tablero(ambito_de(request.user), q.get("periodo"), entero(q.get("comparar", "12"))))
 
 
 class MetaKPISerializer(serializers.Serializer):
@@ -105,7 +102,7 @@ class MapaZonasView(APIView):
     def get(self, request):
         q = request.query_params
         detalle = q.get("detalle", "media")
-        return ok(servicio_consultas().mapa_zonas(ambito_de(request.user), q.get("periodo"), q.get("nivel", "barrio"), _int(q.get("padre")),
+        return ok(servicio_consultas().mapa_zonas(ambito_de(request.user), q.get("periodo"), q.get("nivel", "barrio"), entero(q.get("padre")),
                                                   q.get("variable", "total_socios"), q.get("periodo_comparar"), detalle))
 
 
@@ -132,7 +129,7 @@ class CompararView(APIView):
     @extend_schema(tags=["analitica"], responses={200: dict})
     def get(self, request):
         q = request.query_params
-        zonas = [int(z) for z in q.get("zonas", "").split(",") if z.strip().isdigit()]
+        zonas = [int(z) for z in q.get("zonas", "").split(",") if z.strip().isdecimal()]
         periodos = [p.strip() for p in q.get("periodos", "").split(",") if p.strip()]
         indicadores = [i.strip() for i in q.get("indicadores", "").split(",") if i.strip()]
         return ok(servicio_consultas().comparar(ambito_de(request.user), zonas, periodos, indicadores))

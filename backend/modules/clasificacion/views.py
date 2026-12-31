@@ -7,6 +7,7 @@ from core.exceptions import DomainError
 from core.responses import created, ok
 from core.security.permissions import requiere
 from core.security.scope import ambito_de
+from core.utils.numeros import entero
 from core.utils.periodos import es_periodo
 
 
@@ -97,9 +98,7 @@ class ClasificacionView(APIView):
 
     @extend_schema(tags=["clasificacion"], responses={200: dict})
     def get(self, request):
-        cat = request.query_params.get("categoria")
-        return ok(servicio_clasificacion().clasificacion(periodo_param(request), ambito_de(request.user),
-                                                         int(cat) if cat and cat.isdigit() else None))
+        return ok(servicio_clasificacion().clasificacion(periodo_param(request), ambito_de(request.user), entero(request.query_params.get("categoria"))))
 
 
 class ExplicacionView(APIView):

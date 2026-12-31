@@ -3,6 +3,7 @@
 import logging
 
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import Http404
 from rest_framework import exceptions as drf_exc
 from rest_framework.response import Response
@@ -67,6 +68,8 @@ def envelope_exception_handler(exc, context):
         exc = drf_exc.NotFound()
     elif isinstance(exc, DjangoPermissionDenied):
         exc = drf_exc.PermissionDenied()
+    elif isinstance(exc, DjangoValidationError):  # filtro de la URL con un valor imposible (p. ej., una fecha)
+        exc = drf_exc.ValidationError(exc.messages)
 
     if isinstance(exc, drf_exc.ValidationError):
         details = _flatten_validation(exc.detail)
