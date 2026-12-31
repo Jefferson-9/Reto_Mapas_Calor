@@ -79,6 +79,7 @@ class TestRutasYVisitas:
         ParametroSistema.objects.update(habilitar_registro_visitas=True)
         cli, z = api("oficial"), asignado["zonas"]
         ruta = cli.post("/api/v1/rutas/", {"nombre": "R", "fecha_prevista": "2026-11-10", "zona_ids": [z["B1"].id]}, format="json").json()["data"]
+        api("jefe").post(f"/api/v1/rutas/{ruta['id']}/decision/", {"decision": "aprobar", "version": 1}, format="json")
         r = cli.post("/api/v1/visitas/", {"zona_id": z["B1"].id, "realizada": True}, format="json")
         assert r.status_code == 400 and {"fecha_visita", "resultado"} <= {d["campo"] for d in r.json()["error"]["details"]}
         r = cli.post("/api/v1/visitas/", {"zona_id": z["B1"].id, "realizada": False, "fecha_visita": "2026-11-10"}, format="json")

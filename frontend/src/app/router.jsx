@@ -16,6 +16,7 @@ const Criterios = p(() => import('../pages/Criterios'))
 const Prospectos = p(() => import('../pages/Prospectos'))
 const Asignaciones = p(() => import('../pages/Asignaciones'))
 const MisZonas = p(() => import('../pages/MisZonas'))
+const AprobarRutas = p(() => import('../pages/AprobarRutas'))
 const Rutas = p(() => import('../pages/Rutas'))
 const Visitas = p(() => import('../pages/Visitas'))
 const Seguimiento = p(() => import('../pages/Seguimiento'))
@@ -58,6 +59,7 @@ export const rutas = [
       r('/asignaciones', Asignaciones, ['zonas.asignar']),
       r('/mis-zonas', MisZonas, ['zonas.propias']),
       r('/rutas', Rutas, ['rutas.gestionar']),
+      r('/aprobar-rutas', AprobarRutas, ['rutas.aprobar']),
       r('/visitas', Visitas, ['visitas.registrar'], 'habilitar_registro_visitas'),
       r('/seguimiento', Seguimiento, ['seguimiento.ver'], 'habilitar_registro_visitas'),
       r('/reportes', Reportes, ['reportes.generar']),

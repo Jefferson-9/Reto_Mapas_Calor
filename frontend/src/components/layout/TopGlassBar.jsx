@@ -59,11 +59,22 @@ function Notificaciones() {
           return n ? [{ texto: `${n} versión(es) de criterios pendientes de aprobación`, to: '/criterios' }] : []
         }),
       )
+    if (puede('rutas.aprobar'))
+      tareas.push(
+        api.get('/rutas/revision/', { signal: ctrl.signal }).then((r) => (r.items.length ? [{ texto: `${r.items.length} ruta(s) de visita por aprobar`, to: '/aprobar-rutas' }] : [])),
+      )
+    if (puede('rutas.gestionar'))
+      tareas.push(
+        api.get('/rutas/', { signal: ctrl.signal }).then((r) => {
+          const n = r.items.filter((x) => x.estado === 'devuelta').length
+          return n ? [{ texto: `${n} ruta(s) devuelta(s) por corregir`, to: '/rutas' }] : []
+        }),
+      )
     Promise.allSettled(tareas).then((rs) => {
       if (!ctrl.signal.aborted) setAvisos(rs.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])))
     })
     return () => ctrl.abort()
-  }, [puede])
+  }, [puede, abierto]) // al abrir el panel se vuelven a consultar
   return (
     <>
       <span ref={ancla} className="relative">

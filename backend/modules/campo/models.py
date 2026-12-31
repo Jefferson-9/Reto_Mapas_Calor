@@ -38,12 +38,20 @@ class PosibleSocio(models.Model):
 
 
 class RutaVisita(models.Model):
+    """La crea el oficial y rige cuando la aprueba su jefe de agencia; al editarla vuelve a revisión."""
+
+    ESTADOS = [("pendiente", "Pendiente de aprobación"), ("aprobada", "Aprobada"), ("devuelta", "Devuelta")]
     client_uuid = models.UUIDField(unique=True, null=True, blank=True)
     client_created_at = models.DateTimeField(null=True, blank=True)
     nombre = models.CharField(max_length=120)
     oficial = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="rutas")
     fecha_prevista = models.DateField()
     activa = models.BooleanField(default=True)
+    estado = models.CharField(max_length=10, choices=ESTADOS, default="pendiente")
+    motivo_devolucion = models.CharField(max_length=300, blank=True, default="")
+    revisada_por = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    revisada_en = models.DateTimeField(null=True, blank=True)
+    version = models.PositiveIntegerField(default=1)  # sube en cada edición: evita aprobar un contenido distinto al revisado
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

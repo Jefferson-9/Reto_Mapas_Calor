@@ -32,7 +32,7 @@ Hoy los jefes de agencia y oficiales de crédito reúnen varios archivos de Exce
 | PF-02 Carga, calidad y trazabilidad | Carga de socios, créditos, pagos, ahorros y depósitos a plazo (DPF) en CSV o Excel (.xlsx) por pasos (previsualización → mapeo de columnas por alias → confirmación transaccional), esquemas de carga editables y versionados, bandeja de depuración (corregir/descartar/conservar), límites geográficos GeoJSON con vista previa, historial inmutable encadenado por hash con verificación. |
 | PF-03 Visualización | Mapa MapLibre (coropleta, calor, socios y posibles socios por `bbox`), leyenda alineada, detalle de zona, tabla de indicadores ordenable y filtrable (incluye PAR 30, brecha de penetración, cuota de mercado y potencial de colocación), comparación temporal con tendencias. **Captaciones y vinculación** por agencia y provincia. **KPI y metas** de la cooperativa (3.1 a 3.9). |
 | PF-04 Clasificación | Editor de versiones de criterios con validación de contradicciones, aprobación con una sola versión vigente, recálculo y explicación por zona. **Matriz de 4 cuadrantes** (oportunidad / fortaleza) con pesos y cortes editables, en el mapa y en la clasificación. |
-| PF-05 Visitas | Asignación de zonas, lista priorizada del oficial, posibles socios con validación espacial e idempotencia, rutas en mapa y listado; **visitas y seguimiento condicionados** (apagados por defecto), con conversión, monto colocado, días sin visita y cumplimiento de la frecuencia. |
+| PF-05 Visitas | Asignación de zonas, lista priorizada del oficial, posibles socios con validación espacial e idempotencia, rutas en mapa y listado con **aprobación del jefe de agencia**; **visitas y seguimiento condicionados** (apagados por defecto), con conversión, monto colocado, días sin visita y cumplimiento de la frecuencia. |
 | PF-06 Reportes | CSV y PDF reales por tipo, nivel y período, con metadatos, solo el ámbito del usuario y bloqueo de reportes vacíos. |
 | PF-07 Predictivo | Puntaje ponderado transparente de potencial de captación, pesos versionados, etiqueta «Estimación no confirmada»; **condicionado** (apagado por defecto). |
 
@@ -44,6 +44,7 @@ Se agregaron tras la primera reunión con la cooperativa, con los archivos y for
 | Captaciones (ahorros + DPF) y productos por socio | *Captaciones* | Archivos de la cooperativa; falta sumar el crédito |
 | PAR 30, penetración, cuota de mercado, potencial de colocación | *Indicadores*, *Mapa y calor* | Socios, créditos y pagos (**DEMO** hasta recibir los reales) |
 | Efectividad de las visitas y frecuencia | *Seguimiento*, *Mis zonas* | Visitas registradas (**DEMO** en el seed) |
+| Aprobación del rutero | *Aprobación de rutas*, *Rutas de visita* | Rutas que crean los oficiales |
 | Matriz de 4 cuadrantes | *Mapa y calor*, *Clasificación*, *Criterios* | Los anteriores, con pesos y cortes **DEMO** |
 | KPI 3.1 a 3.9 y metas 2027-2029 | *KPI y metas* | Tres calculados y seis de registro manual |
 
@@ -121,7 +122,7 @@ Matriz **por defecto, a validar con la cooperativa** (editable en *Usuarios y ro
 | kpi.ver | ✓ | ✓ | – | – | ✓ | ✓ |
 | kpi.gestionar | ✓ | ✓ | – | – | – | – |
 | criterios.definir / aprobar | – | – | – | – | – | ✓ |
-| zonas.asignar | – | – | ✓ | – | – | – |
+| zonas.asignar, rutas.aprobar | – | – | ✓ | – | – | – |
 | zonas.propias, rutas.gestionar, visitas.registrar | – | – | – | ✓ | – | – |
 | seguimiento.ver | – | ✓ | ✓ | – | ✓ | – |
 | prospectos.registrar | – | – | ✓ | ✓ | – | – |
@@ -140,6 +141,7 @@ Se muestran en la interfaz con la etiqueta «Definición operativa provisional»
 - **Captaciones y vinculación** (*Captaciones*, `modules/analitica/services/captaciones.py`), por corte: **captaciones** = saldo de ahorros + monto de los DPF no cancelados; **productos por socio** = productos distintos (ahorros, DPF) / socios identificados, sin importar en qué agencia los tenga; **vinculados** = socios con ambos / socios identificados. Si falta uno de los dos archivos del corte, la vinculación queda «Sin datos». El DPF no trae provincia: se usa la de las cuentas de ahorro del mismo socio. Las cuentas sin número de socio suman al saldo, pero no a la vinculación. Estos archivos no traen barrio: jefes de agencia y oficiales ven los de su agencia. El crédito aún no cuenta como producto, porque los créditos cargados no comparten el número de socio.
 - **KPI y metas** (*KPI y metas*, `modules/analitica/services/kpi.py`): los nueve KPI del cliente (3.1 a 3.9), siempre de toda la cooperativa. **Se calculan** 3.1 crecimiento de cartera, 3.4 PAR 30 y 3.6 crecimiento de captaciones (exige ahorros y DPF en los dos cortes); el crecimiento compara con el mismo mes del año anterior o, como referencia sin meta, con tres meses atrás. **Se registran a mano** 3.2, 3.3, 3.5, 3.7, 3.8 y 3.9, porque los archivos no traen esos datos. Un valor registrado manda sobre el calculado; valores y metas se auditan. Una meta trimestral o anual solo aparece como «No cumple» al cerrar su trimestre o año. El cliente solo entregó metas para 3.8 (35 %, 40 % y 45 %) y 3.9 (9,5); las demás están **por definir**. La cartera usa el monto otorgado y el estado actual de cada crédito: los créditos ya cancelados no figuran en los meses anteriores, lo que puede exagerar el crecimiento.
 - **Potencial:** puntaje = Σ(peso × variable normalizada mín-máx) / Σ(pesos); variables: penetración baja, hogares, crecimiento de socios, posibles socios, morosidad baja; bandas alto ≥ 0,66, medio ≥ 0,33. No es un modelo de aprendizaje automático. Pesos del seed: **DEMO**.
+- **Aprobación del rutero** (*Aprobación de rutas*): toda ruta nace **por aprobar**; el jefe de agencia del oficial la **aprueba** o la **devuelve** con un motivo. Si el oficial la edita, vuelve a revisión. Solo las aprobadas cuentan como previstas en *Seguimiento* y admiten visitas vinculadas. Nadie decide sobre su propia ruta, y si esta cambió mientras se revisaba, la decisión se rechaza (409). Las rutas anteriores a este cambio quedaron aprobadas.
 - **Efectividad de visitas** (*Seguimiento*, sobre visitas realizadas en el rango): **conversión** = visitas con socio captado o crédito colocado / realizadas; **éxito por visita** = créditos colocados / realizadas; **monto colocado** = suma del monto que el oficial registra (obligatorio si el resultado es «Crédito colocado»), por zona y por ruta. **Días sin visita** cuenta desde la última visita realizada a la zona, aunque sea anterior al rango o de otro oficial. **Frecuencia cumplida** = zonas visitadas dentro del plazo de su categoría / zonas con plazo definido; una zona nunca visitada no cumple. Las visitas del seed son **DEMO** y se ven al encender el interruptor.
 - **Esquemas de carga** (*Datos → Esquemas de carga*): cada tipo tiene campos núcleo (no se eliminan) y alias; el administrador puede agregar campos opcionales (texto, número, entero, fecha, booleano, sensible) sin tocar código. Se guardan en `atributos`, se muestran en detalle y **no participan en KPIs ni clasificación**. En la previsualización de una carga se pueden asignar columnas a mano y guardarlas como alias.
 - **Ubicación válida:** coordenadas en rango, dentro de Ecuador, al menos 4 decimales y dentro de una zona vigente; si no, el registro queda observado y excluido de mapas e indicadores.
@@ -191,7 +193,6 @@ Todo lo que carga `seed_coac` es **sintético**: 24 barrios de Loja y Catamayo c
   - Ahorros y DPF de otro corte (octubre de 2025 para el crecimiento anual).
   - Metas de los KPI 3.1 a 3.7 y escala del NPS (la meta entregada es 9,5; el NPS estándar va de −100 a 100).
   - Provisiones, cartera total de la zona de influencia y jefatura de hogar, o los valores ya calculados para registrarlos a mano.
-- Aprobación del rutero por el jefe de agencia: pedida por la cooperativa, **no implementada**.
 - Identidad visual del manual de marca (colores, Montserrat y logo oficial): pendiente, en una rama aparte.
 - Validar fórmulas de indicadores, umbrales de clasificación, pesos y cortes de la matriz, pesos del potencial, matriz de permisos, resultados de visita y frecuencias de visita.
 - Límites geográficos oficiales (GAD/INEC) con fuente y licencia.
@@ -360,7 +361,7 @@ La plataforma maneja datos financieros y personales de socios. Principios: míni
 - No hay usuarios, contraseñas ni claves en el código. Las contraseñas demo provienen de `SEED_DEMO_PASSWORD` o se generan aleatoriamente y se muestran una vez.
 
 ### Autorización
-- Matriz roles × 24 permisos **por defecto** (sección 7.2 del encargo), editable por el administrador y **pendiente de validación con la cooperativa**.
+- Matriz roles × 25 permisos **por defecto** (sección 7.2 del encargo), editable por el administrador y **pendiente de validación con la cooperativa**.
 - **Ámbito**: `Usuario.agencia` (NULL = toda la cooperativa); los oficiales (`zonas.propias`) quedan limitados a sus zonas asignadas. El filtrado se hace **en la consulta del servidor** (zonas hoja del ámbito), no después.
 - **Marcadores individuales** (socios/prospectos puntuales): solo `admin`, `jefe_agencia` y `oficial`, dentro de su ámbito; los demás roles ven agregados. Los puntos de socios solo llevan identificador y zona (sin nombre ni cédula), con `bbox` validado y límite máximo.
 - Identificadores directos protegidos contra **IDOR** (zonas, rutas, asignaciones, comparaciones): fuera del ámbito se responde 404. Pruebas de acceso horizontal y vertical en `modules/*/tests`.
@@ -419,19 +420,19 @@ Apagado por defecto (`habilitar_modo_offline`). Cuando se enciende:
 
 | Suite | Comando | Resultado real |
 |---|---|---|
-| Backend (pytest + pytest-django, PostgreSQL/PostGIS real) | `docker compose exec backend pytest` | **187 pruebas, 187 en verde** (14 del modo sin conexión) |
+| Backend (pytest + pytest-django, PostgreSQL/PostGIS real) | `docker compose exec backend pytest` | **194 pruebas, 194 en verde** (14 del modo sin conexión) |
 | Lint backend (ruff: E, F, W, B, I) | `docker compose exec backend ruff check .` | Sin errores |
 | Esquema OpenAPI | `docker compose exec backend python manage.py spectacular --validate --file /tmp/schema.yml` | 0 errores (88 avisos de tipado: vistas que responden `dict`) |
 | Dependencias Python | `docker compose exec backend pip-audit -r requirements/base.txt` | Sin vulnerabilidades conocidas (19-nov-2026) |
-| Frontend unitarias (Vitest + Testing Library, jsdom) | `docker compose exec frontend npx vitest run` | **41 pruebas, 41 en verde** (15 de la cola sin conexión) |
+| Frontend unitarias (Vitest + Testing Library, jsdom) | `docker compose exec frontend npx vitest run` | **45 pruebas, 45 en verde** (15 de la cola sin conexión) |
 | Lint frontend (ESLint 10 + react-hooks 7) | `docker compose exec frontend npm run lint` | 0 errores, 0 avisos |
-| Build de producción | `docker compose exec frontend npm run build` | Compila sin errores (aviso de tamaño del *chunk* de MapLibre, que solo carga en rutas con mapa); `vite-plugin-pwa` 2.0 genera `sw.js` con 100 archivos estáticos precargados (≈6,4 MB) y ninguna ruta de `/api` |
+| Build de producción | `docker compose exec frontend npm run build` | Compila sin errores (aviso de tamaño del *chunk* de MapLibre, que solo carga en rutas con mapa); `vite-plugin-pwa` 2.0 genera `sw.js` con 103 archivos estáticos precargados (≈6,4 MB) y ninguna ruta de `/api` |
 | Dependencias npm de ejecución | `docker compose exec frontend npm audit --omit=dev` | 0 vulnerabilidades el 19-nov-2026 (`npm audit` completo: 4 moderadas de compilación vía `workbox-build`; ver sección «Seguridad y privacidad») |
 | E2E (Playwright 1.65, Chromium headless en contenedor) | `docker compose --profile e2e run --rm e2e` | 33 de 33 en verde el 19-nov-2026; pendiente de repetir (ver sección E2E) |
 | Seed idempotente | `docker compose exec backend python manage.py seed_coac` (dos veces) | Mismos conteos tras la segunda ejecución; «Nuevos: nada» |
 | Integridad del historial | `docker compose exec backend python manage.py verify_audit_chain` | «Cadena íntegra» |
 
-### Backend (187)
+### Backend (194)
 Ubicación: `backend/tests/` y `backend/modules/*/tests/`. Base de pruebas PostGIS creada por Django; configuración `config.settings.testing` (forzada con `--ds` porque el contenedor define `DJANGO_SETTINGS_MODULE=development`).
 
 - **Arquitectura** (`tests/test_arquitectura.py`): ningún servicio importa `django.db`, `rest_framework`, `django.http` ni modelos; dependencias entre módulos según la sección 4.2; `core` no depende de módulos.
@@ -445,12 +446,12 @@ Ubicación: `backend/tests/` y `backend/modules/*/tests/`. Base de pruebas PostG
 - **Captaciones** (`test_captaciones.py`): totales sin DPF cancelados, vinculación, agrupación por agencia y provincia, ámbito y archivo faltante como «Sin datos».
 - **KPI y metas** (`test_kpi.py`, 13): crecimiento y PAR 30, motivo de cada dato faltante, marca DEMO, meta vigente y próxima, estado al cierre, prioridad del valor registrado, auditoría, permisos y rechazo de valores no válidos.
 - **PF-04**: validación de inconsistencias (sin reglas, contradicciones, `entre`, prioridades y colores), solapamiento como advertencia, evaluación por prioridad y «sin datos», versión pendiente → aprobada como única vigente con recálculo, explicación por zona, versión inconsistente no guardada, mensaje sin versión aprobada; **matriz** (`test_matriz.py`, 11): índices, cobertura mínima, cuadrantes, validación y recálculo.
-- **PF-05**: asignación dentro/fuera de ámbito, retiro, IDOR entre agencias, mis zonas, prospectos idempotentes (`client_uuid` e `Idempotency-Key`), ubicación imprecisa/fuera de zona/fuera de ámbito, roles sin permiso, rutas solo con zonas asignadas y geometría, visitas bloqueadas con el interruptor apagado y, con él encendido, validación, asociación con la ruta, seguimiento (100 %) y advertencia de no causalidad; **efectividad** (`test_efectividad.py`, 9): conversión, monto colocado, días sin visita y frecuencia.
+- **PF-05**: asignación dentro/fuera de ámbito, retiro, IDOR entre agencias, mis zonas, prospectos idempotentes (`client_uuid` e `Idempotency-Key`), ubicación imprecisa/fuera de zona/fuera de ámbito, roles sin permiso, rutas solo con zonas asignadas y geometría, visitas bloqueadas con el interruptor apagado y, con él encendido, validación, asociación con la ruta, seguimiento (100 %) y advertencia de no causalidad; **efectividad** (`test_efectividad.py`, 9): conversión, monto colocado, días sin visita y frecuencia; **aprobación del rutero** (`test_aprobacion_rutas.py`, 7): aprobar, devolver con motivo, nueva revisión al editar, versión cambiada, ámbito, ruta propia y efecto en seguimiento y visitas.
 - **Modo campo sin conexión** (`modules/campo/tests/test_sincronizacion.py`, 14): el interruptor ya se puede activar y publica `horas_ventana_offline`; paquete bloqueado con el interruptor apagado; paquete solo con las zonas propias, polígonos de esas zonas y sin datos individuales de socios (`Cache-Control: no-store`); roles sin trabajo de campo sin paquete; **idempotencia** (mismo `client_uuid` → mismo id, `duplicado: true`, también por el endpoint en línea); **lote con éxitos y rechazos parciales** en orden (fuera de zona, fuera de ámbito, zona no asignada, elemento mal formado, visitas apagadas) con contadores; auditoría de la hora del dispositivo y evento `sincronizacion_offline`; **zona reasignada** mientras estaba sin conexión (ruta y visita rechazadas, lo demás aceptado); `client_uuid` de otro usuario (`CONFLICTO_IDEMPOTENCIA`); **usuario desactivado** (401 `USUARIO_DESACTIVADO`, nada creado) también al renovar; permiso perdido (403 del lote, rechazo por elemento); **token vencido o ausente**; lote vacío o de más de 50.
 - **PF-06/07**: CSV con metadatos y solo el ámbito, PDF real (`%PDF`), reporte vacío bloqueado, permisos, clasificación sin criterios (409); potencial apagado por defecto con motivo, y encendido: sin configuración, datos insuficientes, pesos versionados, ejecución con etiqueta «Estimación no confirmada», resultados filtrados por ámbito y auditados.
 
-### Frontend unitarias (41)
-`frontend/src/test/`: cliente HTTP (sobre, token solo en cabecera, `ApiError` con campos, refresh único y reintento, evento de inactividad, caché por endpoint y filtros que se borra al cerrar sesión, parámetros), formato («Sin datos» ≠ 0, conversión `latitud/longitud`), **brillo especular** (sigue al dedo en táctil y se apaga al soltar; con `prefers-reduced-motion` queda centrado y no sigue al puntero), tabla (carga, vacío, error con reintento, «Ver más (mostrando X de Y)»), KPI sin datos, leyenda alineada con la expresión `step` del mapa, rutas protegidas (sin permiso y función condicionada), menú lateral que se abre desde la sección activa, `useApi` (cancela la solicitud obsoleta y permite reintentar), `GeoMap` sin WebGL muestra la alternativa (MapLibre simulado: jsdom no tiene WebGL), editor de la matriz (`matriz.test.js`) y formulario de KPI (`kpi.test.js`).
+### Frontend unitarias (45)
+`frontend/src/test/`: cliente HTTP (sobre, token solo en cabecera, `ApiError` con campos, refresh único y reintento, evento de inactividad, caché por endpoint y filtros que se borra al cerrar sesión, parámetros), formato («Sin datos» ≠ 0, conversión `latitud/longitud`), **brillo especular** (sigue al dedo en táctil y se apaga al soltar; con `prefers-reduced-motion` queda centrado y no sigue al puntero), tabla (carga, vacío, error con reintento, «Ver más (mostrando X de Y)»), KPI sin datos, leyenda alineada con la expresión `step` del mapa, rutas protegidas (sin permiso y función condicionada), menú lateral que se abre desde la sección activa, `useApi` (cancela la solicitud obsoleta y permite reintentar), `GeoMap` sin WebGL muestra la alternativa (MapLibre simulado: jsdom no tiene WebGL), editor de la matriz (`matriz.test.js`), formulario de KPI (`kpi.test.js`) y aprobación de rutas (`rutas.test.jsx`).
 
 `frontend/src/test/offline.test.js` (15, modo sin conexión; IndexedDB con `fake-indexeddb`): cola FIFO con estados, hora del cliente y sin duplicar el mismo `client_uuid`; envío en orden con rechazo parcial que no bloquea; sin conexión vuelve a pendiente con **retroceso exponencial** (2 s, 4 s… tope 5 min, variación ±20 %) y «Sincronizar ahora» lo ignora; 401 conserva sin contar el intento y cuenta desactivada / sin permisos pide borrar; error temporal por elemento; un solo envío a la vez; recuperación de «enviando» y lotes; corregir/descartar rechazados; retención de sincronizados; notificaciones; almacén por usuario con borrado total; punto dentro de polígono con huecos; orden sugerido local y rutas de la cola.
 
@@ -829,7 +830,7 @@ Pruebas: backend `backend/modules/.../tests` y `backend/tests` (pytest, PostGIS 
 |---|---|---|
 | Esquemas de carga editables con alias y campos adicionales (`/datos/esquemas`) | Encargo, sección 6.3 | Probado (`test_cargas.py::TestEsquemas`, `test_permiso_y_campo_adicional_en_atributos`) |
 | Matriz de permisos editable por rol | Adicional del prototipo | Probado (`test_editar_matriz_de_permisos_audita`) |
-| Avisos de pendientes (observados, criterios por aprobar) en la barra superior | Adicional del prototipo | Implementado |
+| Avisos de pendientes (observados, criterios y rutas por aprobar, rutas devueltas) en la barra superior | Adicional del prototipo | Implementado |
 | Distribución de zonas por categoría y penetración por parroquia en el Panel | Captura de diseño adaptada a datos reales | Implementado |
 | Verificación de integridad del historial | Encargo, sección 5.2 | Probado |
 | Modo campo sin conexión (Fase 8): service worker de estáticos, paquete por usuario con vencimiento, cola de salida con reintentos y «Sincronizar ahora», sincronización por lotes revalidada en servidor, ventana `horas_ventana_offline`, bloqueo por inactividad y borrado al cerrar sesión | Riesgo del Acta — **requisito adicional propuesto, pendiente de validación** | Probado con el interruptor encendido en pruebas (`modules/campo/tests/test_sincronizacion.py`, `frontend/src/test/offline.test.js`, `frontend/e2e/sin-conexion.spec.js`); **apagado por defecto** (`habilitar_modo_offline`). PIN local: pendiente de decisión institucional |
@@ -839,5 +840,5 @@ Pruebas: backend `backend/modules/.../tests` y `backend/tests` (pytest, PostGIS 
 | Efectividad de visitas, monto colocado y cumplimiento de frecuencia (`/seguimiento`, `/mis-zonas`) | Cooperativa, primera reunión | Probado (`test_efectividad.py`); condicionado al registro de visitas |
 | Matriz de 4 cuadrantes oportunidad / fortaleza (`/criterios`, `/clasificacion`, `/mapa`) | Cooperativa, primera reunión | Probado (`test_matriz.py`, `matriz.test.js`); pesos y cortes DEMO |
 | KPI 3.1 a 3.9 y metas 2027-2029 (`/kpi`) | Cooperativa, `Indicadores Negocios.xlsx` | Probado (`test_kpi.py`, `kpi.test.js`); metas de 3.1 a 3.7 por definir |
-| Aprobación del rutero por el jefe de agencia | Cooperativa, primera reunión | Pendiente |
+| Aprobación del rutero por el jefe de agencia (`/aprobar-rutas`) | Cooperativa, primera reunión | Probado (`test_aprobacion_rutas.py`, `rutas.test.jsx`) |
 | Métricas de la captura sin respaldo (umbral SEPS, ticket promedio, GPS de oficiales, % sincronizado) | Captura | No implementadas a propósito: no existen en los requisitos |

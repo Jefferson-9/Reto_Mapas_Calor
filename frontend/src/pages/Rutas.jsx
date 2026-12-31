@@ -8,6 +8,7 @@ import { nuevoUUID } from '../api/client'
 import { AvisoFormulario, Campo, Casilla, CategoriaChip, Entrada } from '../components/campo/Campos'
 import { ListaOrdenable } from '../components/campo/ListaOrdenable'
 import { AvisoMapa } from '../components/campo/Mapas'
+import { EstadoRuta, ParadasRuta, RevisionRuta } from '../components/campo/Ruta'
 import { EstadoCola } from '../components/offline/Conexion'
 import { useEnLinea } from '../offline/conexion'
 import { ConfirmDialog, EmptyState, ErrorState, LoadingState } from '../components/feedback/Estados'
@@ -18,7 +19,7 @@ import { GeoMap } from '../components/maps/GeoMap'
 import { useAuth } from '../context/AuthContext'
 import { useBarraSuperior, useFiltros } from '../context/FiltrosContext'
 import { useToast } from '../context/ToastContext'
-import { aplicarErroresCampos, campoApi, fcRuta, filtrarZonas, fmtDia, hoyISO, VACIO_FC } from '../features/campo/api'
+import { aplicarErroresCampos, campoApi, capaRuta, fcRuta, filtrarZonas, fmtDia, hoyISO, VACIO_FC } from '../features/campo/api'
 import { useApi, useMediaQuery } from '../hooks/useApi'
 import { periodoLargo } from '../utils/format'
 
@@ -80,7 +81,7 @@ function EditorRuta({ inicial, zonaIds, alCambiarZonas, items, porZona, periodo,
         toast.info(`Sin conexión: la ruta «${v.nombre}» quedó guardada en este dispositivo y se enviará al recuperar la conexión.`)
         return alGuardado({ id: `local-${r.item.client_uuid}` })
       }
-      toast.exito(inicial.id ? `Ruta «${r.nombre}» actualizada.` : `Ruta «${r.nombre}» guardada con ${r.detalles.length} paradas.`)
+      toast.exito(inicial.id ? `Ruta «${r.nombre}» actualizada y enviada a su jefe de agencia.` : `Ruta «${r.nombre}» enviada a su jefe de agencia para aprobación.`)
       alGuardado(r)
     } catch (e) {
       if (e.code === 'CONFLICTO_IDEMPOTENCIA') {
@@ -173,9 +174,10 @@ function EditorRuta({ inicial, zonaIds, alCambiarZonas, items, porZona, periodo,
         )}
       </section>
 
+      {inicial.estado === 'aprobada' && <p className="rounded-card bg-sun-100 p-3 text-sm text-sun-700">Esta ruta ya está aprobada. Si guarda cambios, su jefe de agencia deberá aprobarla otra vez.</p>}
       {errorGeneral && <AvisoFormulario error={errorGeneral}>{errorGeneral.status === 0 && <p className="mt-1 text-xs">Puede reintentar: la ruta no se duplicará.</p>}</AvisoFormulario>}
       <GlassButton type="submit" variante="primario" tam="lg" icono={Save} cargando={isSubmitting} className="w-full">
-        {isSubmitting ? 'Guardando…' : inicial.id ? 'Guardar cambios' : 'Guardar ruta'}
+        {isSubmitting ? 'Guardando…' : inicial.id ? 'Guardar y enviar a aprobación' : 'Enviar a aprobación'}
       </GlassButton>
     </form>
   )
@@ -217,17 +219,14 @@ export default function Rutas() {
       return { zonas: filtrarZonas(mapa.data?.zonas, editor.zonaIds), ruta: fcRuta(paradas), clave: `ed-${editor.clave}-${editor.zonaIds.length}-${Boolean(mapa.data)}` }
     }
     if (ruta) {
-      const features = ruta.detalles
-        .filter((d) => d.geometria)
-        .map((d) => ({ type: 'Feature', id: d.zona_id, geometry: d.geometria, properties: { id: d.zona_id, nombre: d.zona, categoria_color: porZona.get(d.zona_id)?.categoria?.color_hex ?? null } }))
-      return { zonas: { type: 'FeatureCollection', features }, ruta: fcRuta(ruta.detalles.map((d) => ({ orden: d.orden, zona_id: d.zona_id, centroide: d.centroide, nombre: d.zona }))), clave: `ru-${ruta.id}-${ruta.updated_at}` }
+      return { ...capaRuta(ruta, porZona), clave: `ru-${ruta.id}-${ruta.updated_at}` }
     }
     return { zonas: filtrarZonas(mapa.data?.zonas, [...porZona.keys()]), ruta: VACIO_FC, clave: `mis-${porZona.size}-${Boolean(mapa.data)}` }
   }, [editor, ruta, porZona, mapa.data])
 
   const setZonaIds = useCallback((ids) => setEditor((e) => (e ? { ...e, zonaIds: ids } : e)), [setEditor])
   const nueva = () => setEditor((e) => ({ clave: (e?.clave || 0) + 1, id: null, nombre: '', fecha: hoyISO(), zonaIds: [] }))
-  const editar = (r) => setEditor((e) => ({ clave: (e?.clave || 0) + 1, id: r.id, nombre: r.nombre, fecha: String(r.fecha_prevista).slice(0, 10), zonaIds: r.detalles.map((d) => d.zona_id) }))
+  const editar = (r) => setEditor((e) => ({ clave: (e?.clave || 0) + 1, id: r.id, estado: r.estado, nombre: r.nombre, fecha: String(r.fecha_prevista).slice(0, 10), zonaIds: r.detalles.map((d) => d.zona_id) }))
   const alGuardado = (r) => {
     setEditor(null)
     setRutaSel(r.id)
@@ -293,6 +292,7 @@ export default function Rutas() {
                   <div className="min-w-0">
                     <h2 className="truncate text-lg font-bold tracking-[-0.02em]">{ruta.nombre}</h2>
                     {ruta.local && <EstadoCola estado={ruta.estado_cola} error={ruta.error_cola} className="mt-1" />}
+                    <EstadoRuta estado={ruta.estado} className="my-1" />
                     <p className="flex items-center gap-1.5 text-sm text-muted">
                       <CalendarDays className="size-4" aria-hidden /> {fmtDia(ruta.fecha_prevista)} · {ruta.detalles.length} paradas
                     </p>
@@ -301,28 +301,19 @@ export default function Rutas() {
                     Rutas
                   </GlassButton>
                 </div>
-                <ol className="flex flex-col gap-2" aria-label="Paradas de la ruta en orden">
-                  {ruta.detalles.map((d) => (
-                    <li key={d.zona_id} className="glass-inset flex items-center gap-3 rounded-card p-3">
-                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-sun-300 text-sm font-bold text-brand-900">
-                        <span className="sr-only">Parada </span>
-                        {d.orden}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold text-ink">{d.zona}</span>
-                        <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
-                          {d.zona_codigo}
-                          {porZona.get(d.zona_id) ? <CategoriaChip categoria={porZona.get(d.zona_id).categoria} /> : <Chip tono="ambar">Ya no asignada</Chip>}
-                        </span>
-                      </span>
-                      {visitasHabilitadas && !ruta.local && (
-                        <GlassButton tam="sm" variante="fantasma" icono={ClipboardCheck} onClick={() => navigate('/visitas', { state: { zonaId: d.zona_id, rutaId: ruta.id } })} aria-label={`Registrar visita en ${d.zona}`}>
-                          <span className="hidden sm:inline">Visita</span>
-                        </GlassButton>
-                      )}
-                    </li>
-                  ))}
-                </ol>
+                <RevisionRuta ruta={ruta} />
+                <ParadasRuta
+                  detalles={ruta.detalles}
+                  porZona={porZona}
+                  accion={(d) =>
+                    visitasHabilitadas &&
+                    ruta.estado === 'aprobada' && (
+                      <GlassButton tam="sm" variante="fantasma" icono={ClipboardCheck} onClick={() => navigate('/visitas', { state: { zonaId: d.zona_id, rutaId: ruta.id } })} aria-label={`Registrar visita en ${d.zona}`}>
+                        <span className="hidden sm:inline">Visita</span>
+                      </GlassButton>
+                    )
+                  }
+                />
                 <div className="flex flex-wrap gap-2 border-t border-white/70 pt-4">
                   {/* Editar rutas existentes requiere conexión (evita conflictos); las de la cola se corrigen desde el panel de pendientes */}
                   <GlassButton variante="primario" icono={Pencil} onClick={() => editar(ruta)} disabled={ruta.local || !enLinea} title={!enLinea ? 'Requiere conexión' : undefined}>
@@ -373,7 +364,7 @@ export default function Rutas() {
                           <span className="block truncate text-xs text-muted">{r.detalles.map((d) => d.zona).join(' → ')}</span>
                         </span>
                         <span className="flex shrink-0 flex-col items-end gap-1">
-                          {r.local ? <EstadoCola estado={r.estado_cola} /> : null}
+                          {r.local ? <EstadoCola estado={r.estado_cola} /> : <EstadoRuta estado={r.estado} />}
                           <Chip tono="azul">{fmtDia(r.fecha_prevista)}</Chip>
                           <span className="text-xs text-muted">{r.detalles.length} paradas</span>
                         </span>

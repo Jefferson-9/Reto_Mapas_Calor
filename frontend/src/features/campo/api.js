@@ -33,6 +33,10 @@ export const campoApi = {
   sugerirOrden: (zona_ids, periodo) => conRespaldo(() => api.post('/rutas/sugerir-orden/', { zona_ids }, { params: { periodo } }), (p) => respaldo.sugerirOrden(p, zona_ids)),
   actualizarRuta: (id, cambios, periodo) => api.patch(`/rutas/${id}/`, cambios, { params: { periodo } }),
 
+  // Aprobación del rutero (jefe de agencia); `version` es la que se revisó en pantalla
+  rutasRevision: (estado, signal) => api.get('/rutas/revision/', { params: { estado }, signal }),
+  decidirRuta: (id, datos) => api.post(`/rutas/${id}/decision/`, datos),
+
   // CU-17 / CU-18 (condicionados)
   visitas: ({ desde, hasta, zona, cursor }, signal) => conRespaldo(() => api.get('/visitas/', { params: { desde, hasta, zona, cursor }, signal }), (p, cola) => respaldo.visitas(p, cola)),
   registrarVisita: (datos) => enviarOEncolar('visita', datos, () => api.post('/visitas/', datos)),
@@ -48,6 +52,11 @@ export const RESULTADOS_VISITA = [
   { valor: 'interes', etiqueta: 'Mostró interés' },
   { valor: 'sin_interes', etiqueta: 'Sin interés' },
 ]
+export const ESTADOS_RUTA = {
+  pendiente: { tono: 'ambar', texto: 'Por aprobar' },
+  aprobada: { tono: 'verde', texto: 'Aprobada' },
+  devuelta: { tono: 'rojo', texto: 'Devuelta' },
+}
 // Cumplimiento de la frecuencia de visita que define la categoría de la zona
 export const ESTADOS_FRECUENCIA = {
   al_dia: { tono: 'verde', texto: 'Al día' },
@@ -85,6 +94,14 @@ export function fcRuta(paradas) {
   const features = conCentro.map((p) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: p.centroide }, properties: { orden: p.orden, zona_id: p.zona_id, nombre: p.nombre } }))
   if (conCentro.length > 1) features.unshift({ type: 'Feature', geometry: { type: 'LineString', coordinates: conCentro.map((p) => p.centroide) }, properties: {} })
   return { type: 'FeatureCollection', features }
+}
+
+/** Zonas y recorrido de una ruta guardada, con el color de la categoría de cada zona cuando se conoce. */
+export function capaRuta(ruta, porZona) {
+  const features = ruta.detalles
+    .filter((d) => d.geometria)
+    .map((d) => ({ type: 'Feature', id: d.zona_id, geometry: d.geometria, properties: { id: d.zona_id, nombre: d.zona, categoria_color: porZona?.get(d.zona_id)?.categoria?.color_hex ?? null } }))
+  return { zonas: { type: 'FeatureCollection', features }, ruta: fcRuta(ruta.detalles.map((d) => ({ orden: d.orden, zona_id: d.zona_id, centroide: d.centroide, nombre: d.zona }))) }
 }
 
 /** Filtra los polígonos del mapa a un conjunto de ids de zona. */

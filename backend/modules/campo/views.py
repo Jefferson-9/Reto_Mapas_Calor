@@ -150,7 +150,7 @@ class RutaDetalleView(APIView):
     def get_permissions(self):
         if self.request.method == "PATCH":
             return [requiere("rutas.gestionar")()]
-        return [requiere("rutas.gestionar", "seguimiento.ver", "zonas.asignar")()]
+        return [requiere("rutas.gestionar", "seguimiento.ver", "zonas.asignar", "rutas.aprobar")()]
 
     @extend_schema(tags=["campo"], responses={200: dict})
     def get(self, request, ruta_id):
@@ -161,6 +161,35 @@ class RutaDetalleView(APIView):
         ser = RutaSerializer(data=request.data, partial=True)
         ser.is_valid(raise_exception=True)
         return ok(servicio_campo().actualizar_ruta(ruta_id, dict(ser.validated_data), request.user, periodo_param(request)))
+
+
+class DecisionRutaSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(choices=["aprobar", "devolver"])
+    motivo = serializers.CharField(max_length=300, required=False, allow_blank=True)
+    version = serializers.IntegerField(min_value=1)
+
+
+class RutasRevisionView(APIView):
+    """Rutas de los oficiales del ámbito, para que el jefe de agencia las apruebe o las devuelva."""
+
+    permission_classes = [requiere("rutas.aprobar")]
+
+    @extend_schema(tags=["campo"], responses={200: dict})
+    def get(self, request):
+        estado = request.query_params.get("estado") or "pendiente"
+        if estado not in ("pendiente", "aprobada", "devuelta"):
+            raise DomainError("VALIDACION", "Estado de ruta no válido.", [{"campo": "estado", "mensaje": "Use pendiente, aprobada o devuelta."}])
+        return ok({"items": servicio_campo().rutas_por_revisar(request.user, estado)})
+
+
+class RutaDecisionView(APIView):
+    permission_classes = [requiere("rutas.aprobar")]
+
+    @extend_schema(tags=["campo"], request=DecisionRutaSerializer, responses={200: dict})
+    def post(self, request, ruta_id):
+        ser = DecisionRutaSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        return ok(servicio_campo().decidir_ruta(ruta_id, ser.validated_data, request.user))
 
 
 class VisitaSerializer(serializers.Serializer):
