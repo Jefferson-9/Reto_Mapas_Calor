@@ -9,6 +9,9 @@ TIPOS = {
     "creditos": ("Reporte de créditos por zona", [("total_creditos", "Créditos activos"), ("monto_cartera", "Monto de cartera (USD)")]),
     "pagos_atrasados": ("Reporte de pagos atrasados por zona", [("creditos_atrasados", "Créditos con pagos atrasados"),
                                                                ("saldo_vencido", "Saldo vencido (USD)"), ("tasa_morosidad", "Tasa de morosidad (%)")]),
+    "mercado": ("Reporte de oportunidad y mercado por zona", [
+        ("hogares", "Hogares estimados"), ("negocios", "Negocios estimados"), ("total_socios", "Socios"), ("brecha_penetracion_pct", "Brecha de penetración (%)"),
+        ("cuota_mercado_pct", "Cuota de mercado (%)"), ("potencial_colocacion", "Potencial de colocación (USD)"), ("par30_pct", "PAR 30 (%)")]),
     "clasificacion": ("Reporte de clasificación de zonas", []),
 }
 NIVELES = {"provincia": "Provincia", "canton": "Cantón", "parroquia": "Parroquia", "barrio": "Barrio o sector"}
@@ -90,7 +93,7 @@ class ServicioReportes:
         filas = []
         for i in items:
             ind = i["indicadores"] or {}
-            vals = [i["zona"]["hogares_estimados"] if k == "hogares" else ind.get(k) for k, _ in cols]
+            vals = [i["zona"]["hogares_estimados"] if k == "hogares" and ind.get(k) is None else ind.get(k) for k, _ in cols]
             filas.append([i["zona"]["codigo"], i["zona"]["nombre"], *[_fmt(v) for v in vals]])
         return columnas, filas
 

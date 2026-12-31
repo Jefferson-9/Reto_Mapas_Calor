@@ -74,6 +74,11 @@ BARRIOS = [
     ("CAT-CAT-03", "CAT-CAT", "Trapichillo", -3.9938, -79.3660, 800, 1000, (20, 0.08, 0.0, 1)),
 ]
 
+# Negocios por cada 100 hogares (sintético); el resto de barrios usa NEGOCIOS_BASE
+NEGOCIOS = {"LOJ-SAG-01": 42, "LOJ-SAG-02": 26, "LOJ-SAG-03": 18, "LOJ-SUC-01": 20, "LOJ-SUC-03": 15, "LOJ-VAL-01": 19, "LOJ-VAL-02": 22, "LOJ-VAL-04": 13,
+            "LOJ-SSB-01": 17, "LOJ-SSB-03": 16, "CAT-CAT-01": 30, "CAT-CAT-02": 12}
+NEGOCIOS_BASE = 9
+
 USUARIOS = [
     ("admin", "María Fernanda Ochoa", "Administradora de la plataforma", "admin", None, True),
     ("gerencia", "Jorge Eduardo Castillo", "Gerente general", "gerencia", None, True),
@@ -195,6 +200,14 @@ class Command(BaseCommand):
             nuevos += c
         if Zona.objects.filter(tipo_zona="barrio", poligono__isnull=True).exists():
             self._geometrias()
+        sin_negocios = Zona.objects.filter(codigo__in=[b[0] for b in BARRIOS], fuente_oficial=FUENTE_DEMO, negocios_estimados__isnull=True, hogares_estimados__isnull=False)
+        completados = 0
+        for z in sin_negocios:
+            z.negocios_estimados = z.hogares_estimados * NEGOCIOS.get(z.codigo, NEGOCIOS_BASE) // 100
+            z.save(update_fields=["negocios_estimados", "updated_at"])
+            completados += 1
+        if completados:
+            self.creado.append(f"negocios estimados de {completados} barrios")
         if nuevos:
             self.creado.append(f"{nuevos} barrios sintéticos")
 

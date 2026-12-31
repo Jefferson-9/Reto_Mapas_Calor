@@ -41,7 +41,14 @@ export const INDICADORES = {
   creditos_atrasados: { etiqueta: 'Créditos con pagos atrasados', fmt: fmtEntero },
   saldo_vencido: { etiqueta: 'Saldo vencido', fmt: fmtUSD },
   tasa_morosidad: { etiqueta: 'Tasa de morosidad', fmt: fmtPct },
+  par30_pct: { etiqueta: 'Cartera en riesgo (PAR 30)', fmt: fmtPct },
   penetracion_pct: { etiqueta: 'Penetración de socios', fmt: fmtPct },
+  brecha_penetracion_pct: { etiqueta: 'Brecha de penetración', fmt: fmtPct },
+  potencial_colocacion: { etiqueta: 'Potencial de colocación', fmt: fmtUSDEntero },
+  // Solo se conoce su valor actual: no se comparan entre períodos
+  cuota_mercado_pct: { etiqueta: 'Cuota de mercado', fmt: fmtPct, sinHistoria: true },
+  hogares: { etiqueta: 'Hogares estimados', fmt: fmtEntero, sinHistoria: true },
+  negocios: { etiqueta: 'Negocios estimados', fmt: fmtEntero, sinHistoria: true },
 }
 export const fmtIndicador = (clave, v) => (INDICADORES[clave]?.fmt ?? fmtDecimal)(v)
 

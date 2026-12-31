@@ -2,11 +2,18 @@
 
 from decimal import Decimal
 
+from core.utils.numeros import razon_pct, redondear
 from modules.cartera.services.indicadores import agregar, tendencia
 
 PALETA_SECUENCIAL = ["#fde7b0", "#f8c46a", "#ef9a3a", "#d9631f", "#a8351a"]
 VARIABLES_POTENCIAL = ["penetracion_baja", "hogares", "crecimiento", "prospectos", "mora_baja"]
-INDICADORES = ["total_socios", "total_creditos", "monto_cartera", "creditos_atrasados", "saldo_vencido", "tasa_morosidad", "penetracion_pct"]
+INDICADORES = ["total_socios", "total_creditos", "monto_cartera", "creditos_atrasados", "saldo_vencido", "tasa_morosidad", "par30_pct", "penetracion_pct"]
+# Oportunidad y mercado: usan datos de la zona y los posibles socios registrados, no solo la cartera
+MERCADO = ["hogares", "negocios", "brecha_penetracion_pct", "cuota_mercado_pct", "potencial_colocacion"]
+INDICADORES_ZONA = INDICADORES + MERCADO
+# La cuota de mercado, los hogares y los negocios no tienen historia: solo se conoce su valor actual
+COMPARABLES = [*INDICADORES, "brecha_penetracion_pct", "potencial_colocacion"]
+RAZONES = {"tasa_morosidad", "par30_pct", "penetracion_pct"}
 
 
 def rangos_leyenda(valores, clases=5, paleta=PALETA_SECUENCIAL):
@@ -26,8 +33,42 @@ def rangos_leyenda(valores, clases=5, paleta=PALETA_SECUENCIAL):
     return [{"desde": limites[i], "hasta": limites[i + 1], "color": paleta[min(len(paleta) - 1, int(i * paso))]} for i in range(len(limites) - 1)]
 
 
-def agregar_por_nivel(jer, hojas, filas_por_zona, nivel, padre_id=None):
-    """Zonas del nivel pedido (en ámbito) con indicadores sumando sus hojas en ámbito. Sin hojas con datos → None."""
+def _suma(valores):
+    """Suma completa o None: un dato faltante no se trata como cero."""
+    return None if not valores or any(v is None for v in valores) else sum(valores)
+
+
+def potencial_colocacion(fila, hogares):
+    """Demanda estimada de crédito de una zona hoja: hogares que aún no son socios × cartera promedio por socio de la zona."""
+    if hogares is None or not fila["total_socios"]:
+        return None
+    return Decimal(max(0, hogares - fila["total_socios"])) * Decimal(fila["monto_cartera"]) / fila["total_socios"]
+
+
+def mercado(filas, zonas, prospectos):
+    """Indicadores de oportunidad y mercado de un grupo de zonas hoja con datos.
+
+    brecha = 100 − penetración (mínimo 0); cuota = socios / (socios + posibles socios registrados) × 100.
+    Sin posibles socios registrados la cuota es None: un 100 % solo diría que nadie ha levantado el mercado.
+    """
+    socios = sum(f["total_socios"] for f in filas)
+    hogares = _suma([zonas[f["zona_id"]]["hogares_estimados"] for f in filas])
+    negocios = _suma([zonas[f["zona_id"]]["negocios_estimados"] for f in filas])
+    posibles = sum(prospectos.get(f["zona_id"], 0) for f in filas)
+    potencial = _suma([potencial_colocacion(f, zonas[f["zona_id"]]["hogares_estimados"]) for f in filas])
+    return {
+        "hogares": hogares, "negocios": negocios,
+        "brecha_penetracion_pct": max(Decimal("0.00"), 100 - razon_pct(socios, hogares)) if hogares else None,
+        "cuota_mercado_pct": razon_pct(socios, socios + posibles) if posibles else None,
+        "potencial_colocacion": None if potencial is None else redondear(potencial),
+    }
+
+
+def agregar_por_nivel(jer, hojas, filas_por_zona, nivel, padre_id=None, prospectos=None):
+    """Zonas del nivel pedido (en ámbito) con indicadores sumando sus hojas en ámbito. Sin hojas con datos → None.
+
+    Con `prospectos` ({zona: cantidad}) añade los indicadores de mercado.
+    """
     hogares = {z: jer.por_id[z]["hogares_estimados"] for z in hojas if z in jer.por_id}
     destino = {}
     for h in hojas:
@@ -41,7 +82,10 @@ def agregar_por_nivel(jer, hojas, filas_por_zona, nivel, padre_id=None):
     out = []
     for zid, hs in destino.items():
         filas = [filas_por_zona[h] for h in hs if h in filas_por_zona]
-        out.append({"zona_id": zid, "hojas": hs, "indicadores": agregar(filas, hogares) if filas else None})
+        ind = agregar(filas, hogares) if filas else None
+        if ind and prospectos is not None:
+            ind.update(mercado(filas, jer.por_id, prospectos))
+        out.append({"zona_id": zid, "hojas": hs, "indicadores": ind})
     return out
 
 

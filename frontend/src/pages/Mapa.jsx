@@ -22,6 +22,12 @@ const VARIABLES = [
   { valor: 'monto_cartera', etiqueta: 'Monto de créditos' },
   { valor: 'creditos_atrasados', etiqueta: 'Pagos atrasados' },
   { valor: 'tasa_morosidad', etiqueta: 'Tasa de morosidad' },
+  { valor: 'par30_pct', etiqueta: 'Cartera en riesgo (PAR 30)' },
+  { valor: 'hogares', etiqueta: 'Hogares estimados' },
+  { valor: 'negocios', etiqueta: 'Negocios estimados' },
+  { valor: 'brecha_penetracion_pct', etiqueta: 'Brecha de penetración' },
+  { valor: 'cuota_mercado_pct', etiqueta: 'Cuota de mercado' },
+  { valor: 'potencial_colocacion', etiqueta: 'Potencial de colocación' },
   { valor: 'var_atrasados', etiqueta: 'Variación de pagos atrasados' },
 ]
 const formatoVariable = (v) => (x) => (v === 'var_atrasados' ? `${x > 0 ? '+' : ''}${fmtEntero(x)}` : fmtIndicador(v, x))
@@ -68,7 +74,13 @@ function DetalleZona({ zonaId, periodo, alCerrar }) {
                 ['Monto de cartera', fmtUSD(data.indicadores.monto_cartera)],
                 ['Con pagos atrasados', fmtEntero(data.indicadores.creditos_atrasados)],
                 ['Tasa de morosidad', fmtPct(data.indicadores.tasa_morosidad)],
+                ['PAR 30', fmtPct(data.indicadores.par30_pct)],
+                ['Hogares', fmtEntero(data.indicadores.hogares)],
+                ['Negocios', fmtEntero(data.indicadores.negocios)],
                 ['Penetración', fmtPct(data.indicadores.penetracion_pct)],
+                ['Brecha', fmtPct(data.indicadores.brecha_penetracion_pct)],
+                ['Cuota de mercado', fmtPct(data.indicadores.cuota_mercado_pct)],
+                ['Potencial de colocación', fmtIndicador('potencial_colocacion', data.indicadores.potencial_colocacion)],
               ].map(([k, v]) => (
                 <div key={k} className="glass-inset rounded-2xl p-3">
                   <dt className="text-xs text-muted">{k}</dt>

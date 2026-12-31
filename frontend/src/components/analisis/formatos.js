@@ -23,8 +23,8 @@ export function fmtDiferencia(indicador, v) {
   const n = Number(v)
   const signo = n > 0 ? '+' : n < 0 ? '−' : ''
   const a = Math.abs(n)
-  if (indicador === 'tasa_morosidad' || indicador === 'penetracion_pct') return `${signo}${dec2.format(a)} pts`
-  if (indicador === 'monto_cartera' || indicador === 'saldo_vencido') return `${signo}${usd.format(a)}`
+  if (indicador === 'tasa_morosidad' || indicador.endsWith('_pct')) return `${signo}${dec2.format(a)} pts`
+  if (['monto_cartera', 'saldo_vencido', 'potencial_colocacion'].includes(indicador)) return `${signo}${usd.format(a)}`
   return `${signo}${Number.isInteger(a) ? entero.format(a) : dec2.format(a)}`
 }
 

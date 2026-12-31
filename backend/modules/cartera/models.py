@@ -220,6 +220,8 @@ class IndicadorZonaPeriodo(models.Model):
     monto_cartera = models.DecimalField(max_digits=16, decimal_places=2, default=0)
     creditos_atrasados = models.PositiveIntegerField(default=0)
     saldo_vencido = models.DecimalField(max_digits=16, decimal_places=2, default=0)
+    monto_par30 = models.DecimalField(max_digits=16, decimal_places=2, default=0)
+    par30_pct = models.DecimalField(max_digits=7, decimal_places=2, null=True, blank=True)
     tasa_morosidad = models.DecimalField(max_digits=7, decimal_places=2, null=True, blank=True)
     penetracion_pct = models.DecimalField(max_digits=7, decimal_places=2, null=True, blank=True)
     ultima_carga_at = models.DateTimeField(null=True, blank=True)

@@ -91,8 +91,12 @@ class ServicioLimites:
             hog = z.get("hogares_estimados", "")
             if hog and not hog.isdigit():
                 errores.append({"codigo": cod, "motivo": "Hogares estimados no es un entero"})
+            neg = z.get("negocios_estimados", "")
+            if neg and not neg.isdigit():
+                errores.append({"codigo": cod, "motivo": "Negocios estimados no es un entero"})
             zonas.append({"codigo": z.get("codigo", ""), "nombre": z.get("nombre", "")[:120], "tipo_zona": tipo,
                           "zona_superior_codigo": z.get("zona_superior_codigo") or None, "hogares_estimados": int(hog) if hog.isdigit() else None,
+                          "negocios_estimados": int(neg) if neg.isdigit() else None,
                           "fuente_oficial": z.get("fuente_oficial", "")[:200], "agencia_codigo": z.get("agencia_codigo") or None,
                           "geometria": f.get("geometry")})
         por_codigo = {z["codigo"]: z for z in zonas}
@@ -119,7 +123,8 @@ class ServicioLimites:
                 continue
             sup = a["zona_superior_id"] and next((x["codigo"] for x in actuales.values() if x["id"] == a["zona_superior_id"]), None)
             iguales = (a["nombre"] == z["nombre"] and a["tipo_zona"] == z["tipo_zona"] and (sup or None) == z["zona_superior_codigo"]
-                       and a["hogares_estimados"] == z["hogares_estimados"] and self.territorio.geometria_igual(z["codigo"], z["geometria"]))
+                       and a["hogares_estimados"] == z["hogares_estimados"]
+                       and a["negocios_estimados"] == z["negocios_estimados"] and self.territorio.geometria_igual(z["codigo"], z["geometria"]))
             (sin_cambio if iguales else modificadas).append(z["codigo"])
         presentes = {z["codigo"] for z in zonas}
         ausentes = [c for c in actuales if c not in presentes]

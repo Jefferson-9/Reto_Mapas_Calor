@@ -10,19 +10,20 @@ from modules.cartera.services.validacion import validar_pago
 
 def test_agregar_suma_componentes_y_recalcula_razones():
     filas = [
-        {"zona_id": 1, "total_socios": 10, "total_creditos": 5, "monto_cartera": Decimal("1000"), "creditos_atrasados": 1, "saldo_vencido": Decimal("100")},
-        {"zona_id": 2, "total_socios": 30, "total_creditos": 5, "monto_cartera": Decimal("9000"), "creditos_atrasados": 0, "saldo_vencido": Decimal("0")},
+        {"zona_id": 1, "total_socios": 10, "total_creditos": 5, "monto_cartera": Decimal("1000"), "creditos_atrasados": 1, "saldo_vencido": Decimal("100"), "monto_par30": Decimal("500")},
+        {"zona_id": 2, "total_socios": 30, "total_creditos": 5, "monto_cartera": Decimal("9000"), "creditos_atrasados": 0, "saldo_vencido": Decimal("0"), "monto_par30": Decimal("0")},
     ]
     t = agregar(filas, {1: 100, 2: 100})
     # 100/10000 = 1 %, no el promedio de 10 % y 0 % (5 %)
     assert t["tasa_morosidad"] == Decimal("1.00")
     assert t["penetracion_pct"] == Decimal("20.00")
+    assert t["par30_pct"] == Decimal("5.00")
     assert agregar(filas, {1: 100, 2: None})["penetracion_pct"] is None  # sin hogares → «Sin datos»
 
 
 def test_razones_con_denominador_cero_son_nulas():
-    r = calcular_razones({"saldo_vencido": Decimal(0), "monto_cartera": Decimal(0), "total_socios": 3}, None)
-    assert r == {"tasa_morosidad": None, "penetracion_pct": None}
+    r = calcular_razones({"saldo_vencido": Decimal(0), "monto_cartera": Decimal(0), "monto_par30": Decimal(0), "total_socios": 3}, None)
+    assert r == {"tasa_morosidad": None, "par30_pct": None, "penetracion_pct": None}
 
 
 def test_tendencia():

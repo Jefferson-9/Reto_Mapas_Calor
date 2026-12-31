@@ -10,7 +10,7 @@ from core.responses import ok
 from core.security.permissions import requiere
 from core.security.scope import ambito_de
 from core.utils.geo import validar_bbox
-from modules.analitica.services.calculos import INDICADORES
+from modules.analitica.services.calculos import INDICADORES_ZONA
 
 
 def _int(v):
@@ -41,10 +41,10 @@ class IndicadoresView(APIView):
     def get(self, request):
         q = request.query_params
         orden = q.get("orden", "nombre")
-        if orden != "nombre" and orden not in INDICADORES:
+        if orden != "nombre" and orden not in INDICADORES_ZONA:
             raise DomainError("VALIDACION", "Orden no permitido.")
         filtro = None
-        if q.get("filtro_campo") in INDICADORES and q.get("filtro_min"):
+        if q.get("filtro_campo") in INDICADORES_ZONA and q.get("filtro_min"):
             try:
                 filtro = (q["filtro_campo"], Decimal(q["filtro_min"]))
             except InvalidOperation:

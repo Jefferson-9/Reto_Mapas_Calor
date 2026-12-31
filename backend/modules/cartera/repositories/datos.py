@@ -266,18 +266,26 @@ class PostgresIndicadorRepository(IIndicadorRepository):
             JOIN credito c ON c.id = p.credito_id AND c.estado IN ('vigente', 'vencido')
             JOIN per ON per.periodo = p.periodo AND c.fecha_desembolso <= per.fin
             WHERE p.dias_atraso >= %(dias)s AND c.zona_id IN (SELECT zona_id FROM zs) GROUP BY 1, 2
+        ), par AS (
+            -- PAR 30: monto completo de los créditos con más de 30 días de atraso, no solo la cuota vencida
+            SELECT per.periodo, c.zona_id, sum(c.monto) AS monto FROM per
+            JOIN credito c ON c.fecha_desembolso <= per.fin AND c.estado IN ('vigente', 'vencido')
+            WHERE c.zona_id IN (SELECT zona_id FROM zs)
+              AND EXISTS (SELECT 1 FROM pago p WHERE p.credito_id = c.id AND p.periodo = per.periodo AND p.dias_atraso > 30) GROUP BY 1, 2
         )
-        SELECT k.periodo, k.zona_id, coalesce(soc.n, 0), coalesce(cre.n, 0), coalesce(cre.monto, 0), coalesce(atr.n, 0), coalesce(atr.saldo, 0)
+        SELECT k.periodo, k.zona_id, coalesce(soc.n, 0), coalesce(cre.n, 0), coalesce(cre.monto, 0), coalesce(atr.n, 0), coalesce(atr.saldo, 0),
+               coalesce(par.monto, 0)
         FROM (SELECT periodo, zona_id FROM soc UNION SELECT periodo, zona_id FROM cre) k
         LEFT JOIN soc ON soc.periodo = k.periodo AND soc.zona_id = k.zona_id
         LEFT JOIN cre ON cre.periodo = k.periodo AND cre.zona_id = k.zona_id
         LEFT JOIN atr ON atr.periodo = k.periodo AND atr.zona_id = k.zona_id
+        LEFT JOIN par ON par.periodo = k.periodo AND par.zona_id = k.zona_id
         """
         with connection.cursor() as cur:
             cur.execute(sql, {"periodos": list(periodos), "zonas": list(zona_ids), "dias": dias_min})
             return [
                 {"periodo": r[0], "zona_id": r[1], "total_socios": r[2], "total_creditos": r[3], "monto_cartera": Decimal(r[4]),
-                 "creditos_atrasados": r[5], "saldo_vencido": Decimal(r[6])}
+                 "creditos_atrasados": r[5], "saldo_vencido": Decimal(r[6]), "monto_par30": Decimal(r[7])}
                 for r in cur.fetchall()
             ]
 
@@ -298,7 +306,7 @@ class PostgresIndicadorRepository(IIndicadorRepository):
         if zona_ids is not None:
             qs = qs.filter(zona_id__in=list(zona_ids))
         return list(qs.values("zona_id", "periodo", "total_socios", "total_creditos", "monto_cartera", "creditos_atrasados",
-                              "saldo_vencido", "tasa_morosidad", "penetracion_pct", "ultima_carga_at"))
+                              "saldo_vencido", "monto_par30", "par30_pct", "tasa_morosidad", "penetracion_pct", "ultima_carga_at"))
 
     def socios_por_zona_periodo(self, periodos, zona_ids):
         out = {}

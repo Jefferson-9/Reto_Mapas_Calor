@@ -69,6 +69,7 @@ ESQUEMAS_INICIALES = {
         _c("tipo_zona", "Tipo de zona", "texto", alias=["tipo", "nivel"]),
         _c("zona_superior_codigo", "Código de zona superior", "texto", requerido=False, alias=["padre", "superior", "codigo_padre"]),
         _c("hogares_estimados", "Hogares estimados", "entero", requerido=False, nucleo=False, alias=["hogares", "viviendas"]),
+        _c("negocios_estimados", "Negocios estimados", "entero", requerido=False, nucleo=False, alias=["negocios", "locales", "establecimientos"]),
         _c("fuente_oficial", "Fuente", "texto", requerido=False, nucleo=False, alias=["fuente", "source"]),
         _c("agencia_codigo", "Código de agencia", "texto", requerido=False, nucleo=False, alias=["agencia"]),
     ],
