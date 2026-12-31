@@ -8,6 +8,7 @@ from core.responses import created, ok
 from core.security.permissions import requiere
 from core.security.scope import ambito_de
 from core.security.throttles import SincronizacionRateThrottle
+from core.utils.numeros import entero
 from core.utils.periodos import es_periodo
 from modules.clasificacion.views import periodo_param
 
@@ -23,10 +24,6 @@ def _pagina(request):
     return request.query_params.get("cursor"), request.query_params.get("page_size") or servicio_parametros().valor("tamano_pagina")
 
 
-def _int(v):
-    return int(v) if v and str(v).isdigit() else None
-
-
 class AsignarSerializer(serializers.Serializer):
     oficial_id = serializers.IntegerField()
     zona_ids = serializers.ListField(child=serializers.IntegerField(), allow_empty=False, max_length=200)
@@ -37,7 +34,7 @@ class AsignacionesView(APIView):
 
     @extend_schema(tags=["campo"], responses={200: dict})
     def get(self, request):
-        return ok({"items": servicio_campo().asignaciones(request.user, _int(request.query_params.get("oficial")))})
+        return ok({"items": servicio_campo().asignaciones(request.user, entero(request.query_params.get("oficial")))})
 
     @extend_schema(tags=["campo"], request=AsignarSerializer, responses={201: dict})
     def post(self, request):
@@ -94,7 +91,7 @@ class ProspectosView(APIView):
         ambito = ambito_de(request.user)
         if not ambito.marcadores_individuales:
             raise DomainError("SIN_PERMISO", "Su rol consulta información agregada, no registros individuales.", status=403)
-        filtros = {"zona": _int(request.query_params.get("zona")), "q": request.query_params.get("q", "")[:60]}
+        filtros = {"zona": entero(request.query_params.get("zona")), "q": request.query_params.get("q", "")[:60]}
         return ok(servicio_campo().prospectos(ambito, filtros, *_pagina(request)))
 
     @extend_schema(tags=["campo"], request=ProspectoSerializer, responses={201: dict})
@@ -123,7 +120,7 @@ class RutasView(APIView):
 
     @extend_schema(tags=["campo"], responses={200: dict})
     def get(self, request):
-        return ok({"items": servicio_campo().rutas(request.user, _int(request.query_params.get("oficial")))})
+        return ok({"items": servicio_campo().rutas(request.user, entero(request.query_params.get("oficial")))})
 
     @extend_schema(tags=["campo"], request=RutaSerializer, responses={201: dict})
     def post(self, request):
@@ -214,7 +211,7 @@ class VisitasView(APIView):
     @extend_schema(tags=["campo"], responses={200: dict})
     def get(self, request):
         q = request.query_params
-        filtros = {"desde": q.get("desde"), "hasta": q.get("hasta"), "zona": _int(q.get("zona"))}
+        filtros = {"desde": q.get("desde"), "hasta": q.get("hasta"), "zona": entero(q.get("zona"))}
         return ok(servicio_campo().visitas(request.user, filtros, *_pagina(request)))
 
     @extend_schema(tags=["campo"], request=VisitaSerializer, responses={201: dict})
@@ -234,7 +231,7 @@ class SeguimientoView(APIView):
         desde, hasta = serializers.DateField().to_internal_value(q.get("desde")), serializers.DateField().to_internal_value(q.get("hasta"))
         if desde > hasta:
             raise DomainError("VALIDACION", "La fecha inicial debe ser anterior a la final.")
-        return ok(servicio_campo().seguimiento(request.user, _int(q.get("oficial")), desde, hasta))
+        return ok(servicio_campo().seguimiento(request.user, entero(q.get("oficial")), desde, hasta))
 
 
 class AntesDespuesView(APIView):

@@ -3,7 +3,7 @@
 from decimal import Decimal
 
 from core.exceptions import DomainError, NoEncontrado
-from core.pagination import decode_cursor, encode_cursor
+from core.pagination import decode_cursor, encode_cursor, tamano_pagina
 from core.utils.numeros import redondear
 from core.utils.periodos import es_periodo, fin_de_periodo, periodo_anterior
 from modules.analitica.services.calculos import (
@@ -112,7 +112,9 @@ class ServicioConsultas:
         else:
             items.sort(key=lambda i: i["zona"]["nombre"], reverse=desc)
         inicio = decode_cursor(cursor, 1)[0] if cursor else 0
-        tamano = max(1, min(int(tamano), 100))
+        if not isinstance(inicio, int) or inicio < 0:
+            raise DomainError("CURSOR_INVALIDO", "El cursor de paginación no es válido.")
+        tamano = tamano_pagina(tamano)
         pagina = items[inicio: inicio + tamano]
         mas = inicio + tamano < len(items)
         return {"items": pagina, "next_cursor": encode_cursor([inicio + tamano]) if mas else None, "has_more": mas,

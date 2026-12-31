@@ -16,6 +16,7 @@ from core.exceptions import DomainError
 from core.responses import created, ok
 from core.security.permissions import requiere
 from core.security.throttles import CargasRateThrottle
+from core.utils.numeros import entero
 from core.utils.texto import nombre_archivo_seguro
 from modules.cartera.services.cargas import TIPOS
 
@@ -168,7 +169,7 @@ class ObservadosView(APIView):
     @extend_schema(tags=["observados"], responses={200: dict})
     def get(self, request):
         q = request.query_params
-        filtros = {k: q.get(k) for k in ("estado", "tipo", "periodo", "carga")}
+        filtros = {k: q.get(k) for k in ("estado", "tipo", "periodo")} | {"carga": entero(q.get("carga"))}
         return ok(servicio_observados().listar(filtros, *_pagina(request)))
 
 

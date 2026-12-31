@@ -3,12 +3,20 @@
 import csv
 import io
 from abc import ABC, abstractmethod
+from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+
+def _celda_csv(v):
+    """Excel ejecuta como fórmula un texto que empieza así: se antepone un apóstrofo para que lo muestre tal cual."""
+    if isinstance(v, str) and v.lstrip().startswith(("=", "+", "-", "@")) and not v.lstrip("+-").replace(".", "", 1).isdecimal():
+        return "'" + v
+    return v
 
 
 class Exportador(ABC):
@@ -29,12 +37,12 @@ class ExportadorCSV(Exportador):
         w = csv.writer(buf)
         w.writerow([reporte["titulo"]])
         for k, v in reporte["metadatos"]:
-            w.writerow([k, v])
+            w.writerow([k, _celda_csv(v)])
         for n in reporte.get("notas", []):
             w.writerow(["Nota", n])
         w.writerow([])
         w.writerow(reporte["columnas"])
-        w.writerows(reporte["filas"])
+        w.writerows([_celda_csv(c) for c in f] for f in reporte["filas"])
         return ("﻿" + buf.getvalue()).encode("utf-8")
 
 
@@ -49,7 +57,7 @@ class ExportadorPDF(Exportador):
         st = getSampleStyleSheet()
         azul = colors.HexColor("#0f5daa")
         elementos = [Paragraph(f"<font color='#0f5daa'><b>{reporte['titulo']}</b></font>", st["Title"])]
-        meta = "<br/>".join(f"<b>{k}:</b> {v}" for k, v in reporte["metadatos"])
+        meta = "<br/>".join(f"<b>{k}:</b> {escape(str(v))}" for k, v in reporte["metadatos"])
         elementos += [Paragraph(meta, st["Normal"]), Spacer(1, 5 * mm)]
         for n in reporte.get("notas", []):
             elementos.append(Paragraph(f"<i>{n}</i>", st["Italic"]))

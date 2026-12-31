@@ -373,13 +373,16 @@ La plataforma maneja datos financieros y personales de socios. Principios: míni
 - Campos adicionales marcados `sensible` se guardan como `***`.
 - El **historial** no contiene contraseñas, tokens ni datos personales completos: en las actualizaciones por reimportación, los campos personales (nombre, cédula, ubicación, dirección, ingreso) se registran como «[dato personal modificado]» y los demás con valor anterior y nuevo. *Compromiso aceptado*: para esos campos personales no se conserva el valor anterior en el historial (RF-006.04 queda cubierto con valores para los campos no personales); se documenta como decisión a validar con la cooperativa.
 - Reportes: agregados por zona, sin datos personales.
-- **Retención**: pendiente de política institucional (no se inventan plazos legales). Los archivos subidos se eliminan del almacenamiento privado al confirmar o cancelar la carga.
+- **Retención**: pendiente de política institucional (no se inventan plazos legales). Los archivos subidos se eliminan del almacenamiento privado al confirmar o cancelar la carga, y también si la confirmación falla. Una carga que se deja sin confirmar ni cancelar conserva su archivo original (con cédulas completas): el plazo para borrarla está por definir.
 - **Mapa base de terceros**: el proveedor de teselas (OpenFreeMap por defecto) ve el área geográfica consultada por cada usuario, **nunca** los datos de socios (los polígonos y puntos vienen de la API propia). Alternativa: autoalojar teselas (PMTiles) con `VITE_MAP_STYLE_URL`.
 
 ### Protección de API y archivos
 - CORS con orígenes explícitos (`DJANGO_TRUSTED_ORIGINS`), `ALLOWED_HOSTS` explícito, `DEBUG=False` fuera de desarrollo, HSTS/SSL redirect/cookies seguras en producción.
 - Cabeceras: `Cache-Control: no-store` y CSP restrictiva en `/api/`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`.
-- Límites de tasa: login 20/min/IP, cargas 10/hora/usuario, reportes 60/hora/usuario.
+- Límites de tasa: login 20/min/IP, cargas 10/hora/usuario, reportes 60/hora/usuario. El contador vive en la memoria de cada proceso: con los 3 *workers* de producción el máximo real puede llegar al triple. El bloqueo por cinco intentos fallidos sí es exacto, porque se cuenta en la base de datos.
+- **Dirección del cliente** (`core/security/red.py`): de `X-Forwarded-For` solo se usa la que agrega el proxy propio (`NUM_PROXIES = 1`); inventar direcciones no evita el bloqueo ni los límites.
+- **Reportes**: en CSV, los textos que Excel ejecutaría como fórmula llevan un apóstrofo; en PDF, los nombres de zona se tratan como texto y no como etiquetas.
+- La documentación OpenAPI (`/api/v1/docs/` y `/api/v1/schema/`) solo existe en desarrollo.
 - Cargas: extensión (.csv o .xlsx), tamaño (20 MB; un Excel, además, hasta 400 MB descomprimido), filas (200 000), **contenido real** (CSV sin bytes binarios y en UTF-8, Excel legible, encabezados válidos), nombre de archivo saneado, almacenamiento **fuera de directorios públicos** con nombre aleatorio y comprobación anti *path traversal*. GeoJSON: geometrías validadas con GEOS (tipo, validez, recuadro de Ecuador).
 - Consultas parametrizadas en todo SQL manual; filtros y ordenamientos por lista blanca; errores internos sin detalles en la respuesta (sí en logs con ID de correlación).
 - GDAL 3.10 (imagen trixie) para evitar accesos de red/archivo desde referencias espaciales maliciosas.
@@ -408,6 +411,7 @@ Apagado por defecto (`habilitar_modo_offline`). Cuando se enciende:
 - La conexión directa a la base de datos de la cooperativa (RF-005.05) no existe: el interruptor está apagado y bloqueado.
 - Modo campo sin conexión: ver la sección «Modo campo sin conexión (datos locales)». Apagado por defecto; un PIN local está pendiente de decisión institucional.
 - `npm audit` (dependencias de desarrollo): 4 avisos moderados en `glob`/`minimatch` que llegan por `workbox-build` → `vite-plugin-pwa`. Se usan solo al **compilar** (generan el *service worker*); no forman parte del paquete que recibe el navegador. La «corrección» automática bajaría a `vite-plugin-pwa` 1.1, que no declara compatibilidad con Vite 8. `npm audit --omit=dev` sigue en 0.
+- `pip-audit`: queda un aviso de Pillow (CVE-2026-137940, operaciones de ImageMath) sin versión corregida publicada; la aplicación no usa esa función.
 - Producción preparada pero no probada en un servidor real (ver sección «Despliegue y operación»).
 
 
@@ -421,7 +425,7 @@ Apagado por defecto (`habilitar_modo_offline`). Cuando se enciende:
 
 | Suite | Comando | Resultado real |
 |---|---|---|
-| Backend (pytest + pytest-django, PostgreSQL/PostGIS real) | `docker compose exec backend pytest` | **198 pruebas, 198 en verde** (14 del modo sin conexión) |
+| Backend (pytest + pytest-django, PostgreSQL/PostGIS real) | `docker compose exec backend pytest` | **222 pruebas, 222 en verde** (14 del modo sin conexión) |
 | Lint backend (ruff: E, F, W, B, I) | `docker compose exec backend ruff check .` | Sin errores |
 | Esquema OpenAPI | `docker compose exec backend python manage.py spectacular --validate --file /tmp/schema.yml` | 0 errores (88 avisos de tipado: vistas que responden `dict`) |
 | Dependencias Python | `docker compose exec backend pip-audit -r requirements/base.txt` | Sin vulnerabilidades conocidas (19-nov-2026) |
@@ -505,23 +509,23 @@ Capturas con Playwright del Panel a 1440×900 y 390×844 y del Mapa a 1440×900,
 | Pruebas | `config.settings.testing` | `docker compose exec backend pytest` (verificado) |
 | Producción | `config.settings.production` | `docker-compose.prod.yml` (preparado, no probado) |
 
-`production.py` se niega a arrancar si `DJANGO_ALLOWED_HOSTS` está vacío o contiene `*`, si falta `DJANGO_TRUSTED_ORIGINS` o si `DJANGO_SECRET_KEY` es corta o de ejemplo. `base.py` exige `DJANGO_SECRET_KEY`, `CEDULA_HMAC_KEY` y las credenciales de PostgreSQL.
+`production.py` se niega a arrancar si `DJANGO_ALLOWED_HOSTS` está vacío o contiene `*`, si falta `DJANGO_TRUSTED_ORIGINS` si algún origen no es `https://` o si `DJANGO_SECRET_KEY`, `CEDULA_HMAC_KEY` (≥ 40 caracteres y distinta de la anterior) o `POSTGRES_PASSWORD` (≥ 16) son cortas o de ejemplo. `base.py` exige `DJANGO_SECRET_KEY`, `CEDULA_HMAC_KEY` y las credenciales de PostgreSQL.
 
 ### Producción (preparada)
 
-Verificado localmente: las dos imágenes **construyen** (`docker build -f backend/Dockerfile.prod backend` y `docker build -f deploy/nginx/Dockerfile .`), la imagen final de Nginx no contiene Node, `nginx -t` es válido (con el host `backend` resoluble) y el backend corre como uid 10001 con los estáticos recopilados. **No** se levantó el conjunto `docker-compose.prod.yml` ni se probó en un servidor.
+Verificado localmente: las dos imágenes **construyen** (`docker build -f backend/Dockerfile.prod backend` y `docker build -f deploy/nginx/Dockerfile .`), la imagen final de Nginx no contiene Node, Nginx se ejecutó con esta configuración delante de Gunicorn (cabeceras, mapa e inicio de sesión comprobados en el navegador; el HTTPS se simuló) y el backend corre como uid 10001 con los estáticos recopilados. **No** se levantó el conjunto `docker-compose.prod.yml` ni se probó en un servidor.
 
 Componentes de `docker-compose.prod.yml`:
 - `db`: PostgreSQL 16 + PostGIS 3.5 con volumen persistente y sin puertos publicados.
 - `backend`: `backend/Dockerfile.prod` — Python 3.12, solo dependencias de ejecución, usuario sin privilegios (uid 10001), estáticos de Django recopilados en la construcción, **Gunicorn** (3 *workers*). Límites de recursos (2 CPU, 1 GB).
-- `web`: `deploy/nginx/Dockerfile` — etapa de construcción con Node que compila el frontend; la imagen final es Nginx con los estáticos (Node no llega a producción). Hace de proxy de `/api/` hacia Gunicorn y aplica cabeceras de seguridad y CSP.
+- `web`: `deploy/nginx/Dockerfile` — etapa de construcción con Node que compila el frontend; la imagen final es Nginx con los estáticos (Node no llega a producción). Hace de proxy de `/api/` hacia Gunicorn y aplica cabeceras de seguridad y CSP (`seguridad.conf`, incluido en cada `location` del frontend).
 
 Pasos:
 1. Crear `.env.produccion` (no versionado) a partir de `.env.example` con valores **nuevos** (no reutilice los del entorno local): `DJANGO_SETTINGS_MODULE=config.settings.production`, `DJANGO_SECRET_KEY` (≥ 50 caracteres aleatorios), `CEDULA_HMAC_KEY` (estable: si cambia, las huellas de cédula dejan de coincidir), `DJANGO_ALLOWED_HOSTS=dominio`, `DJANGO_TRUSTED_ORIGINS=https://dominio`, credenciales de base de datos y `VITE_MAP_STYLE_URL`.
 2. Construir y levantar: `docker compose -f docker-compose.prod.yml --env-file .env.produccion up -d --build`.
 3. Migraciones como **paso controlado** (no automático): `docker compose -f docker-compose.prod.yml --env-file .env.produccion exec backend python manage.py migrate`. Revise antes `migrate --plan`; no hay migraciones destructivas automáticas.
 4. Crear el primer administrador con un *shell* de Django o con un comando propio; **no ejecutar `seed_coac`** en producción (el comando se niega salvo `DEBUG=True` o `ALLOW_SEED=1` explícito). Cargar roles y permisos: ejecute una sola vez la parte de catálogo o exporte desde un entorno de pruebas (pendiente de procedimiento institucional).
-5. HTTPS: terminar TLS en Nginx (agregar certificado) o en un balanceador delante, con `X-Forwarded-Proto`. Producción activa `SECURE_SSL_REDIRECT`, HSTS y cookies `Secure`. El modo campo sin conexión (si se enciende `habilitar_modo_offline`) **requiere HTTPS**: el navegador no registra *service workers* ni ofrece geolocalización fuera de un contexto seguro. `sw.js`, `workbox-*.js` y `manifest.webmanifest` se sirven desde la raíz con `Cache-Control: no-cache` (bloque `location /`), de modo que una versión nueva se detecta en la siguiente visita.
+5. HTTPS: terminar TLS en Nginx (agregar certificado) o en un balanceador delante, con `X-Forwarded-Proto`. Con un balanceador, declare además su red en `nginx.conf` (`set_real_ip_from` y `real_ip_header`): si no, todos los usuarios parecerían tener la misma dirección y cinco intentos fallidos de cualquiera bloquearían esa cuenta para todos. Producción activa `SECURE_SSL_REDIRECT`, HSTS y cookies `Secure`. El modo campo sin conexión (si se enciende `habilitar_modo_offline`) **requiere HTTPS**: el navegador no registra *service workers* ni ofrece geolocalización fuera de un contexto seguro. `sw.js`, `workbox-*.js` y `manifest.webmanifest` se sirven desde la raíz con `Cache-Control: no-cache` (bloque `location /`), de modo que una versión nueva se detecta en la siguiente visita.
 
 ### Salud, logs y monitoreo
 - `GET /api/v1/health/` comprueba la base de datos y PostGIS (503 si no responde). Los *healthcheck* de Compose lo usan (verificado en desarrollo).

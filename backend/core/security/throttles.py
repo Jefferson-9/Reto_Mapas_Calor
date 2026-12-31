@@ -1,11 +1,13 @@
 from rest_framework.throttling import SimpleRateThrottle
 
+from core.security.red import ip_cliente
+
 
 class LoginRateThrottle(SimpleRateThrottle):
     scope = "login"
 
     def get_cache_key(self, request, view):
-        return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
+        return self.cache_format % {"scope": self.scope, "ident": ip_cliente(request)}
 
 
 class UsuarioRateThrottle(SimpleRateThrottle):

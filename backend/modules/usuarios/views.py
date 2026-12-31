@@ -11,7 +11,9 @@ from config.container import servicio_autenticacion, servicio_parametros, servic
 from core.exceptions import DomainError, error_body
 from core.responses import created, ok
 from core.security.permissions import requiere
+from core.security.red import ip_cliente
 from core.security.throttles import LoginRateThrottle
+from core.utils.numeros import entero
 from modules.usuarios.authentication import (
     borrar_cookie_refresh,
     emitir_tokens,
@@ -27,10 +29,6 @@ from modules.usuarios.serializers import (
     UsuarioActualizarSerializer,
     UsuarioCrearSerializer,
 )
-
-
-def _ip(request):
-    return request.META.get("REMOTE_ADDR")
 
 
 def _sesion_payload(usuario, access):
@@ -53,7 +51,7 @@ class LoginView(APIView):
             # Respuesta genérica también ante datos incompletos (RF-001.02)
             raise DomainError("CREDENCIALES_INVALIDAS", "No fue posible iniciar sesión. Verifique sus datos e intente nuevamente.", status=401)
         res = servicio_autenticacion().iniciar_sesion(
-            ser.validated_data["username"], ser.validated_data["password"], _ip(request), request.headers.get("User-Agent", "")
+            ser.validated_data["username"], ser.validated_data["password"], ip_cliente(request), request.headers.get("User-Agent", "")
         )
         refresh, access = emitir_tokens(res["usuario"]["id"], res["sesion_id"])
         response = ok(_sesion_payload(res["usuario"], access))
@@ -134,7 +132,7 @@ class UsuariosView(APIView):
     @extend_schema(tags=["usuarios"], responses={200: dict})
     def get(self, request):
         q = request.query_params
-        filtros = {"q": q.get("q", "").strip()[:60], "rol": q.get("rol"), "agencia": q.get("agencia"), "activo": _bool(q.get("activo"))}
+        filtros = {"q": q.get("q", "").strip()[:60], "rol": q.get("rol"), "agencia": entero(q.get("agencia")), "activo": _bool(q.get("activo"))}
         return ok(servicio_usuarios().listar(filtros, q.get("cursor"), q.get("page_size") or servicio_parametros().valor("tamano_pagina")))
 
     @extend_schema(tags=["usuarios"], request=UsuarioCrearSerializer, responses={201: dict})

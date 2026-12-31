@@ -241,6 +241,7 @@ class ServicioCargas:
         except Exception:
             # rollback completo ya aplicado por la transacción; se deja constancia del fallo
             self.cargas.actualizar(carga_id, {"estado": "fallida", "mensaje": "La carga falló y se revirtió por completo. No se guardó ningún registro."})
+            self.almacen.eliminar(carga["ruta_archivo"])  # trae cédulas completas y una carga fallida ya no se puede cancelar
             raise DomainError("CARGA_FALLIDA", "La carga falló y se revirtió por completo. No se guardó ningún registro.", status=500) from None
         self.almacen.eliminar(carga["ruta_archivo"])
         return resultado

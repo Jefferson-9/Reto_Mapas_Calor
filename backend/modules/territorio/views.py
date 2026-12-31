@@ -7,6 +7,7 @@ from core.responses import ok
 from core.security.permissions import requiere
 from core.security.scope import ambito_de
 from core.utils.geo import validar_coordenadas
+from core.utils.numeros import entero
 
 
 class AgenciasView(APIView):
@@ -23,8 +24,7 @@ class ZonasView(APIView):
         tipo = request.query_params.get("tipo")
         if tipo and tipo not in ("provincia", "canton", "parroquia", "barrio"):
             raise DomainError("VALIDACION", "Tipo de zona no válido.")
-        padre = request.query_params.get("padre")
-        padre_id = int(padre) if padre and padre.isdigit() else None
+        padre_id = entero(request.query_params.get("padre"))
         items = servicio_territorio().zonas(ambito_de(request.user), tipo=tipo, padre_id=padre_id)
         return ok({"items": items, "next_cursor": None, "has_more": False, "total_count": len(items)})
 
