@@ -2,7 +2,7 @@ import { CopyPlus, FilePlus2, Info, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { EditorCriterios } from '../components/analisis/EditorCriterios'
 import { DialogoRechazo, EstadoVersion, TarjetaVersion } from '../components/analisis/VersionCriterios'
-import { desdeVersion, versionVacia } from '../components/analisis/criteriosForm'
+import { desdeVersion, versionMatriz, versionVacia } from '../components/analisis/criteriosForm'
 import { ConfirmDialog, EmptyState, ErrorState, EtiquetaProvisional, LoadingState } from '../components/feedback/Estados'
 import { GlassButton, GlassPanel } from '../components/glass/Glass'
 import { Ensamblado, EncabezadoPagina, Grupo, Pieza } from '../components/layout/Ensamblado'
@@ -39,7 +39,8 @@ export default function Criterios() {
   const abrirEditor = (valores, origen) => setEditor((e) => ({ clave: (e?.clave || 0) + 1, valores, origen }))
   // Si ya hay un borrador abierto, se confirma antes de reemplazarlo
   const pedirEditor = (valores, origen) => (editor ? setReemplazo({ valores, origen }) : abrirEditor(valores, origen))
-  const nueva = () => pedirEditor(versionVacia(), 'Versión en blanco')
+  const cambiarMetodo = (m) => (m === 'matriz' ? pedirEditor(versionMatriz(), 'Matriz de 4 cuadrantes') : pedirEditor(versionVacia(), 'Versión en blanco'))
+  const nueva = () => cambiarMetodo('matriz')
   const plantilla = (v) => pedirEditor(desdeVersion(v), `Plantilla: versión ${v.version}${v.estado === 'vigente' ? ' (vigente)' : ''}`)
 
   const confirmarAprobacion = async () => {
@@ -71,7 +72,7 @@ export default function Criterios() {
     <Ensamblado className="flex flex-col gap-[var(--gap)]">
       <EncabezadoPagina
         titulo="Criterios de clasificación"
-        subtitulo="Versiones de categorías y reglas para clasificar y priorizar zonas"
+        subtitulo="Versiones de la matriz o de las reglas para clasificar y priorizar zonas"
         insignias={<EtiquetaProvisional texto="Umbrales DEMO / definición provisional" detalle="Los umbrales de los criterios son de demostración y deben validarse con la cooperativa; no son oficiales." />}
         extra={
           definir && (
@@ -110,7 +111,7 @@ export default function Criterios() {
         </div>
         <p className="flex items-start gap-2 text-xs text-muted md:max-w-sm">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-          Las reglas de una categoría se combinan con «Y». Las categorías se evalúan por prioridad (1 = mayor) y gana la primera que se cumple. Al aprobar una versión, la anterior se conserva como «Anterior» y la clasificación se recalcula.
+          La matriz ubica cada zona por su índice de oportunidad y de fortaleza frente a dos cortes. En las versiones por reglas, las de una categoría se combinan con «Y». Las categorías se evalúan por prioridad (1 = mayor) y gana la primera que se cumple. Al aprobar una versión, la anterior se conserva como «Anterior» y la clasificación se recalcula.
         </p>
       </GlassPanel>
 
@@ -121,6 +122,7 @@ export default function Criterios() {
             valoresIniciales={editor.valores}
             origen={editor.origen}
             alCancelar={() => setEditor(null)}
+            alCambiarMetodo={cambiarMetodo}
             alGuardado={() => {
               setEditor(null)
               recargar()

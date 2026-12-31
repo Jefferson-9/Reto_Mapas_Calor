@@ -101,11 +101,12 @@ class ServicioReportes:
         data = self.clasificacion.clasificacion(periodo, ambito)
         if not data["version"]:
             raise DomainError("SIN_CRITERIOS_VIGENTES", "No existe una versión de criterios aprobada: no es posible clasificar las zonas.", status=409)
-        columnas = ["Orden", "Código", "Zona", "Categoría", "Frecuencia de visita (días)", "Tasa de morosidad (%)", "Penetración (%)"]
+        columnas = ["Orden", "Código", "Zona", "Categoría", "Índice de oportunidad", "Índice de fortaleza", "Frecuencia de visita (días)", "Tasa de morosidad (%)", "Penetración (%)"]
         filas = []
         for it in data["items"]:
             ind = it["indicadores"] or {}
-            cat = it["categoria"]
+            cat, indices = it["categoria"], it["indices"] or {}
             filas.append([it["orden_atencion"], it["zona"]["codigo"], it["zona"]["nombre"], cat["nombre"] if cat else "Sin clasificar",
+                          _fmt(indices.get("oportunidad")), _fmt(indices.get("fortaleza")),
                           _fmt(cat["frecuencia_visita_dias"] if cat else None), _fmt(ind.get("tasa_morosidad")), _fmt(ind.get("penetracion_pct"))])
         return columnas, filas

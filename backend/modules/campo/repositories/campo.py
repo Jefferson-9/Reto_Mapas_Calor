@@ -2,10 +2,12 @@ from abc import ABC, abstractmethod
 
 from django.contrib.gis.geos import Polygon
 from django.db import connection
-from django.db.models import Max
+from django.db.models import Count, Max, Q
 
 from core.pagination import cursor_page
+from core.utils.numeros import razon_pct
 from modules.campo.models import AsignacionZonaOficial, PosibleSocio, RutaVisita, RutaVisitaDetalle, Visita
+from modules.campo.services.efectividad import CIERRES
 
 
 class ICampoRepository(ABC):
@@ -68,6 +70,9 @@ class ICampoRepository(ABC):
 
     @abstractmethod
     def ultimas_visitas(self, zona_ids, hasta) -> dict: ...
+
+    @abstractmethod
+    def conversion_por_zona(self, zona_ids, desde, hasta) -> dict: ...
 
     @abstractmethod
     def sincronizar_zonas_prospectos(self) -> int: ...
@@ -147,8 +152,6 @@ class PostgresCampoRepository(ICampoRepository):
                 for p in qs.values("id", "nombre_negocio", "ubicacion__punto", "zona_id")[:limite]]
 
     def contar_prospectos(self, zona_ids):
-        from django.db.models import Count
-
         return dict(PosibleSocio.objects.filter(zona_id__in=list(zona_ids)).values("zona_id").annotate(n=Count("id")).values_list("zona_id", "n"))
 
     def ruta_por_uuid(self, client_uuid):
@@ -216,6 +219,12 @@ class PostgresCampoRepository(ICampoRepository):
         """{zona: fecha de la última visita realizada hasta esa fecha}, la haya hecho cualquier oficial."""
         qs = Visita.objects.filter(zona_id__in=list(zona_ids), realizada=True, fecha_visita__lte=hasta).order_by()
         return dict(qs.values("zona_id").annotate(ultima=Max("fecha_visita")).values_list("zona_id", "ultima"))
+
+    def conversion_por_zona(self, zona_ids, desde, hasta):
+        """{zona: % de visitas realizadas que terminaron en socio captado o crédito colocado}; sin visitas en el rango, la zona no aparece."""
+        qs = Visita.objects.filter(zona_id__in=list(zona_ids), realizada=True, fecha_visita__range=(desde, hasta)).order_by()
+        filas = qs.values("zona_id").annotate(total=Count("id"), cierres=Count("id", filter=Q(resultado__in=CIERRES)))
+        return {f["zona_id"]: razon_pct(f["cierres"], f["total"]) for f in filas}
 
     def oficial(self, usuario_id):
         """Datos mínimos de un usuario para validar asignaciones (vía AUTH_USER_MODEL, sin acoplarse al módulo usuarios)."""

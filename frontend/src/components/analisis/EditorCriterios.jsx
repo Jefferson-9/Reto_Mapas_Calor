@@ -6,6 +6,9 @@ import { useToast } from '../../context/ToastContext'
 import { OPERADORES_CRITERIO, VARIABLES_CRITERIO, clasificacionApi } from '../../features/clasificacion/api'
 import { ConfirmDialog, EtiquetaProvisional } from '../feedback/Estados'
 import { Chip, GlassButton, GlassPanel, IconButton } from '../glass/Glass'
+import { etiquetaCuadrante } from '../../features/clasificacion/matriz'
+import { Segmentado } from '../layout/Pildora'
+import { EditorMatriz } from './EditorMatriz'
 import { Campo } from './Partes'
 import { aPayload, categoriaVacia, esquemaCriterios, lugarError, mapaErrores, reglaVacia } from './criteriosForm'
 import { CLASE_CONTROL } from './formatos'
@@ -70,34 +73,37 @@ function ReglaEditor({ base, indice, control, register, error, quitar, unica }) 
   )
 }
 
-function CategoriaEditor({ indice, control, register, error, quitar, unica, alCambiarEstructura }) {
+function CategoriaEditor({ indice, control, register, error, quitar, unica, alCambiarEstructura, matriz }) {
   const base = `categorias.${indice}`
   const reglas = useFieldArray({ control, name: `${base}.reglas` })
   const color = useWatch({ control, name: `${base}.color_hex` })
   const nombre = useWatch({ control, name: `${base}.nombre` })
   const errReglas = error(`${base}.reglas`)
+  const cuadrante = useWatch({ control, name: `${base}.cuadrante` })
   return (
     <li className="glass-inset flex flex-col gap-4 rounded-card p-4 md:p-5">
       <div className="flex items-center justify-between gap-2">
         <h3 className="flex min-w-0 items-center gap-2 text-base font-bold text-ink">
           <span className="size-4 shrink-0 rounded-full ring-2 ring-white" style={{ background: COLOR_OK.test(color || '') ? color : '#c9c2b4' }} aria-hidden />
           <span className="truncate">
-            Categoría {indice + 1}
+            {matriz ? 'Cuadrante' : 'Categoría'} {indice + 1}
             {nombre?.trim() ? `: ${nombre.trim()}` : ''}
           </span>
         </h3>
-        <GlassButton
-          variante="fantasma"
-          icono={Trash2}
-          tam="sm"
-          disabled={unica}
-          onClick={() => {
-            quitar()
-            alCambiarEstructura()
-          }}
-        >
-          Quitar categoría
-        </GlassButton>
+        {!matriz && (
+          <GlassButton
+            variante="fantasma"
+            icono={Trash2}
+            tam="sm"
+            disabled={unica}
+            onClick={() => {
+              quitar()
+              alCambiarEstructura()
+            }}
+          >
+            Quitar categoría
+          </GlassButton>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -147,6 +153,7 @@ function CategoriaEditor({ indice, control, register, error, quitar, unica, alCa
         </Campo>
       </div>
 
+      {matriz ? <p className="text-sm text-ink-2">Cuadrante: <strong className="text-ink">{etiquetaCuadrante(cuadrante)}</strong>. Sus reglas salen de los dos cortes.</p> : (
       <div className="flex flex-col gap-2">
         <p className="text-sm font-semibold text-ink-2">Reglas: la zona debe cumplir todas (Y)</p>
         {errReglas && (
@@ -183,6 +190,7 @@ function CategoriaEditor({ indice, control, register, error, quitar, unica, alCa
           Agregar regla
         </GlassButton>
       </div>
+      )}
     </li>
   )
 }
@@ -191,7 +199,8 @@ function CategoriaEditor({ indice, control, register, error, quitar, unica, alCa
  * Editor de una nueva versión de criterios (RF-011.01/02): categorías con reglas AND,
  * validación de consistencia en el servidor y guardado como pendiente de aprobación.
  */
-export function EditorCriterios({ valoresIniciales, origen, alGuardado, alCancelar }) {
+export function EditorCriterios({ valoresIniciales, origen, alGuardado, alCancelar, alCambiarMetodo }) {
+  const matriz = Boolean(valoresIniciales.matriz)
   const toast = useToast()
   const {
     control,
@@ -281,6 +290,7 @@ export function EditorCriterios({ valoresIniciales, origen, alGuardado, alCancel
             <EtiquetaProvisional texto="Umbrales DEMO / definición provisional" detalle="Los umbrales propuestos son de demostración: deben validarse con la cooperativa antes de usarse como oficiales." />
           </div>
         </div>
+        <Segmentado etiqueta="Método de clasificación" valor={matriz ? 'matriz' : 'reglas'} alCambiar={(m) => m !== (matriz ? 'matriz' : 'reglas') && alCambiarMetodo(m)} opciones={[{ valor: 'matriz', etiqueta: 'Matriz' }, { valor: 'reglas', etiqueta: 'Reglas' }]} />
       </div>
 
       <form noValidate onChange={alEditar} onSubmit={guardar} className="flex flex-col gap-5">
@@ -294,6 +304,8 @@ export function EditorCriterios({ valoresIniciales, origen, alGuardado, alCancel
           </p>
         )}
 
+        {matriz && <EditorMatriz control={control} register={register} error={error} />}
+
         <ol className="flex flex-col gap-4">
           {categorias.fields.map((c, i) => (
             <CategoriaEditor
@@ -305,10 +317,11 @@ export function EditorCriterios({ valoresIniciales, origen, alGuardado, alCancel
               unica={categorias.fields.length === 1}
               quitar={() => categorias.remove(i)}
               alCambiarEstructura={alCambiarEstructura}
+              matriz={matriz}
             />
           ))}
         </ol>
-        <GlassButton
+        {!matriz && <GlassButton
           icono={Plus}
           className="self-start"
           onClick={() => {
@@ -318,7 +331,7 @@ export function EditorCriterios({ valoresIniciales, origen, alGuardado, alCancel
           }}
         >
           Agregar categoría
-        </GlassButton>
+        </GlassButton>}
 
         {resultado && (
           <div role="status" aria-live="polite" className={`rounded-card p-4 text-sm ${resultado.valida ? 'bg-[#e6f5ee]' : 'bg-[#fbe9e5]'}`}>

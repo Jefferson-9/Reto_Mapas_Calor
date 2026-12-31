@@ -207,6 +207,7 @@ class ServicioConsultas:
         hay = [v for v in valores if v is not None]
         return {
             "periodo": periodo, "nivel": nivel, "variable": variable, "variable_etiqueta": VARIABLES_MAPA[variable],
+            "categorias": self.clasificacion.categorias_vigentes() if nivel == "barrio" else [],
             "zonas": {"type": "FeatureCollection", "features": poligonos}, "calor": {"type": "FeatureCollection", "features": centroides},
             "leyenda": rangos_leyenda(hay), "max_peso": max((abs(float(v)) for v in hay), default=0),
             "sin_datos_suficientes": len(hay) == 0, "mensaje": None if hay else "No hay datos suficientes para la variable y el período elegidos.",
@@ -253,6 +254,7 @@ class ServicioConsultas:
         return {"zona": self._zona_json(jer, zona_id), "ruta": [jer.por_id[a]["nombre"] for a in reversed(jer.ancestros(zona_id))],
                 "periodo": periodo, "indicadores": _ind_json(ind), "sin_datos": ind is None,
                 "categoria": {"nombre": cat["nombre"], "color_hex": cat["color_hex"]} if cat else None,
+                "matriz": self.clasificacion.matriz_de(periodo, zona_id) if zona_id in jer.hojas else None,
                 "prospectos": sum(prospectos.values()) if ambito.marcadores_individuales else None}
 
     # ----- CU-10: comparación temporal -----

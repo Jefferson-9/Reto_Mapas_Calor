@@ -28,6 +28,12 @@ def _horas_cliente(datos):
     return {"client_created_at": c.isoformat() if hasattr(c, "isoformat") else str(c)} if c else {}
 
 
+def _oportunidad(con_indices):
+    """Clave de orden: a igual categoría, primero la zona con más oportunidad (0 si la versión vigente no usa la matriz)."""
+    indices = (con_indices or {}).get("indices")
+    return -indices["oportunidad"] if indices and indices["oportunidad"] is not None else 0
+
+
 class ServicioCampo:
     def __init__(self, repo, territorio, territorio_repo, clasificacion, indicadores_repo, auditoria, uow, parametros, reloj):
         self.repo = repo
@@ -111,13 +117,14 @@ class ServicioCampo:
             items.append({
                 "zona": {"id": zid, "codigo": z["codigo"], "nombre": z["nombre"], "centroide": z["centroide"]},
                 "categoria": {"id": cat["id"], "nombre": cat["nombre"], "color_hex": cat["color_hex"], "prioridad": cat["prioridad"]} if cat else None,
+                "indices": cat["indices"] if cat else None,
                 "frecuencia_visita_dias": cat["frecuencia_visita_dias"] if cat else None,
                 "indicadores": {k: (None if ind is None or ind[k] is None else str(ind[k])) for k in
                                 ("total_socios", "total_creditos", "monto_cartera", "creditos_atrasados", "tasa_morosidad", "penetracion_pct")} if ind else None,
                 "sin_datos": ind is None,
                 "visitas": self._atencion(ultimas.get(zid), hoy, cat) if con_visitas else None,
             })
-        items.sort(key=lambda i: (i["categoria"]["prioridad"] if i["categoria"] else 10**6,
+        items.sort(key=lambda i: (i["categoria"]["prioridad"] if i["categoria"] else 10**6, _oportunidad(i),
                                   -float(i["indicadores"]["tasa_morosidad"]) if i["indicadores"] and i["indicadores"]["tasa_morosidad"] else 0,
                                   i["zona"]["nombre"]))
         for n, i in enumerate(items, 1):
@@ -177,7 +184,7 @@ class ServicioCampo:
     def sugerir_orden(self, zona_ids, periodo):
         cats = self.clasificacion.categorias_de(periodo, zona_ids)
         inds = {i["zona_id"]: i for i in self.indicadores.leer([periodo], zona_ids)}
-        return sorted(zona_ids, key=lambda z: (cats[z]["prioridad"] if cats.get(z) else 10**6,
+        return sorted(zona_ids, key=lambda z: (cats[z]["prioridad"] if cats.get(z) else 10**6, _oportunidad(cats.get(z)),
                                                -float(inds[z]["tasa_morosidad"]) if z in inds and inds[z]["tasa_morosidad"] is not None else 0))
 
     def _validar_zonas_ruta(self, zona_ids, actor):
@@ -316,6 +323,8 @@ class ServicioCampo:
             self._auditar(actor, "visita_registrada" if realizada else "visita_no_realizada", f"Visita#{v['id']}",
                           f"Visita en «{v['zona']}» ({'realizada' if realizada else 'no realizada'})",
                           {"resultado": v["resultado"], "monto_colocado": v["monto_colocado"], "ruta_id": ruta_id, **_horas_cliente(datos)})
+            if realizada:
+                self.clasificacion.recalcular_ultimo()  # la visita cambia la fortaleza de la zona
         return v, True
 
     def visitas(self, actor, filtros, cursor, tamano):

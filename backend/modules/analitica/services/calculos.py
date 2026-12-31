@@ -2,8 +2,9 @@
 
 from decimal import Decimal
 
-from core.utils.numeros import razon_pct, redondear
+from core.utils.numeros import normalizar
 from modules.cartera.services.indicadores import agregar, tendencia
+from modules.cartera.services.mercado import mercado
 
 PALETA_SECUENCIAL = ["#fde7b0", "#f8c46a", "#ef9a3a", "#d9631f", "#a8351a"]
 VARIABLES_POTENCIAL = ["penetracion_baja", "hogares", "crecimiento", "prospectos", "mora_baja"]
@@ -31,37 +32,6 @@ def rangos_leyenda(valores, clases=5, paleta=PALETA_SECUENCIAL):
     limites = [vals[0], *[c for c in cortes if vals[0] < c < vals[-1]], vals[-1]]
     paso = len(paleta) / max(1, len(limites) - 1)
     return [{"desde": limites[i], "hasta": limites[i + 1], "color": paleta[min(len(paleta) - 1, int(i * paso))]} for i in range(len(limites) - 1)]
-
-
-def _suma(valores):
-    """Suma completa o None: un dato faltante no se trata como cero."""
-    return None if not valores or any(v is None for v in valores) else sum(valores)
-
-
-def potencial_colocacion(fila, hogares):
-    """Demanda estimada de crédito de una zona hoja: hogares que aún no son socios × cartera promedio por socio de la zona."""
-    if hogares is None or not fila["total_socios"]:
-        return None
-    return Decimal(max(0, hogares - fila["total_socios"])) * Decimal(fila["monto_cartera"]) / fila["total_socios"]
-
-
-def mercado(filas, zonas, prospectos):
-    """Indicadores de oportunidad y mercado de un grupo de zonas hoja con datos.
-
-    brecha = 100 − penetración (mínimo 0); cuota = socios / (socios + posibles socios registrados) × 100.
-    Sin posibles socios registrados la cuota es None: un 100 % solo diría que nadie ha levantado el mercado.
-    """
-    socios = sum(f["total_socios"] for f in filas)
-    hogares = _suma([zonas[f["zona_id"]]["hogares_estimados"] for f in filas])
-    negocios = _suma([zonas[f["zona_id"]]["negocios_estimados"] for f in filas])
-    posibles = sum(prospectos.get(f["zona_id"], 0) for f in filas)
-    potencial = _suma([potencial_colocacion(f, zonas[f["zona_id"]]["hogares_estimados"]) for f in filas])
-    return {
-        "hogares": hogares, "negocios": negocios,
-        "brecha_penetracion_pct": max(Decimal("0.00"), 100 - razon_pct(socios, hogares)) if hogares else None,
-        "cuota_mercado_pct": razon_pct(socios, socios + posibles) if posibles else None,
-        "potencial_colocacion": None if potencial is None else redondear(potencial),
-    }
 
 
 def agregar_por_nivel(jer, hojas, filas_por_zona, nivel, padre_id=None, prospectos=None):
@@ -97,15 +67,6 @@ def comparar_valores(serie):
         pasos.append({"desde": p0, "hasta": p1, "diferencia": None if dif is None else str(dif), "tendencia": tendencia(v0, v1),
                       "falta_informacion": v0 is None or v1 is None})
     return pasos
-
-
-def normalizar(valores):
-    """Min-máx a [0, 1] entre las zonas del mismo nivel y ámbito. Valores iguales → 0.5 (sin diferenciación)."""
-    presentes = [v for v in valores.values() if v is not None]
-    if not presentes:
-        return {k: None for k in valores}
-    lo, hi = min(presentes), max(presentes)
-    return {k: (None if v is None else (0.5 if hi == lo else (v - lo) / (hi - lo))) for k, v in valores.items()}
 
 
 def puntajes(crudos, pesos, bandas):

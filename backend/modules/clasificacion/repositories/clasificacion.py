@@ -14,7 +14,7 @@ class IClasificacionRepository(ABC):
     def vigente(self) -> dict | None: ...
 
     @abstractmethod
-    def crear_version(self, nota, categorias, autor_id) -> dict: ...
+    def crear_version(self, nota, categorias, autor_id, matriz=None) -> dict: ...
 
     @abstractmethod
     def cambiar_estado(self, version_id, estado, **extra) -> None: ...
@@ -31,7 +31,7 @@ def _version_dto(v):
         "id": v.id, "version": v.version, "estado": v.estado, "nota": v.nota,
         "creado_por": v.creado_por.username, "created_at": v.created_at,
         "aprobado_por": v.aprobado_por.username if v.aprobado_por_id else None, "aprobado_en": v.aprobado_en,
-        "motivo_rechazo": v.motivo_rechazo,
+        "motivo_rechazo": v.motivo_rechazo, "matriz": v.matriz,
         "categorias": [
             {"id": c.id, "nombre": c.nombre, "color_hex": c.color_hex, "prioridad": c.prioridad, "frecuencia_visita_dias": c.frecuencia_visita_dias,
              "descripcion": c.descripcion, "reglas": c.reglas}
@@ -58,10 +58,10 @@ class PostgresClasificacionRepository(IClasificacionRepository):
         v = _qs().filter(estado="vigente").first()
         return _version_dto(v) if v else None
 
-    def crear_version(self, nota, categorias, autor_id):
+    def crear_version(self, nota, categorias, autor_id, matriz=None):
         ultima = VersionCriterio.objects.select_for_update().order_by("-version").first()
         siguiente = (ultima.version if ultima else 0) + 1
-        v = VersionCriterio.objects.create(version=siguiente, estado="pendiente", nota=nota[:300], creado_por_id=autor_id)
+        v = VersionCriterio.objects.create(version=siguiente, estado="pendiente", nota=nota[:300], creado_por_id=autor_id, matriz=matriz)
         CategoriaClasificacion.objects.bulk_create([
             CategoriaClasificacion(version=v, nombre=c["nombre"][:80], color_hex=c["color_hex"], prioridad=c["prioridad"],
                                    frecuencia_visita_dias=c.get("frecuencia_visita_dias"), descripcion=c.get("descripcion", "")[:300],

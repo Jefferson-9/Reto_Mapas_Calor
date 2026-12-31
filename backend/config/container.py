@@ -35,7 +35,8 @@ def servicio_parametros():
     from core.parametros import ServicioParametros
     from core.repositories.parametros import PostgresParametrosRepository
 
-    return ServicioParametros(PostgresParametrosRepository(), auditoria(), uow())
+    return ServicioParametros(PostgresParametrosRepository(), auditoria(), uow(),
+                              al_cambiar={"habilitar_registro_visitas": lambda: servicio_clasificacion().recalcular_ultimo()})
 
 
 def reloj():
@@ -150,7 +151,8 @@ def servicio_clasificacion():
     from modules.clasificacion.repositories.clasificacion import PostgresClasificacionRepository
     from modules.clasificacion.services.clasificacion import ServicioClasificacion
 
-    return ServicioClasificacion(PostgresClasificacionRepository(), _repos_cartera()["indicadores"], servicio_territorio(), auditoria(), uow(), reloj())
+    return ServicioClasificacion(PostgresClasificacionRepository(), _repos_cartera()["indicadores"], servicio_territorio(), auditoria(), uow(), reloj(),
+                                 _repo_campo(), servicio_parametros())
 
 
 def servicio_campo():

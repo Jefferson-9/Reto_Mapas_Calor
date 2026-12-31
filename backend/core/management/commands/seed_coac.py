@@ -27,6 +27,7 @@ from modules.campo.models import AsignacionZonaOficial, PosibleSocio, RutaVisita
 from modules.cartera.esquemas_iniciales import ESQUEMAS_INICIALES
 from modules.cartera.models import CargaDatos, Credito, EsquemaCarga, Pago, RegistroObservado, Socio
 from modules.clasificacion.models import CategoriaClasificacion, VersionCriterio
+from modules.clasificacion.services.matriz import COMPONENTES
 from modules.territorio.models import Agencia, Ubicacion, Zona
 from modules.usuarios.catalogo import MATRIZ, PERMISOS, ROLES
 from modules.usuarios.models import Permiso, Rol, Usuario
@@ -112,6 +113,15 @@ CRITERIOS = [
     ]),
 ]
 
+# Matriz del cliente: verde alta/fuerte, naranja alta/débil, azul baja/fuerte, gris baja/débil. Pesos, cortes y frecuencias provisionales.
+MATRIZ_DEMO = {"pesos": {eje: {c: 25 for c in comps} for eje, comps in COMPONENTES.items()}, "corte_oportunidad": 50, "corte_fortaleza": 50}
+CUADRANTES_DEMO = [
+    ("alta_fuerte", "Alta oportunidad / Fuerte", "#2E9E6B", 7, "Zona con mercado y buena presencia: sostener visitas semanales o quincenales."),
+    ("alta_debil", "Alta oportunidad / Débil", "#E8920C", 15, "Hay mercado y poca presencia: prospectar y vincular nuevos socios."),
+    ("baja_fuerte", "Baja oportunidad / Fuerte", "#1F70C4", 30, "Presencia consolidada con poco mercado nuevo: retener a los socios."),
+    ("baja_debil", "Baja oportunidad / Débil", "#4B5563", 60, "Poco mercado y poca presencia: ahorrar tiempo y combustible en visitas."),
+]
+
 PROSPECTOS = [
     ("Tienda de abarrotes El Pino", "Junto al parque", "Comercio minorista", "LOJ-SUC-05", 0.0011, -0.0009, "oficial"),
     ("Taller de costura Hilos de Oro", "Frente a la escuela", "Confección", "LOJ-CAR-02", -0.0010, 0.0012, "oficial"),
@@ -153,6 +163,7 @@ class Command(BaseCommand):
             self._observados(admin)
             self._criterios()
             self._campo(admin)
+            self._matriz()
             self._analitica(admin)
         if self.creado:
             container.auditoria().registrar(EventoAuditoria(
@@ -383,6 +394,20 @@ class Command(BaseCommand):
                                                       descripcion=desc, reglas=[{"variable": a, "operador": o, "umbral": float(u)} for a, o, u in reglas])
         container.servicio_clasificacion().recalcular_periodos(PERIODOS)
         self.creado.append("criterios v1 (anterior) y v2 (vigente) DEMO")
+
+    def _matriz(self):
+        """Versión con la matriz de 4 cuadrantes. Solo reemplaza a la vigente si esta es la de demostración; si no, queda pendiente."""
+        if VersionCriterio.objects.filter(matriz__isnull=False).exists():
+            return
+        svc, autor = container.servicio_clasificacion(), Usuario.objects.get(username="metodologia")
+        anterior = svc.vigente()
+        cats = [{"cuadrante": q, "nombre": n, "color_hex": c, "prioridad": i, "frecuencia_visita_dias": f, "descripcion": d}
+                for i, (q, n, c, f, d) in enumerate(CUADRANTES_DEMO, 1)]
+        v = svc.crear_version("DEMO — Matriz oportunidad / fortaleza de 4 cuadrantes (pesos y cortes provisionales).", cats, autor, MATRIZ_DEMO)
+        aplicar = not anterior or anterior["nota"].startswith("DEMO")
+        if aplicar:
+            svc.aprobar(v["id"], autor)
+        self.creado.append(f"criterios v{v['version']} con la matriz de 4 cuadrantes ({'vigente' if aplicar else 'pendiente de aprobación'}) DEMO")
 
     def _campo(self, admin):
         zonas = {z.codigo: z for z in Zona.objects.filter(tipo_zona="barrio")}

@@ -2,6 +2,7 @@ import { CalendarClock, CircleCheck, CircleMinus, CircleX, X } from 'lucide-reac
 import { campoApi, ESTADOS_FRECUENCIA, textoDias, textoRegla } from '../../features/campo/api'
 import { useApi } from '../../hooks/useApi'
 import { fmtEntero, fmtIndicador, fmtPct, fmtUSD, periodoCorto } from '../../utils/format'
+import { ExplicacionMatriz } from '../analisis/ExplicacionMatriz'
 import { ErrorState, LoadingState } from '../feedback/Estados'
 import { Chip } from '../glass/Glass'
 import { Casilla, CategoriaChip } from './Campos'
@@ -69,6 +70,22 @@ export function MotivoPrioridad({ zonaId, periodo }) {
   if (data.sin_datos) return <p className="rounded-card bg-white/60 p-3 text-sm text-ink-2">{data.mensaje || `Sin datos para ${periodoCorto(periodo)}.`}</p>
   const evaluadas = data.explicacion?.evaluadas || []
   const ganadora = data.explicacion?.categoria
+  if (data.explicacion?.matriz)
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-sm text-ink-2">
+          {ganadora ? (
+            <>
+              Clasificada como <strong className="text-ink">{ganadora}</strong> por sus índices de oportunidad y fortaleza.
+            </>
+          ) : (
+            'Faltan datos para ubicar la zona en la matriz.'
+          )}
+          {data.version && <span className="text-muted"> Criterios v{data.version}.</span>}
+        </p>
+        <ExplicacionMatriz matriz={data.explicacion.matriz} />
+      </div>
+    )
   return (
     <div className="flex flex-col gap-2">
       <p className="text-sm text-ink-2">
