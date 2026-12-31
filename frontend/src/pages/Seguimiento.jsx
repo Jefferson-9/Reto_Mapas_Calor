@@ -235,7 +235,7 @@ export default function Seguimiento() {
       <EncabezadoPagina
         titulo="Seguimiento de visitas"
         subtitulo={`${nombreOficial || 'Todos los oficiales de su ámbito'} · ${fmtDia(desde)} – ${fmtDia(hasta)}`}
-        insignias={<EtiquetaProvisional texto="Función condicionada" detalle="Las visitas previstas provienen de las rutas activas con fecha prevista dentro del rango." />}
+        insignias={<EtiquetaProvisional texto="Función condicionada" detalle="Las visitas previstas provienen de las rutas aprobadas y activas con fecha prevista dentro del rango." />}
       />
 
       {!rangoOk && (
@@ -298,7 +298,7 @@ export default function Seguimiento() {
             <EmptyState
               icono={ClipboardList}
               titulo={d?.previstas ? 'Sin pendientes' : 'Sin visitas previstas'}
-              texto={d?.previstas ? 'Todas las visitas previstas del rango tienen una visita realizada.' : 'No hay rutas activas con fecha prevista en este rango para el filtro elegido.'}
+              texto={d?.previstas ? 'Todas las visitas previstas del rango tienen una visita realizada.' : 'No hay rutas aprobadas con fecha prevista en este rango para el filtro elegido.'}
             />
           }
           columnas={[

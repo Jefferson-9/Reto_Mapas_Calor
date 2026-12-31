@@ -44,7 +44,7 @@ def campo(datos):
     CategoriaClasificacion.objects.create(version=ver, nombre="Todas", color_hex="#1F70C4", prioridad=1, frecuencia_visita_dias=7,
                                           reglas=[{"variable": "total_socios", "operador": ">=", "umbral": 0.0}])
     servicio_clasificacion().recalcular_periodos(["2026-10"])
-    ruta = RutaVisita.objects.create(nombre="R1", oficial=u["oficial"], fecha_prevista=hace(5))
+    ruta = RutaVisita.objects.create(nombre="R1", oficial=u["oficial"], fecha_prevista=hace(5), estado="aprobada")
     for i, zona in enumerate(("B1", "B2")):
         RutaVisitaDetalle.objects.create(ruta=ruta, orden=i + 1, zona=z[zona])
     comun = {"zona": z["B1"], "oficial": u["oficial"], "ruta": ruta, "fecha_visita": hace(5)}

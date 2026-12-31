@@ -231,7 +231,7 @@ class ServicioCampo:
             raise NoEncontrado()
         if r["oficial_id"] == actor.id:
             return r
-        if (actor.tiene_permiso("seguimiento.ver") or actor.tiene_permiso("zonas.asignar")) and r["oficial_id"] in self._oficiales_en_ambito(actor):
+        if any(actor.tiene_permiso(p) for p in ("seguimiento.ver", "zonas.asignar", "rutas.aprobar")) and r["oficial_id"] in self._oficiales_en_ambito(actor):
             return r
         raise NoEncontrado()
 
@@ -261,19 +261,44 @@ class ServicioCampo:
             cambios["nombre"] = (datos["nombre"] or "").strip()[:120] or r["nombre"]
         if "fecha_prevista" in datos and datos["fecha_prevista"]:
             cambios["fecha_prevista"] = datos["fecha_prevista"]
-        if "activa" in datos:
-            cambios["activa"] = bool(datos["activa"])
         if "zona_ids" in datos:
             zona_ids = list(datos["zona_ids"])
             self._validar_zonas_ruta(zona_ids, actor)
             if datos.get("orden_sugerido"):
                 zona_ids = self.sugerir_orden(zona_ids, periodo)
+        if cambios or zona_ids is not None:  # lo aprobado fue el contenido anterior: vuelve a revisión
+            cambios |= {"estado": "pendiente", "motivo_devolucion": "", "revisada_por_id": None, "revisada_en": None}
+        if "activa" in datos:
+            cambios["activa"] = bool(datos["activa"])
         with self.uow.atomic():
             nueva = self.repo.actualizar_ruta(ruta_id, cambios, zona_ids)
             self._auditar(actor, "ruta_actualizada", f"RutaVisita#{ruta_id}", f"Ruta «{nueva['nombre']}» actualizada",
                           {"zonas": [d["zona_id"] for d in nueva["detalles"]], **{k: v for k, v in cambios.items()}},
                           {"zonas": [d["zona_id"] for d in r["detalles"]]})
         return nueva
+
+    # ---------- Aprobación del rutero por el jefe de agencia ----------
+    def rutas_por_revisar(self, actor, estado):
+        return self.repo.rutas(self._oficiales_en_ambito(actor) - {actor.id}, estado=estado)
+
+    def decidir_ruta(self, ruta_id, datos, actor):
+        r = self.repo.ruta(ruta_id)
+        if not r or r["oficial_id"] not in self._oficiales_en_ambito(actor):
+            raise NoEncontrado()
+        if r["oficial_id"] == actor.id:
+            raise SinPermiso("No puede aprobar ni devolver su propia ruta.")
+        aprobar, motivo = datos["decision"] == "aprobar", (datos.get("motivo") or "").strip()
+        if not aprobar and len(motivo) < 5:
+            raise DomainError("VALIDACION", "Indique qué debe corregir el oficial.", [{"campo": "motivo", "mensaje": "Escriba al menos 5 caracteres."}])
+        cambios = {"estado": "aprobada" if aprobar else "devuelta", "motivo_devolucion": "" if aprobar else motivo,
+                   "revisada_por_id": actor.id, "revisada_en": self.reloj()}
+        with self.uow.atomic():
+            if not self.repo.decidir_ruta(ruta_id, datos["version"], cambios):
+                raise DomainError("RUTA_MODIFICADA", "La ruta cambió o ya fue revisada. Vuelva a abrirla antes de decidir.", status=409)
+            self._auditar(actor, "ruta_aprobada" if aprobar else "ruta_devuelta", f"RutaVisita#{ruta_id}",
+                          f"Ruta «{r['nombre']}» de {r['oficial']} {'aprobada' if aprobar else 'devuelta'}",
+                          {"estado": cambios["estado"], "version": datos["version"], "motivo": cambios["motivo_devolucion"]}, {"estado": "pendiente"})
+        return self.repo.ruta(ruta_id)
 
     # ---------- CU-17 / CU-18 (condicionados) ----------
     def _exigir_visitas_habilitadas(self):
@@ -313,6 +338,9 @@ class ServicioCampo:
             r = self.repo.ruta(ruta_id)
             if not r or r["oficial_id"] != actor.id or datos["zona_id"] not in [d["zona_id"] for d in r["detalles"]]:
                 raise DomainError("VALIDACION", "La ruta no corresponde a la zona o al oficial.", [{"campo": "ruta_id", "mensaje": "Ruta no válida."}])
+            if r["estado"] != "aprobada":
+                raise DomainError("RUTA_NO_APROBADA", "El jefe de agencia aún no aprueba esta ruta. Puede registrar la visita sin ruta.",
+                                  [{"campo": "ruta_id", "mensaje": "Ruta sin aprobar."}])
         with self.uow.atomic():
             v = self.repo.crear_visita({
                 "client_uuid": cu, "client_created_at": datos.get("client_created_at"), "zona_id": datos["zona_id"], "oficial_id": actor.id,

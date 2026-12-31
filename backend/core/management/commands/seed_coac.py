@@ -441,10 +441,12 @@ class Command(BaseCommand):
         hoy, visitas = datetime.date.today(), []
         for username, codigos in ASIGNACIONES.items():
             of = Usuario.objects.get(username=username)
+            jefe = Usuario.objects.get(username="jefe" if of.agencia.codigo == "MATRIZ" else "jefesur")
             visitables = [c for c in codigos if c not in ("LOJ-CAR-02", "LOJ-PUN-02")]
             for n in range(6):
                 fecha = hoy - datetime.timedelta(days=3 + 14 * (5 - n) + rnd.randint(0, 3))
-                ruta = RutaVisita.objects.create(nombre=f"Recorrido quincenal {n + 1} — demostración", oficial=of, fecha_prevista=fecha)
+                ruta = RutaVisita.objects.create(nombre=f"Recorrido quincenal {n + 1} — demostración", oficial=of, fecha_prevista=fecha,
+                                                 estado="aprobada", revisada_por=jefe, revisada_en=datetime.datetime.now(datetime.timezone.utc))
                 for i, cod in enumerate(rnd.sample(visitables, 3)):
                     RutaVisitaDetalle.objects.create(ruta=ruta, orden=i + 1, zona=zonas[cod])
                     if rnd.random() < 0.12:

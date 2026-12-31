@@ -97,8 +97,8 @@ export default function Visitas() {
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(esquema), defaultValues: inicial })
   const [zonaId, realizada, rutaId, resultado] = useWatch({ control, name: ['zona_id', 'realizada', 'ruta_id', 'resultado'] })
-  // Las rutas aún en la cola («local-…») no tienen id del servidor: no se pueden vincular a una visita
-  const rutasDeZona = useMemo(() => (rutas.data?.items || []).filter((r) => !r.local && r.detalles.some((d) => String(d.zona_id) === zonaId)), [rutas.data, zonaId])
+  // Solo se vinculan rutas aprobadas; las que siguen en la cola («local-…») aún no tienen estado
+  const rutasDeZona = useMemo(() => (rutas.data?.items || []).filter((r) => r.estado === 'aprobada' && r.detalles.some((d) => String(d.zona_id) === zonaId)), [rutas.data, zonaId])
   const rutaInvalida = rutaId && rutas.data && !rutasDeZona.some((r) => String(r.id) === rutaId)
 
   const bloqueada = bloqueoEnvio || lista.error?.code === 'VISITAS_DESHABILITADAS'
@@ -196,7 +196,7 @@ export default function Visitas() {
               />
             </Campo>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Campo id="v-ruta" etiqueta="Ruta" opcional error={errors.ruta_id?.message} ayuda={zonaId && rutas.data && rutasDeZona.length === 0 ? 'Ninguna ruta activa incluye esta zona.' : undefined}>
+              <Campo id="v-ruta" etiqueta="Ruta" opcional error={errors.ruta_id?.message} ayuda={zonaId && rutas.data && rutasDeZona.length === 0 ? 'Ninguna ruta aprobada incluye esta zona.' : undefined}>
                 <Controller
                   control={control}
                   name="ruta_id"

@@ -2,7 +2,8 @@ from abc import ABC, abstractmethod
 
 from django.contrib.gis.geos import Polygon
 from django.db import connection
-from django.db.models import Count, Max, Q
+from django.db.models import Count, F, Max, Q
+from django.utils import timezone
 
 from core.pagination import cursor_page
 from core.utils.numeros import razon_pct
@@ -51,10 +52,13 @@ class ICampoRepository(ABC):
     def ruta(self, ruta_id) -> dict | None: ...
 
     @abstractmethod
-    def rutas(self, oficial_ids, solo_activas=True) -> list: ...
+    def rutas(self, oficial_ids, solo_activas=True, estado=None) -> list: ...
 
     @abstractmethod
     def actualizar_ruta(self, ruta_id, cambios, zona_ids=None) -> dict: ...
+
+    @abstractmethod
+    def decidir_ruta(self, ruta_id, version, cambios) -> bool: ...
 
     @abstractmethod
     def visita_por_uuid(self, client_uuid) -> dict | None: ...
@@ -92,7 +96,9 @@ def _prospecto_dto(p):
 
 def _ruta_dto(r):
     return {"id": r.id, "client_uuid": r.client_uuid, "nombre": r.nombre, "oficial_id": r.oficial_id, "oficial": r.oficial.nombre_completo,
-            "fecha_prevista": r.fecha_prevista, "activa": r.activa, "created_at": r.created_at, "updated_at": r.updated_at,
+            "fecha_prevista": r.fecha_prevista, "activa": r.activa, "estado": r.estado,
+            "motivo_devolucion": r.motivo_devolucion, "revisada_por": r.revisada_por.nombre_completo if r.revisada_por_id else None,
+            "revisada_en": r.revisada_en, "version": r.version, "created_at": r.created_at, "updated_at": r.updated_at,
             "detalles": [{"orden": d.orden, "zona_id": d.zona_id, "zona": d.zona.nombre, "zona_codigo": d.zona.codigo,
                           "centroide": [d.zona.centroide.x, d.zona.centroide.y] if d.zona.centroide else None} for d in r.detalles.all()]}
 
@@ -155,7 +161,7 @@ class PostgresCampoRepository(ICampoRepository):
         return dict(PosibleSocio.objects.filter(zona_id__in=list(zona_ids)).values("zona_id").annotate(n=Count("id")).values_list("zona_id", "n"))
 
     def ruta_por_uuid(self, client_uuid):
-        r = RutaVisita.objects.select_related("oficial").prefetch_related("detalles__zona").filter(client_uuid=client_uuid).first()
+        r = RutaVisita.objects.select_related("oficial", "revisada_por").prefetch_related("detalles__zona").filter(client_uuid=client_uuid).first()
         return _ruta_dto(r) if r else None
 
     def crear_ruta(self, datos, zona_ids):
@@ -164,24 +170,31 @@ class PostgresCampoRepository(ICampoRepository):
         return self.ruta(r.id)
 
     def ruta(self, ruta_id):
-        r = RutaVisita.objects.select_related("oficial").prefetch_related("detalles__zona").filter(id=ruta_id).first()
+        r = RutaVisita.objects.select_related("oficial", "revisada_por").prefetch_related("detalles__zona").filter(id=ruta_id).first()
         return _ruta_dto(r) if r else None
 
-    def rutas(self, oficial_ids, solo_activas=True):
-        qs = RutaVisita.objects.select_related("oficial").prefetch_related("detalles__zona")
+    def rutas(self, oficial_ids, solo_activas=True, estado=None):
+        qs = RutaVisita.objects.select_related("oficial", "revisada_por").prefetch_related("detalles__zona")
         if oficial_ids is not None:
             qs = qs.filter(oficial_id__in=list(oficial_ids))
         if solo_activas:
             qs = qs.filter(activa=True)
-        return [_ruta_dto(r) for r in qs.order_by("-fecha_prevista", "-id")[:200]]
+        if estado:
+            qs = qs.filter(estado=estado)
+        orden = ("fecha_prevista", "id") if estado == "pendiente" else ("-fecha_prevista", "-id")  # por revisar: primero la más próxima
+        return [_ruta_dto(r) for r in qs.order_by(*orden)[:200]]
 
     def actualizar_ruta(self, ruta_id, cambios, zona_ids=None):
-        if cambios:
-            RutaVisita.objects.filter(id=ruta_id).update(**cambios)
+        RutaVisita.objects.filter(id=ruta_id).update(version=F("version") + 1, updated_at=timezone.now(), **cambios)
         if zona_ids is not None:
             RutaVisitaDetalle.objects.filter(ruta_id=ruta_id).delete()
             RutaVisitaDetalle.objects.bulk_create([RutaVisitaDetalle(ruta_id=ruta_id, orden=i + 1, zona_id=z) for i, z in enumerate(zona_ids)])
         return self.ruta(ruta_id)
+
+    def decidir_ruta(self, ruta_id, version, cambios):
+        """Aplica la decisión solo si la ruta sigue pendiente y es la versión revisada; False si cambió entretanto."""
+        qs = RutaVisita.objects.filter(id=ruta_id, activa=True, estado="pendiente", version=version)
+        return bool(qs.update(updated_at=timezone.now(), **cambios))
 
     def visita_por_uuid(self, client_uuid):
         v = Visita.objects.select_related("zona", "oficial", "ruta").filter(client_uuid=client_uuid).first()
@@ -204,7 +217,8 @@ class PostgresCampoRepository(ICampoRepository):
         return cursor_page(qs, ["-fecha_visita"], cursor, tamano, _visita_dto)
 
     def previstas_y_realizadas(self, oficial_ids, desde, hasta):
-        det = RutaVisitaDetalle.objects.select_related("ruta__oficial", "zona").filter(ruta__activa=True, ruta__fecha_prevista__range=(desde, hasta))
+        det = RutaVisitaDetalle.objects.select_related("ruta__oficial", "zona").filter(
+            ruta__activa=True, ruta__estado="aprobada", ruta__fecha_prevista__range=(desde, hasta))
         vis = Visita.objects.filter(fecha_visita__range=(desde, hasta))
         if oficial_ids is not None:
             det = det.filter(ruta__oficial_id__in=list(oficial_ids))

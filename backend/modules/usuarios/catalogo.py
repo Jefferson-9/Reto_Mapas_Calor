@@ -1,4 +1,4 @@
-"""Catálogo de 24 permisos y matriz inicial roles × permisos (sección 7.2).
+"""Catálogo de 25 permisos y matriz inicial roles × permisos (sección 7.2).
 
 Matriz por defecto, editable por seed/configuración y pendiente de validación con la cooperativa.
 """
@@ -18,6 +18,7 @@ PERMISOS = [
     ("zonas.asignar", "Asignar zonas a oficiales", "Trabajo de campo"),
     ("zonas.propias", "Limitar a zonas asignadas", "Trabajo de campo"),
     ("rutas.gestionar", "Organizar rutas de visita", "Trabajo de campo"),
+    ("rutas.aprobar", "Aprobar o devolver rutas de visita", "Trabajo de campo"),
     ("visitas.registrar", "Registrar visitas", "Trabajo de campo"),
     ("seguimiento.ver", "Supervisar visitas previstas y realizadas", "Trabajo de campo"),
     ("prospectos.registrar", "Registrar ubicación de posibles socios", "Trabajo de campo"),
@@ -38,7 +39,7 @@ MATRIZ = {
        "historial.ver", "usuarios.gestionar", "analisis.ejecutar", "config.gestionar"],
     "gerencia": _TODOS_CONSULTA + ["comparar.ver", "kpi.ver", "kpi.gestionar", "seguimiento.ver", "reportes.generar", "potencial.ver"],
     "jefe_agencia": _TODOS_CONSULTA
-    + ["comparar.ver", "zonas.asignar", "seguimiento.ver", "prospectos.registrar", "reportes.generar", "potencial.ver"],
+    + ["comparar.ver", "zonas.asignar", "rutas.aprobar", "seguimiento.ver", "prospectos.registrar", "reportes.generar", "potencial.ver"],
     "oficial": _TODOS_CONSULTA + ["zonas.propias", "rutas.gestionar", "visitas.registrar", "prospectos.registrar"],
     "supervisor": _TODOS_CONSULTA + ["comparar.ver", "kpi.ver", "seguimiento.ver", "reportes.generar"],
     "metodologia": _TODOS_CONSULTA + ["comparar.ver", "kpi.ver", "criterios.definir", "criterios.aprobar", "reportes.generar", "potencial.ver"],
