@@ -404,7 +404,7 @@ function TabRoles({ roles }) {
               role="radio"
               aria-checked={r.codigo === rol?.codigo}
               onClick={() => setSel(r.codigo)}
-              className={`press flex min-h-11 items-center gap-2 rounded-full px-4 text-sm ${r.codigo === rol?.codigo ? 'bg-white font-semibold text-enlace shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : 'glass-control text-ink-2 hover:bg-velo-2'}`}
+              className={`press flex min-h-11 items-center gap-2 rounded-full px-4 text-sm ${r.codigo === rol?.codigo ? 'bg-activo font-semibold text-enlace shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : 'glass-control text-ink-2 hover:bg-velo-2'}`}
             >
               {r.nombre}
               <span className="tnum rounded-full bg-ink/5 px-2 text-xs text-muted">{fmtEntero(r.usuarios)}</span>

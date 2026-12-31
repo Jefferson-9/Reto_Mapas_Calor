@@ -33,11 +33,16 @@ export function AuthProvider({ children }) {
     usuarioRef.current = usuario
   }, [usuario])
 
-  // Nivel de vidrio de la cuenta (valores en styles/glass.css); sin sesión rige el equilibrado
+  // Fondo y vidrio de la cuenta (valores en styles/fondos.css y styles/glass.css); sin sesión rige el equilibrado
+  const fondo = usuario?.fondo || 'equilibrado'
   const vidrio = usuario?.vidrio || 'equilibrado'
+  const apariencia = useMemo(() => ({ fondo, vidrio }), [fondo, vidrio])
   useLayoutEffect(() => {
-    document.documentElement.dataset.vidrio = vidrio
-  }, [vidrio])
+    const raiz = document.documentElement
+    Object.assign(raiz.dataset, apariencia)
+    // Color de la barra del navegador en el celular
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(raiz).getPropertyValue('--fondo-base').trim())
+  }, [apariencia])
 
   const cargarParametros = useCallback(async () => {
     try {
@@ -194,13 +199,14 @@ export function AuthProvider({ children }) {
     [aplicarSesion],
   )
 
-  /** Cambia el nivel de vidrio al instante y lo guarda en la cuenta; si no se pudo guardar, vuelve al anterior. */
-  const guardarVidrio = useCallback(async (valor) => {
-    const { id, vidrio: anterior } = usuarioRef.current
-    const poner = (v) => setUsuario((u) => (u?.id === id ? { ...u, vidrio: v } : u))
-    poner(valor)
+  /** Cambia el fondo o el vidrio al instante y lo guarda en la cuenta; si no se pudo guardar, vuelve al anterior. */
+  const guardarApariencia = useCallback(async (cambio) => {
+    const { id, ...previo } = usuarioRef.current
+    const anterior = Object.fromEntries(Object.keys(cambio).map((k) => [k, previo[k]]))
+    const poner = (v) => setUsuario((u) => (u?.id === id ? { ...u, ...v } : u))
+    poner(cambio)
     try {
-      await api.patch('/auth/me/', { vidrio: valor })
+      await api.patch('/auth/me/', cambio)
     } catch (e) {
       poner(anterior)
       throw e
@@ -249,8 +255,8 @@ export function AuthProvider({ children }) {
   const puede = useCallback((...permisos) => Boolean(usuario && permisos.some((p) => usuario.permisos?.includes(p))), [usuario])
 
   const valor = useMemo(
-    () => ({ usuario, parametros, iniciando, aviso, setAviso, login, logout, guardarVidrio, puede, recargarParametros: cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir, minutos }),
-    [usuario, parametros, iniciando, aviso, login, logout, guardarVidrio, puede, cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir],
+    () => ({ usuario, parametros, iniciando, aviso, setAviso, login, logout, apariencia, guardarApariencia, puede, recargarParametros: cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir, minutos }),
+    [usuario, parametros, iniciando, aviso, login, logout, apariencia, guardarApariencia, puede, cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir],
   )
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
 }

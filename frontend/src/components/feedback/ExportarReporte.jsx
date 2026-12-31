@@ -64,7 +64,7 @@ export function BotonExportar({ tipoInicial = 'creditos' }) {
             <span className="text-sm font-semibold text-ink-2">Tipo de reporte</span>
             <div className="grid grid-cols-2 gap-2">
               {TIPOS.map((t) => (
-                <button key={t.valor} type="button" onClick={() => setTipo(t.valor)} aria-pressed={tipo === t.valor} className={`press min-h-11 rounded-control px-3 text-sm ${tipo === t.valor ? 'bg-white font-semibold text-enlace shadow' : 'glass-control text-ink-2'}`}>
+                <button key={t.valor} type="button" onClick={() => setTipo(t.valor)} aria-pressed={tipo === t.valor} className={`press min-h-11 rounded-control px-3 text-sm ${tipo === t.valor ? 'bg-activo font-semibold text-enlace shadow' : 'glass-control text-ink-2'}`}>
                   {t.etiqueta}
                 </button>
               ))}

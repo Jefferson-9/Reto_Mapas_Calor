@@ -31,7 +31,7 @@ function FiltroCategoria({ activo, onClick, children, color }) {
       type="button"
       onClick={onClick}
       aria-pressed={activo}
-      className={`press inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm transition-colors ${activo ? 'bg-white font-semibold text-ink shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : 'glass-control text-ink-2 hover:text-ink'}`}
+      className={`press inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm transition-colors ${activo ? 'bg-activo font-semibold text-ink shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : 'glass-control text-ink-2 hover:text-ink'}`}
     >
       {activo ? <Check className="size-4 text-acento" aria-hidden /> : color && <span className="size-2.5 rounded-full ring-1 ring-white/70" style={{ background: color }} aria-hidden />}
       {children}

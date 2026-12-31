@@ -14,8 +14,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { z } from "zod";
-import logo from "../assets/logo-blanco.png";
+import logo from "../assets/logo.png";
 import { GlassButton, GlassPanel } from "../components/glass/Glass";
+import { Fondo } from "../components/layout/Cintas";
 import { useAuth } from "../context/AuthContext";
 import { useVidrio } from "../hooks/useVidrio";
 import { spring } from "../utils/motion";
@@ -57,8 +58,8 @@ export default function Login() {
   };
 
   return (
-    <div className="relative min-h-dvh overflow-hidden px-4 py-6 sm:px-6 lg:px-10">
-      <div className="backdrop" aria-hidden />
+    <div className="fondo-acceso relative min-h-dvh overflow-hidden px-4 py-6 sm:px-6 lg:px-10">
+      <Fondo />
 
       <div className="relative mx-auto grid w-full max-w-[1360px] items-center gap-7 lg:min-h-dvh lg:grid-cols-[minmax(0,1.16fr)_minmax(0,0.84fr)] lg:gap-10 lg:py-8 lg:-translate-y-6">
         <motion.section
@@ -99,7 +100,7 @@ export default function Login() {
             as="div"
             pieza={false}
             specular
-            className="relative z-10 w-fit max-w-full px-6 py-2.5 sm:px-7"
+            className="vidrio-logo relative z-10 w-fit max-w-full px-6 py-2.5 sm:px-7"
             style={{ borderRadius: "9999px" }}
           >
             <img src={logo} alt="" className="h-11 w-auto sm:h-[52px]" />
@@ -159,11 +160,13 @@ export default function Login() {
             className="glass specular w-full max-w-[420px] rounded-panel p-6 sm:p-8"
           >
             <div className="flex flex-col items-center gap-4 text-center">
-              <img
-                src={logo}
-                alt="Padre Julián Lorente — Cooperativa de Ahorro y Crédito"
-                className="h-14 w-auto"
-              />
+              <span className="vidrio-logo glass w-fit max-w-full rounded-full px-7 py-3">
+                <img
+                  src={logo}
+                  alt="Padre Julián Lorente — Cooperativa de Ahorro y Crédito"
+                  className="h-[52px] w-auto"
+                />
+              </span>
               <div>
                 <h1 className="display text-2xl font-bold">
                   Análisis geoespacial

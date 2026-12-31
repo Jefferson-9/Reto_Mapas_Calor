@@ -30,7 +30,8 @@ class UsuarioActualizarSerializer(serializers.Serializer):
 
 
 class PreferenciasSerializer(serializers.Serializer):
-    vidrio = serializers.ChoiceField(choices=["transparente", "equilibrado", "blanco"])
+    fondo = serializers.ChoiceField(choices=["oscuro", "equilibrado", "claro"], required=False)
+    vidrio = serializers.ChoiceField(choices=["transparente", "equilibrado", "blanco"], required=False)
 
 
 class PasswordSerializer(serializers.Serializer):

@@ -53,7 +53,7 @@ function ListaExpandida({ grupos, alNavegar, marcada, alMarcar }) {
                     onClick={alNavegar}
                     onPointerEnter={alMarcar && (() => alMarcar(i.to))}
                     data-marcada={marcada === i.to || undefined}
-                    className={({ isActive }) => `press flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm ${isActive ? 'bg-white font-semibold text-enlace shadow-[0_8px_18px_-10px_rgb(16_34_61/0.4)]' : 'text-ink-2 hover:bg-velo data-marcada:bg-velo data-marcada:text-ink'}`}
+                    className={({ isActive }) => `press flex min-h-11 items-center gap-3 rounded-2xl px-3 text-sm ${isActive ? 'bg-activo font-semibold text-enlace shadow-[0_8px_18px_-10px_rgb(16_34_61/0.4)]' : 'text-ink-2 hover:bg-velo data-marcada:bg-velo data-marcada:text-ink'}`}
                   >
                     <Icono className="size-5 shrink-0" aria-hidden />
                     <span className="flex-1 truncate">{i.etiqueta}</span>
@@ -184,7 +184,7 @@ export function FloatingSidebar() {
                     setMarcada(i.to)
                     setAbierta(true)
                   }}
-                  className="grid size-12 place-items-center rounded-full text-white -outline-offset-2 focus-visible:outline-white"
+                  className="grid size-12 place-items-center rounded-full text-ink -outline-offset-2 focus-visible:outline-current"
                 >
                   <span data-gota>
                     <IconoSeccion item={i} bloqueado={bloqueado} />
@@ -252,7 +252,7 @@ export function MobileTabBar() {
     claves: pestanas.map((p) => p.to).join(),
     eventos: { alElegir: (i) => (pestanas[i].to ? navigate(pestanas[i].to) : setMas(true)) },
   })
-  const clase = 'grid min-h-14 w-full grid-cols-1 place-items-center rounded-full text-white focus-visible:outline-white'
+  const clase = 'grid min-h-14 w-full grid-cols-1 place-items-center rounded-full text-ink focus-visible:outline-current'
   return (
     <>
       <nav ref={barra} aria-label="Navegación principal" className="no-print fixed inset-x-3 bottom-[calc(10px+var(--safe-bottom))] z-40 touch-none px-2 py-1.5 select-none md:hidden">

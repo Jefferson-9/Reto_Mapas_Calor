@@ -230,8 +230,8 @@ export default function Prospectos() {
               </GlassButton>
             </div>
             <div className="absolute bottom-8 left-3 z-10 flex flex-wrap gap-1.5">
-              <Chip tono="ambar" className="glass-strong not-print:bg-brand-900/80!">● Posibles socios</Chip>
-              <Chip tono="azul" className="glass-strong not-print:bg-brand-900/80!">● Punto marcado</Chip>
+              <Chip tono="ambar" className="glass-strong bg-rotulo!">● Posibles socios</Chip>
+              <Chip tono="azul" className="glass-strong bg-rotulo!">● Punto marcado</Chip>
             </div>
             {mapa.error && <AvisoMapa className="top-[108px] left-3">No se pudieron cargar los límites de las zonas.</AvisoMapa>}
           </GlassPanel>

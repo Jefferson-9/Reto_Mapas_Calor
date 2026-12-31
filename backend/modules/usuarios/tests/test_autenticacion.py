@@ -118,6 +118,13 @@ class TestPreferencias:
         assert oficial.get(self.URL).json()["data"]["vidrio"] == "blanco"
         assert jefe.get(self.URL).json()["data"]["vidrio"] == "equilibrado"
 
+    def test_fondo_y_vidrio_se_guardan_por_separado(self, base):
+        c = cliente_para(base["usuarios"]["oficial"])
+        c.patch(self.URL, {"vidrio": "blanco"}, format="json")
+        u = c.patch(self.URL, {"fondo": "claro"}, format="json").json()["data"]
+        assert (u["fondo"], u["vidrio"]) == ("claro", "blanco")
+        assert c.patch(self.URL, {"fondo": "rosado"}, format="json").status_code == 400
+
     def test_rechaza_niveles_desconocidos_y_exige_sesion(self, base):
         c = cliente_para(base["usuarios"]["oficial"])
         assert c.patch(self.URL, {"vidrio": "invisible"}, format="json").status_code == 400

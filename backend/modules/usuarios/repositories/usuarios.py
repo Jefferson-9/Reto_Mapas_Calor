@@ -80,6 +80,7 @@ class PostgresUsuarioRepository(IUsuarioRepository):
             return None
         dto = usuario_dto(u)
         dto["permisos"] = sorted(u.permisos_codigos)
+        dto["fondo"] = u.fondo
         dto["vidrio"] = u.vidrio
         return dto
 

@@ -50,7 +50,7 @@ export function PildoraSelect({ prefijo, valor, opciones, alCambiar, icono: Icon
 function Opcion({ activa, onClick, children, detalle }) {
   return (
     <li role="option" aria-selected={activa}>
-      <button type="button" onClick={onClick} className={`press flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-sm ${activa ? 'bg-white font-semibold text-enlace shadow-sm' : 'text-ink hover:bg-velo'}`}>
+      <button type="button" onClick={onClick} className={`press flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-sm ${activa ? 'bg-activo font-semibold text-enlace shadow-sm' : 'text-ink hover:bg-velo'}`}>
         <span className="flex-1">
           {children}
           {detalle && <span className="block text-xs font-normal text-muted">{detalle}</span>}
@@ -72,7 +72,7 @@ export function Segmentado({ opciones, valor, alCambiar, etiqueta }) {
           role="radio"
           aria-checked={valor === o.valor}
           onClick={() => alCambiar(o.valor)}
-          className={`press min-h-9 shrink-0 rounded-full px-4 text-sm transition-colors pointer-coarse:min-h-11 ${valor === o.valor ? 'bg-white font-semibold text-ink shadow-[0_4px_12px_-6px_rgb(16_34_61/0.35)]' : 'text-ink-2 hover:text-ink'}`}
+          className={`press min-h-9 shrink-0 rounded-full px-4 text-sm transition-colors pointer-coarse:min-h-11 ${valor === o.valor ? 'bg-activo font-semibold text-ink shadow-[0_4px_12px_-6px_rgb(16_34_61/0.35)]' : 'text-ink-2 hover:text-ink'}`}
         >
           {o.etiqueta}
         </button>

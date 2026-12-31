@@ -55,7 +55,7 @@ export function GlassModal({ abierto, alCerrar, titulo, descripcion, children, p
     <AnimatePresence>
       {abierto && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center md:items-center md:p-6">
-          <motion.div className="absolute inset-0 bg-[rgb(0_16_38/0.45)] backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={alCerrar} aria-hidden />
+          <motion.div className="absolute inset-0 bg-[var(--velo-modal)] backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={alCerrar} aria-hidden />
           <motion.div
             ref={vidrio}
             role="dialog"

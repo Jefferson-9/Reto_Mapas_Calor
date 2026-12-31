@@ -1,0 +1,239 @@
+/* ===== FONDOS Y COLORES =====
+   Cada usuario elige su fondo en «Mi perfil»; el atributo `data-fondo` va en <html> (y en las muestras del selector), siempre junto a `data-vidrio`.
+   Aquí se decide todo lo que cambia con el fondo: la pintura, el juego de colores de textos, rellenos y gráficos, y cómo se comporta el vidrio
+   encima. Los componentes no saben qué fondo hay: usan las variables y las heredan.
+   Para agregar un fondo: su pintura en el punto 1, su juego de colores en el 2 y su vidrio en el 3. */
+
+@layer components {
+
+/* ---------- 1. Pintura ---------- */
+[data-fondo='oscuro'] {
+  --fondo-base: #020a18;
+  --pintura:
+    radial-gradient(ellipse 50% 60% at 98% 0%, rgb(0 122 230 / 0.5), transparent 70%),
+    radial-gradient(ellipse 46% 50% at 0% 100%, rgb(0 176 220 / 0.26), transparent 70%),
+    radial-gradient(ellipse 34% 34% at 100% 104%, rgb(253 184 0 / 0.42), transparent 70%),
+    linear-gradient(160deg, #04122a 0%, #020a18 50%, #010610 100%);
+  --cinta-1: rgb(0 150 255 / 0.5);
+  --cinta-1-fin: rgb(0 70 190 / 0.12);
+  --cinta-2: rgb(0 205 235 / 0.1);
+  --cinta-2-fin: rgb(0 170 240 / 0.36);
+  --cinta-3: rgb(90 110 255 / 0.34);
+  --cinta-3-fin: rgb(0 160 255 / 0.2);
+  --cinta-filo: rgb(140 215 255 / 0.4);
+}
+[data-fondo='equilibrado'] {
+  --fondo-base: #003a68;
+  --pintura:
+    radial-gradient(ellipse 48% 58% at 96% 2%, rgb(0 134 206 / 0.56), transparent),
+    radial-gradient(ellipse 44% 40% at 100% 104%, rgb(249 179 0 / 0.46), transparent),
+    radial-gradient(ellipse 40% 46% at 0% 96%, rgb(0 122 176 / 0.34), transparent),
+    linear-gradient(160deg, #00487c 0%, #003a68 45%, #00254a 100%);
+  --cinta-1: rgb(70 176 236 / 0.3);
+  --cinta-1-fin: rgb(58 160 220 / 0.12);
+  --cinta-2: rgb(58 160 220 / 0.12);
+  --cinta-2-fin: rgb(90 190 240 / 0.17);
+  --cinta-3: rgb(58 160 220 / 0.2);
+  --cinta-3-fin: rgb(58 160 220 / 0.16);
+  --cinta-filo: rgb(170 222 250 / 0.2);
+}
+[data-fondo='claro'] {
+  --fondo-base: #e6f4fe;
+  --pintura:
+    radial-gradient(ellipse 52% 62% at 100% 0%, rgb(56 182 255 / 0.62), transparent 72%),
+    radial-gradient(ellipse 44% 46% at 100% 106%, rgb(255 200 20 / 0.72), transparent 72%),
+    radial-gradient(ellipse 46% 56% at 0% 104%, rgb(70 222 214 / 0.5), transparent 72%),
+    linear-gradient(155deg, #fafdff 0%, #e2f3ff 50%, #cfeaff 100%);
+  --cinta-1: rgb(0 140 230 / 0.44);
+  --cinta-1-fin: rgb(80 200 255 / 0.36);
+  --cinta-2: rgb(255 210 50 / 0.85);
+  --cinta-2-fin: rgb(255 196 0 / 0.8);
+  --cinta-3: rgb(40 205 210 / 0.42);
+  --cinta-3-fin: rgb(60 190 240 / 0.4);
+  --cinta-filo: rgb(255 255 255 / 0.95);
+}
+/* Inicio de sesión: aún no se sabe qué fondo prefiere quien entra, así que usa un azul intermedio entre el oscuro y el claro */
+.fondo-acceso {
+  --vidrio-luz: 0.54;
+  --pintura:
+    radial-gradient(ellipse 52% 60% at 96% 0%, rgb(92 190 240 / 0.6), transparent),
+    radial-gradient(ellipse 44% 40% at 100% 104%, rgb(255 200 50 / 0.5), transparent),
+    radial-gradient(ellipse 42% 50% at 0% 98%, rgb(70 190 215 / 0.42), transparent),
+    linear-gradient(160deg, #3587bd 0%, #2674ab 48%, #1b6098 100%);
+  --cinta-1: rgb(165 220 250 / 0.34);
+  --cinta-1-fin: rgb(140 205 245 / 0.18);
+  --cinta-2: rgb(140 205 245 / 0.18);
+  --cinta-2-fin: rgb(170 222 250 / 0.28);
+  --cinta-3: rgb(150 215 245 / 0.26);
+  --cinta-3-fin: rgb(150 215 245 / 0.22);
+  --cinta-filo: rgb(225 244 255 / 0.4);
+}
+.pintura-fondo {
+  background: var(--pintura);
+}
+
+/* ---------- 2. Juegos de color ----------
+   Texto oscuro: fondo claro, superficies blancas, mapa, impresión y lo seleccionado (blanco) en los fondos oscuros */
+:root,
+[data-fondo='claro'],
+.bg-white,
+.maplibregl-map,
+[data-fondo]:not([data-fondo='claro']) .bg-activo {
+  color-scheme: light;
+  --color-ink: #0b1f3a;
+  --color-ink-2: #1f3048;
+  --color-muted: #27374f;
+  --color-enlace: #00528c;
+  --color-acento: #0069b2;
+  --color-velo: rgb(0 105 178 / 0.07);
+  --color-velo-2: rgb(0 105 178 / 0.13);
+  --color-linea: rgb(0 82 140 / 0.16);
+  --color-carril: rgb(0 105 178 / 0.14);
+  --color-ficha: rgb(255 255 255 / 0.8);
+  --color-brand-50: #ecf5fc;
+  --color-brand-100: #d2e6f6;
+  --color-sun-100: #ffefb8;
+  --color-sun-700: #664700;
+  --color-ok: #2e9e6b;
+  --color-ok-ink: #1d6b48;
+  --color-ok-50: #e6f5ee;
+  --color-warn-ink: #8a4f00;
+  --color-danger-ink: #9e2410;
+  --color-danger-50: #fbe9e5;
+  --color-violeta: #5b3fa6;
+  --color-violeta-50: #efeafb;
+  --control: rgb(255 255 255 / 0.72);
+  --control-borde: rgb(0 105 178 / 0.2);
+  --control-luz: #fff;
+  --inset: rgb(255 255 255 / 0.5);
+  --inset-borde: rgb(0 105 178 / 0.13);
+  --grafico-rejilla: rgb(16 34 61 / 0.1);
+  --grafico-azul: #0069b2;
+  --grafico-oro: #e0a000;
+  --grafico-mora: #8f5bd6;
+  --grafico-verde: #2e9e6b;
+  --serie-1: #1f70c4;
+  --serie-2: #c98f00;
+  --serie-3: #8f5bd6;
+  --serie-4: #2e9e6b;
+  --serie-5: #c8341c;
+  --serie-6: #0b8a9a;
+  --serie-7: #d9631f;
+  --serie-8: #5b6b85;
+  --serie-9: #b84d8f;
+  --serie-10: #6c8f1f;
+  --color-activo: #fff;
+  --color-rotulo: rgb(255 255 255 / 0.92);
+}
+/* Texto claro: fondos oscuros y lo seleccionado (azul de la cooperativa) en el claro. Al imprimir no se aplica: el papel es blanco */
+@media screen {
+  [data-fondo='oscuro'],
+  [data-fondo='equilibrado'],
+  [data-fondo='claro'] .bg-activo {
+    color-scheme: dark;
+    --color-ink: #fff;
+    --color-ink-2: #f3f8fd;
+    --color-muted: #ebf4fc;
+    --color-enlace: #d6ebfc;
+    --color-acento: #9bd0f7;
+    --color-velo: rgb(255 255 255 / 0.06);
+    --color-velo-2: rgb(255 255 255 / 0.11);
+    --color-linea: rgb(255 255 255 / 0.18);
+    --color-carril: rgb(0 24 50 / 0.45);
+    --color-ficha: rgb(0 24 50 / 0.42);
+    --color-brand-50: rgb(0 40 80 / 0.55);
+    --color-brand-100: rgb(0 40 80 / 0.55);
+    --color-sun-100: rgb(64 46 0 / 0.6);
+    --color-sun-700: #ffe08a;
+    --color-ok: #4cc78f;
+    --color-ok-ink: #a5f3cd;
+    --color-ok-50: rgb(0 46 40 / 0.6);
+    --color-warn-ink: #ffd19a;
+    --color-danger-ink: #ffc4b8;
+    --color-danger-50: rgb(80 16 10 / 0.6);
+    --color-violeta: #ddd0ff;
+    --color-violeta-50: rgb(44 28 96 / 0.6);
+    --control: rgb(0 24 50 / 0.38);
+    --control-borde: rgb(255 255 255 / 0.24);
+    --control-luz: rgb(255 255 255 / 0.12);
+    --inset: rgb(255 255 255 / 0.06);
+    --inset-borde: rgb(255 255 255 / 0.17);
+    --grafico-rejilla: rgb(255 255 255 / 0.12);
+    --grafico-azul: #5db5f2;
+    --grafico-oro: #fdc800;
+    --grafico-mora: #fff;
+    --grafico-verde: #5fdba0;
+    --serie-1: #5db5f2;
+    --serie-2: #fdc800;
+    --serie-3: #c9a6ff;
+    --serie-4: #5fdba0;
+    --serie-5: #ff8f7a;
+    --serie-6: #4fdbe6;
+    --serie-7: #ffa866;
+    --serie-8: #c3cfdf;
+    --serie-9: #ff9fd4;
+    --serie-10: #c3e05a;
+    --color-activo: #fff;
+    --color-rotulo: rgb(0 42 82 / 0.82);
+  }
+  [data-fondo='claro'] {
+    --color-activo: #0069b2;
+  }
+  [data-fondo='claro'] .bg-activo {
+    --color-activo: #0069b2;
+  }
+}
+[data-fondo],
+.bg-white,
+.bg-activo,
+.maplibregl-map {
+  color: var(--color-ink);
+}
+
+/* ---------- 3. El vidrio sobre cada fondo ----------
+     --vidrio-tono       color con que se tiñen barras, menús y rótulos
+     --vidrio-solido     relleno sin transparencia (navegadores o preferencias que no la admiten)
+     --vidrio-viveza     saturación de lo que se ve a través
+     --vidrio-relieve    cantos y sombra: lo que separa la pieza del fondo
+     --gota-*            marca de la sección activa en las barras */
+[data-fondo='oscuro'],
+[data-fondo='equilibrado'] {
+  --vidrio-tono: 0 38 77;
+  --vidrio-solido: #1d4a73;
+  --vidrio-viveza: 1.3;
+  --vidrio-relieve:
+    inset 0 0 0 1px rgb(255 255 255 / 0.2), inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 0.8), inset -1.5px -1.5px 1px -0.5px rgb(255 255 255 / 0.42),
+    0 16px 30px -16px rgb(0 16 38 / 0.7);
+  --gota: #fff;
+  --gota-tinta: #0069b2;
+  --velo-modal: rgb(0 16 38 / 0.45);
+}
+[data-fondo='oscuro'] {
+  --vidrio-tono: 4 18 40;
+  --vidrio-solido: #0d2340;
+  --vidrio-viveza: 1.5;
+  --vidrio-relieve:
+    inset 0 0 0 1px rgb(150 205 255 / 0.2), inset 1.5px 1.5px 1px -0.5px rgb(225 243 255 / 0.9), inset -1.5px -1.5px 1px -0.5px rgb(150 210 255 / 0.5),
+    inset 0 0 22px rgb(70 160 255 / 0.09), 0 20px 40px -18px rgb(0 0 0 / 0.9);
+}
+[data-fondo='claro'] {
+  --vidrio-tono: 255 255 255;
+  --vidrio-solido: #f2f9ff;
+  --vidrio-viveza: 1.12;
+  --vidrio-relieve:
+    inset 0 0 0 1px rgb(255 255 255 / 0.6), inset 1.5px 1.5px 1px -0.5px #fff, inset -1.5px -1.5px 1px -0.5px rgb(255 255 255 / 0.95),
+    0 0 0 1px rgb(0 105 178 / 0.1), 0 18px 34px -18px rgb(0 82 140 / 0.45);
+  --gota: #0069b2;
+  --gota-tinta: #fff;
+  --velo-modal: rgb(0 60 110 / 0.28);
+}
+
+}
+
+/* El nivel de vidrio (styles/glass.css) está pensado para el fondo equilibrado; estos son sus ajustes en los otros dos */
+[data-fondo='oscuro'][data-vidrio='transparente'] { --vidrio-blanco: 0.035; --vidrio-luz: 0.86; }
+[data-fondo='oscuro'][data-vidrio='equilibrado'] { --vidrio-blanco: 0.09; --vidrio-luz: 0.78; }
+[data-fondo='oscuro'][data-vidrio='blanco'] { --vidrio-blanco: 0.17; --vidrio-luz: 0.56; }
+[data-fondo='claro'][data-vidrio='transparente'] { --vidrio-blanco: 0.26; --vidrio-luz: 1; --vidrio-tinte-barra: 0.4; --vidrio-tinte-denso: 0.78; }
+[data-fondo='claro'][data-vidrio='equilibrado'] { --vidrio-blanco: 0.46; --vidrio-luz: 1; --vidrio-tinte-barra: 0.46; --vidrio-tinte-denso: 0.8; }
+[data-fondo='claro'][data-vidrio='blanco'] { --vidrio-blanco: 0.68; --vidrio-luz: 1.02; --vidrio-tinte-barra: 0.5; --vidrio-tinte-denso: 0.84; }

@@ -32,7 +32,7 @@ function Alternar({ activo, onClick, children, deshabilitado }) {
       onClick={onClick}
       disabled={deshabilitado}
       aria-pressed={activo}
-      className={`press inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${activo ? 'bg-white font-semibold text-enlace shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : 'glass-control text-ink-2 hover:text-ink'}`}
+      className={`press inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${activo ? 'bg-activo font-semibold text-enlace shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : 'glass-control text-ink-2 hover:text-ink'}`}
     >
       {activo && <Check className="size-4" aria-hidden />}
       {children}

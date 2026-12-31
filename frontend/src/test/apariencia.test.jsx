@@ -6,17 +6,17 @@ vi.mock('../api/client', () => ({
   api: { get: vi.fn().mockResolvedValue({}), post: vi.fn().mockResolvedValue({}), patch: (...a) => patch(...a) },
   cacheClear: vi.fn(),
   onSesion: () => () => undefined,
-  restaurarSesion: vi.fn().mockResolvedValue({ access: 't', usuario: { id: 7, vidrio: 'transparente', permisos: [] } }),
+  restaurarSesion: vi.fn().mockResolvedValue({ access: 't', usuario: { id: 7, fondo: 'claro', vidrio: 'transparente', permisos: [] } }),
   setAccessToken: vi.fn(),
   ultimoFalloSesion: () => null,
 }))
 
-import { SelectorVidrio } from '../components/glass/SelectorVidrio'
+import { SelectorApariencia } from '../components/glass/SelectorApariencia'
 import { AuthProvider, useAuth } from '../context/AuthContext'
 import { ToastProvider } from '../context/ToastContext'
 
 const nivel = () => document.documentElement.dataset.vidrio
-const Pantalla = () => (useAuth().usuario ? <SelectorVidrio /> : null)
+const Pantalla = () => (useAuth().usuario ? <SelectorApariencia /> : null)
 const montar = () =>
   render(
     <ToastProvider>
@@ -26,7 +26,7 @@ const montar = () =>
     </ToastProvider>,
   )
 
-describe('Estilo del vidrio', () => {
+describe('Apariencia por usuario', () => {
   beforeEach(() => {
     patch.mockReset()
   })
@@ -41,11 +41,21 @@ describe('Estilo del vidrio', () => {
     expect(patch).toHaveBeenCalledWith('/auth/me/', { vidrio: 'blanco' })
   })
 
+  it('el fondo se cambia sin alterar el vidrio elegido', async () => {
+    patch.mockResolvedValue({})
+    montar()
+    expect(await screen.findByRole('radio', { name: /Claro/ })).toBeChecked()
+    fireEvent.click(screen.getByRole('radio', { name: /Oscuro/ }))
+    await waitFor(() => expect(document.documentElement.dataset.fondo).toBe('oscuro'))
+    expect(nivel()).toBe('transparente')
+    expect(patch).toHaveBeenCalledWith('/auth/me/', { fondo: 'oscuro' })
+  })
+
   it('vuelve al nivel anterior y avisa si no se pudo guardar', async () => {
     patch.mockRejectedValue(new Error('Sin conexión.'))
     montar()
     fireEvent.click(await screen.findByRole('radio', { name: /Más blanco/ }))
-    expect(await screen.findByText(/No se guardó el estilo del vidrio/)).toBeInTheDocument()
+    expect(await screen.findByText(/No se guardó la apariencia/)).toBeInTheDocument()
     expect(nivel()).toBe('transparente')
   })
 })

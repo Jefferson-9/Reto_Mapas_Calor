@@ -35,7 +35,7 @@ const formatoVariable = (v) => (x) => (v === 'var_atrasados' ? `${x > 0 ? '+' : 
 
 function Toggle({ activo, onClick, icono: Icono, children, deshabilitado, titulo, sobreFondo = false }) {
   return (
-    <button type="button" onClick={onClick} disabled={deshabilitado} aria-pressed={activo} title={titulo} className={`press flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium disabled:opacity-45 ${activo ? 'bg-white text-enlace shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : sobreFondo ? 'glass-control text-ink-2 hover:bg-velo-2' : 'text-ink-2 hover:bg-velo'}`}>
+    <button type="button" onClick={onClick} disabled={deshabilitado} aria-pressed={activo} title={titulo} className={`press flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium disabled:opacity-45 ${activo ? 'bg-activo text-enlace shadow-[0_6px_16px_-8px_rgb(16_34_61/0.4)]' : sobreFondo ? 'glass-control text-ink-2 hover:bg-velo-2' : 'text-ink-2 hover:bg-velo'}`}>
       <Icono className="size-4" aria-hidden />
       {children}
     </button>

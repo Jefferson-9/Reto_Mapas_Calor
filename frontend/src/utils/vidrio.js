@@ -109,7 +109,7 @@ const canal = (n, fila, escala) =>
 
 // El nivel lo fijan las variables de `styles/glass.css`: al cambiarlas se actualizan todas las piezas sin tocar los filtros
 const VIDRIO_ANTES = 'blur(var(--borroso))'
-const VIDRIO_DESPUES = 'brightness(var(--vidrio-luz)) saturate(1.25)'
+const VIDRIO_DESPUES = 'brightness(var(--vidrio-luz)) saturate(var(--vidrio-viveza))'
 
 /** Aplica refracción real a `elemento`: cápsula, o tarjeta si se da `radio`. Llamar a `medir(w, h)` al crear y cuando cambie de tamaño (px enteros). */
 export function crearVidrio(elemento, { borde, fuerza, radio, zoom = 1, dispersion = 0.03, densidad = 1, antes = VIDRIO_ANTES, despues = VIDRIO_DESPUES }) {

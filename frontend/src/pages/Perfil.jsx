@@ -1,6 +1,6 @@
 import { LogOut, ShieldCheck } from 'lucide-react'
 import { Chip, GlassButton, GlassPanel } from '../components/glass/Glass'
-import { SelectorVidrio } from '../components/glass/SelectorVidrio'
+import { SelectorApariencia } from '../components/glass/SelectorApariencia'
 import { Ensamblado, EncabezadoPagina } from '../components/layout/Ensamblado'
 import { useAuth } from '../context/AuthContext'
 import { useBarraSuperior } from '../context/FiltrosContext'
@@ -61,7 +61,7 @@ export default function Perfil() {
           <p className="mt-4 text-xs text-muted">La autorización se valida en el servidor en cada solicitud. Si un administrador cambia su rol o ámbito, los nuevos permisos rigen desde su siguiente acceso.</p>
         </GlassPanel>
         <GlassPanel className="p-6 lg:col-span-3">
-          <SelectorVidrio />
+          <SelectorApariencia />
         </GlassPanel>
       </div>
     </Ensamblado>
