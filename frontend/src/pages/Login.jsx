@@ -15,7 +15,6 @@ import { useForm } from "react-hook-form";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { z } from "zod";
 import logo from "../assets/logo.png";
-import logoBlanco from "../assets/logo-blanco.png";
 import { GlassButton, GlassPanel } from "../components/glass/Glass";
 import { useAuth } from "../context/AuthContext";
 import { spring } from "../utils/motion";
@@ -90,11 +89,16 @@ export default function Login() {
           />
 
           {/* Decorativo: el formulario ya lleva el logo con su texto alternativo */}
-          <img
-            src={logoBlanco}
-            alt=""
-            className="relative z-10 h-14 w-auto self-start drop-shadow-[0_2px_10px_rgb(8_42_82/0.55)] sm:h-[72px]"
-          />
+          <GlassPanel
+            as="div"
+            pieza={false}
+            specular
+            className="relative z-10 w-fit max-w-full px-6 py-2.5 shadow-lg sm:px-7"
+            // Vidrio más claro que el habitual: sobre la foto oscura el azul del logo no se leería
+            style={{ borderRadius: "9999px", background: "rgb(255 255 255 / 0.8)" }}
+          >
+            <img src={logo} alt="" className="h-11 w-auto sm:h-[52px]" />
+          </GlassPanel>
 
           <GlassPanel
             as="div"

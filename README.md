@@ -426,7 +426,7 @@ Apagado por defecto (`habilitar_modo_offline`). Cuando se enciende:
 | Dependencias Python | `docker compose exec backend pip-audit -r requirements/base.txt` | Sin vulnerabilidades conocidas (19-nov-2026) |
 | Frontend unitarias (Vitest + Testing Library, jsdom) | `docker compose exec frontend npx vitest run` | **45 pruebas, 45 en verde** (15 de la cola sin conexión) |
 | Lint frontend (ESLint 10 + react-hooks 7) | `docker compose exec frontend npm run lint` | 0 errores, 0 avisos |
-| Build de producción | `docker compose exec frontend npm run build` | Compila sin errores (aviso de tamaño del *chunk* de MapLibre, que solo carga en rutas con mapa); `vite-plugin-pwa` 2.0 genera `sw.js` con 104 archivos estáticos precargados (≈3,9 MB) y ninguna ruta de `/api` |
+| Build de producción | `docker compose exec frontend npm run build` | Compila sin errores (aviso de tamaño del *chunk* de MapLibre, que solo carga en rutas con mapa); `vite-plugin-pwa` 2.0 genera `sw.js` con 103 archivos estáticos precargados (≈3,8 MB) y ninguna ruta de `/api` |
 | Dependencias npm de ejecución | `docker compose exec frontend npm audit --omit=dev` | 0 vulnerabilidades el 19-nov-2026 (`npm audit` completo: 4 moderadas de compilación vía `workbox-build`; ver sección «Seguridad y privacidad») |
 | E2E (Playwright 1.65, Chromium headless en contenedor) | `docker compose --profile e2e run --rm e2e` | 33 de 33 en verde el 19-nov-2026; pendiente de repetir (ver sección E2E) |
 | Seed idempotente | `docker compose exec backend python manage.py seed_coac` (dos veces) | Mismos conteos tras la segunda ejecución; «Nuevos: nada» |
