@@ -424,7 +424,7 @@ Apagado por defecto (`habilitar_modo_offline`). Cuando se enciende:
 | Lint backend (ruff: E, F, W, B, I) | `docker compose exec backend ruff check .` | Sin errores |
 | Esquema OpenAPI | `docker compose exec backend python manage.py spectacular --validate --file /tmp/schema.yml` | 0 errores (88 avisos de tipado: vistas que responden `dict`) |
 | Dependencias Python | `docker compose exec backend pip-audit -r requirements/base.txt` | Sin vulnerabilidades conocidas (19-nov-2026) |
-| Frontend unitarias (Vitest + Testing Library, jsdom) | `docker compose exec frontend npx vitest run` | **45 pruebas, 45 en verde** (15 de la cola sin conexión) |
+| Frontend unitarias (Vitest + Testing Library, jsdom) | `docker compose exec frontend npx vitest run` | **47 pruebas, 47 en verde** (15 de la cola sin conexión) |
 | Lint frontend (ESLint 10 + react-hooks 7) | `docker compose exec frontend npm run lint` | 0 errores, 0 avisos |
 | Build de producción | `docker compose exec frontend npm run build` | Compila sin errores (aviso de tamaño del *chunk* de MapLibre, que solo carga en rutas con mapa); `vite-plugin-pwa` 2.0 genera `sw.js` con 103 archivos estáticos precargados (≈3,8 MB) y ninguna ruta de `/api` |
 | Dependencias npm de ejecución | `docker compose exec frontend npm audit --omit=dev` | 0 vulnerabilidades el 19-nov-2026 (`npm audit` completo: 4 moderadas de compilación vía `workbox-build`; ver sección «Seguridad y privacidad») |
