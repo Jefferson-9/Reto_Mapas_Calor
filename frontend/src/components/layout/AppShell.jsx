@@ -26,7 +26,7 @@ function ContenidoAnimado() {
 }
 
 export function AppShell() {
-  const { usuario, iniciando, salidaPropia } = useAuth()
+  const { usuario, iniciando } = useAuth()
   const location = useLocation()
   if (iniciando)
     return (
@@ -38,7 +38,7 @@ export function AppShell() {
         </main>
       </>
     )
-  if (!usuario) return <Navigate to="/login" replace state={salidaPropia ? null : { desde: location.pathname }} />
+  if (!usuario) return <Navigate to="/login" replace />
   return (
     <FiltrosProvider>
       <Fondo />

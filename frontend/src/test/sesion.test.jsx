@@ -1,14 +1,15 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { SiluetaPagina } from '../components/feedback/Siluetas'
 import { AppShell } from '../components/layout/AppShell'
 import { AuthProvider, useAuth } from '../context/AuthContext'
+import Login from '../pages/Login'
 
 vi.mock('../api/client', async (original) => ({
   ...(await original()),
   restaurarSesion: vi.fn().mockResolvedValue({ access: 't', usuario: { id: 7, permisos: [] } }),
-  api: { get: vi.fn().mockRejectedValue(new Error('sin datos')), post: vi.fn().mockResolvedValue({}), patch: vi.fn() },
+  api: { get: vi.fn().mockRejectedValue(new Error('sin datos')), post: vi.fn().mockResolvedValue({ access: 't', usuario: { id: 8, permisos: [] } }), patch: vi.fn() },
 }))
 // Aquí solo interesa a dónde lleva el armazón, no sus barras
 vi.mock('../components/layout/TopGlassBar', () => ({ TopGlassBar: () => null }))
@@ -20,11 +21,14 @@ function Ajustes() {
   return <button onClick={() => logout()}>Salir</button>
 }
 
-describe('cierre de sesión', () => {
-  it('quien cierra su sesión no vuelve a la página donde estaba', async () => {
+describe('inicio de sesión', () => {
+  it('siempre lleva al resumen, aunque la sesión anterior terminara en otra página', async () => {
     window.scrollTo = vi.fn()
     const router = createMemoryRouter(
-      [{ element: <AppShell />, children: [{ path: '/perfil', element: <Ajustes /> }] }, { path: '/login', element: <p>Entrar</p> }],
+      [
+        { path: '/login', element: <Login /> },
+        { element: <AppShell />, children: [{ path: '/perfil', element: <Ajustes /> }, { path: '/panel', element: <p>Resumen</p> }] },
+      ],
       { initialEntries: ['/perfil'] },
     )
     render(
@@ -34,8 +38,11 @@ describe('cierre de sesión', () => {
     )
     const salir = await screen.findByText('Salir')
     await act(async () => fireEvent.click(salir))
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
-    expect(router.state.location.state).toBeNull()
+    fireEvent.change(await screen.findByLabelText('Usuario'), { target: { value: 'otra' } })
+    fireEvent.change(document.querySelector('input[type=password]'), { target: { value: 'clave' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+    expect(await screen.findByText('Resumen')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/panel')
   })
 })
 

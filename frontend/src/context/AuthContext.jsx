@@ -29,7 +29,6 @@ export function AuthProvider({ children }) {
   const minutos = useRef(15)
   const timer = useRef(null)
   const usuarioRef = useRef(null)
-  const [salidaPropia, setSalidaPropia] = useState(false) // cerró la sesión él mismo: al volver a entrar empieza en el resumen
   // Antes de pintar: un clic inmediato ya encuentra al usuario
   useLayoutEffect(() => {
     usuarioRef.current = usuario
@@ -74,7 +73,6 @@ export function AuthProvider({ children }) {
       setUsuario(data.usuario)
       setSinConexion(false)
       setAutenticadoEn(Date.now())
-      setSalidaPropia(false)
       cargarParametros()
     },
     [cargarParametros],
@@ -239,7 +237,6 @@ export function AuthProvider({ children }) {
         /* el cierre local ocurre igual */
       }
       if (uid != null) await borrarTodo(uid)
-      setSalidaPropia(true)
       limpiar(mensaje)
     },
     [limpiar],
@@ -272,8 +269,8 @@ export function AuthProvider({ children }) {
   const puede = useCallback((...permisos) => Boolean(usuario && permisos.some((p) => usuario.permisos?.includes(p))), [usuario])
 
   const valor = useMemo(
-    () => ({ usuario, parametros, iniciando, salidaPropia, aviso, setAviso, login, logout, apariencia, guardarApariencia, puede, recargarParametros: cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir, minutos }),
-    [usuario, parametros, iniciando, salidaPropia, aviso, login, logout, apariencia, guardarApariencia, puede, cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir],
+    () => ({ usuario, parametros, iniciando, aviso, setAviso, login, logout, apariencia, guardarApariencia, puede, recargarParametros: cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir, minutos }),
+    [usuario, parametros, iniciando, aviso, login, logout, apariencia, guardarApariencia, puede, cargarParametros, sinConexion, autenticadoEn, borrarLocalYSalir],
   )
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
 }

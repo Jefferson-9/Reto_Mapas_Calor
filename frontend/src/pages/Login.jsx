@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Navigate, useLocation, useNavigate } from "react-router";
+import { Navigate, useNavigate } from "react-router";
 import { z } from "zod";
 import logo from "../assets/logo.png";
 import { GlassButton, GlassPanel } from "../components/glass/Glass";
@@ -29,7 +29,6 @@ const esquema = z.object({
 export default function Login() {
   const { usuario, iniciando, login, aviso } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
   const reducido = useReducedMotion();
   const vidrioForm = useVidrio(true);
   const [error, setError] = useState(null);
@@ -43,14 +42,14 @@ export default function Login() {
     defaultValues: { username: "", password: "" },
   });
 
-  if (!iniciando && usuario)
-    return <Navigate to={location.state?.desde || "/panel"} replace />;
+  // Siempre al resumen: en un equipo compartido nadie hereda la página de la sesión anterior
+  if (!iniciando && usuario) return <Navigate to="/panel" replace />;
 
   const enviar = async (datos) => {
     setError(null);
     try {
       await login(datos.username, datos.password);
-      navigate(location.state?.desde || "/panel", { replace: true });
+      navigate("/panel", { replace: true });
     } catch (e) {
       setError(e.message);
     }
