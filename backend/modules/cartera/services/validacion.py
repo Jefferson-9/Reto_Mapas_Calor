@@ -5,6 +5,7 @@ Clasificación (sección 8): válido · observado (incompleto, duplicado, sin ub
 """
 
 import datetime
+import functools
 import re
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
@@ -17,6 +18,10 @@ CAMPOS_MODELO = {
     "socios": {"codigo_socio", "cedula", "nombre", "agencia_codigo", "fecha_ingreso", "latitud", "longitud", "rango_ingreso", "direccion"},
     "creditos": {"codigo_credito", "codigo_socio", "monto", "fecha_desembolso", "plazo_meses", "estado"},
     "pagos": {"codigo_credito", "periodo", "valor_pagado", "valor_pendiente", "dias_atraso", "fecha_pago"},
+    "ahorros": {"agencia_codigo", "numero_socio", "saldo", "fecha_apertura", "estado_cuenta", "producto", "provincia", "promedio_semestral",
+                "fecha_ultimo_movimiento", "genero", "edad", "nivel_instruccion"},
+    "dpf": {"agencia_codigo", "numero_socio", "monto", "fecha_apertura", "fecha_vencimiento", "estado_deposito", "plazo_meses", "tasa", "interes",
+            "segmento", "renovacion", "frecuencia"},
 }
 ESTADOS_CREDITO = {"vigente", "vencido", "cancelado", "castigado"}
 
@@ -43,9 +48,11 @@ class Resultado:
         return self.rechazos + self.observaciones
 
 
+@functools.lru_cache(maxsize=20_000)
 def parse_fecha(texto):
-    s = (texto or "").strip()
-    for fmt in ("%Y-%m-%d", "%d/%m/%Y"):
+    """AAAA-MM-DD, DD/MM/AAAA o DD-MM-AAAA; se ignora la hora que agregan las exportaciones de Excel."""
+    s = re.sub(r"[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$", "", (texto or "").strip())
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"):
         try:
             return datetime.datetime.strptime(s, fmt).date()
         except ValueError:
@@ -81,13 +88,13 @@ def _json(v):
     return v
 
 
-def enmascarar_fila(fila_original, mapeo, campos):
+def enmascarar_fila(fila_original, mapeo, campos, mascara=cedula_mascara):
     """Copia de la fila con los campos sensibles enmascarados (para fila_raw y descargas)."""
     sensibles = {mapeo[c["campo"]] for c in campos if c.get("sensible") and c["campo"] in mapeo}
     out = {}
     for k, v in fila_original.items():
         if k in sensibles:
-            out[k] = cedula_mascara(v) if v else ""
+            out[k] = mascara(v) if v else ""
         else:
             out[k] = str(v)[:200]
     return out

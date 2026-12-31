@@ -38,7 +38,7 @@ def base(db):
         r.permisos.set(Permiso.objects.filter(codigo__in=MATRIZ[codigo]))
     ParametroSistema.actual()
     for tipo, campos in ESQUEMAS_INICIALES.items():
-        EsquemaCarga.objects.create(tipo=tipo, version=1, vigente=True, campos=campos)
+        EsquemaCarga.objects.get_or_create(tipo=tipo, version=1, defaults={"vigente": True, "campos": campos})  # ahorros y dpf vienen de una migración
     matriz = Agencia.objects.create(codigo="MATRIZ", nombre="Matriz", ubicacion=Point(-79.20, -3.99, srid=4326))
     sur = Agencia.objects.create(codigo="SUR", nombre="Sur", ubicacion=Point(-79.20, -4.02, srid=4326))
     prov = Zona.objects.create(codigo="P", nombre="Provincia", tipo_zona="provincia", poligono=cuadro(-79.20, -4.0, 0.05))

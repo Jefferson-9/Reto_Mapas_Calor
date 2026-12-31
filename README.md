@@ -158,7 +158,8 @@ Todo lo que carga `seed_coac` es **sintético**: 24 barrios de Loja y Catamayo c
 - Límites geográficos oficiales (GAD/INEC) con fuente y licencia.
 - Política de retención de datos y de respaldos.
 - Modo campo sin conexión (riesgo del Acta): implementado y probado, **apagado por defecto**; la cooperativa debe validarlo antes de encenderlo, decidir la política de un PIN local (hoy no existe) y si se ofrece un mapa base descargable.
-- Procesamiento asíncrono para archivos mayores a 20 MB / 100 000 filas.
+- Procesamiento asíncrono para archivos mayores a 20 MB / 200 000 filas.
+- Nombres oficiales de las 22 agencias: están registradas por código («Agencia 1 (nombre por confirmar)»).
 - Despliegue productivo real (perfil preparado, no probado).
 
 ## 14. Solución de problemas
@@ -337,7 +338,7 @@ La plataforma maneja datos financieros y personales de socios. Principios: míni
 - CORS con orígenes explícitos (`DJANGO_TRUSTED_ORIGINS`), `ALLOWED_HOSTS` explícito, `DEBUG=False` fuera de desarrollo, HSTS/SSL redirect/cookies seguras en producción.
 - Cabeceras: `Cache-Control: no-store` y CSP restrictiva en `/api/`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`.
 - Límites de tasa: login 20/min/IP, cargas 10/hora/usuario, reportes 60/hora/usuario.
-- Cargas: extensión, tamaño (20 MB), filas (100 000), **contenido real** (sin bytes binarios, UTF-8, encabezados válidos), nombre de archivo saneado, almacenamiento **fuera de directorios públicos** con nombre aleatorio y comprobación anti *path traversal*. GeoJSON: geometrías validadas con GEOS (tipo, validez, recuadro de Ecuador).
+- Cargas: extensión (.csv o .xlsx), tamaño (20 MB; un Excel, además, hasta 400 MB descomprimido), filas (200 000), **contenido real** (CSV sin bytes binarios y en UTF-8, Excel legible, encabezados válidos), nombre de archivo saneado, almacenamiento **fuera de directorios públicos** con nombre aleatorio y comprobación anti *path traversal*. GeoJSON: geometrías validadas con GEOS (tipo, validez, recuadro de Ecuador).
 - Consultas parametrizadas en todo SQL manual; filtros y ordenamientos por lista blanca; errores internos sin detalles en la respuesta (sí en logs con ID de correlación).
 - GDAL 3.10 (imagen trixie) para evitar accesos de red/archivo desde referencias espaciales maliciosas.
 
@@ -493,7 +494,8 @@ docker compose -f docker-compose.prod.yml exec -T db sh -c 'pg_restore -U "$POST
 > **Windows CMD:** los ejemplos anteriores usan sintaxis de shell Unix (`$(date ...)`) y redirecciones. Ejecutarlos desde Bash/WSL, o adaptar el nombre del archivo manualmente en CMD. La restauración no ha sido probada.
 
 ### Límites operativos
-- Cargas síncronas: 20 MB y 100 000 filas por archivo (configurables en Parámetros). Un volumen mayor requeriría procesamiento asíncrono (Celery/Redis o similar), no incluido.
+- Ahorros y depósitos a plazo (DPF): cada carga es la foto completa de un período y reemplaza a la anterior, porque los archivos no traen un identificador por cuenta. El número de socio (a veces una cédula) solo se guarda como huella HMAC y máscara; la fecha de nacimiento, la etnia y el usuario ejecutivo no se importan.
+- Cargas síncronas: 20 MB y 200 000 filas por archivo (configurables en Parámetros). Un volumen mayor requeriría procesamiento asíncrono (Celery/Redis o similar), no incluido.
 - Nginx: `client_max_body_size 25m`, `proxy_read_timeout 180s` para cargas grandes.
 - Mapa: hasta 3 000 puntos individuales por consulta y `bbox` máximo de 0,6° (configurable).
 

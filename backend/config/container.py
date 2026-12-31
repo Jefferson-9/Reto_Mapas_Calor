@@ -85,10 +85,12 @@ def _repos_cartera():
         PostgresObservadoRepository,
     )
     from modules.cartera.repositories.datos import PostgresDatosRepository, PostgresIndicadorRepository
+    from modules.cartera.repositories.saldos import PostgresSaldosRepository
 
     return {
         "cargas": PostgresCargaRepository(), "esquemas": PostgresEsquemaRepository(), "observados": PostgresObservadoRepository(),
         "datos": PostgresDatosRepository(), "indicadores": PostgresIndicadorRepository(),
+        "saldos": PostgresSaldosRepository(),
     }
 
 
@@ -122,7 +124,7 @@ def servicio_cargas():
     r = _repos_cartera()
     return ServicioCargas(
         r["cargas"], r["esquemas"], r["datos"], r["observados"], repo_territorio(), servicio_indicadores(), auditoria(), uow(),
-        servicio_parametros(), almacen(), reloj(), servicio_esquemas(), al_recalcular=_al_recalcular(),
+        servicio_parametros(), almacen(), reloj(), servicio_esquemas(), r["saldos"], al_recalcular=_al_recalcular(),
     )
 
 
@@ -131,7 +133,7 @@ def servicio_observados():
 
     r = _repos_cartera()
     return ServicioObservados(r["observados"], servicio_esquemas(), r["datos"], servicio_cargas(), servicio_indicadores(), auditoria(),
-                              uow(), reloj(), al_recalcular=_al_recalcular())
+                              uow(), reloj(), r["saldos"], al_recalcular=_al_recalcular())
 
 
 def servicio_limites():

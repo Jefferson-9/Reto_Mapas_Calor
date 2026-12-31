@@ -5,7 +5,11 @@ export const TIPOS_CARGA = [
   { valor: 'socios', etiqueta: 'Socios' },
   { valor: 'creditos', etiqueta: 'Créditos' },
   { valor: 'pagos', etiqueta: 'Pagos' },
+  { valor: 'ahorros', etiqueta: 'Ahorros' },
+  { valor: 'dpf', etiqueta: 'Depósitos a plazo' },
 ]
+// Saldos por corte: cada carga es la foto completa del período y reemplaza a la anterior
+export const TIPOS_CORTE = ['ahorros', 'dpf']
 export const TIPOS_ESQUEMA = [...TIPOS_CARGA, { valor: 'limites', etiqueta: 'Límites geográficos' }]
 export const etiquetaTipo = (t) => TIPOS_ESQUEMA.find((x) => x.valor === t)?.etiqueta || t
 
@@ -29,6 +33,8 @@ export const EDITABLES = {
   socios: ['codigo_socio', 'cedula', 'nombre', 'agencia_codigo', 'fecha_ingreso', 'latitud', 'longitud', 'rango_ingreso', 'direccion'],
   creditos: ['codigo_credito', 'codigo_socio', 'monto', 'fecha_desembolso', 'plazo_meses', 'estado'],
   pagos: ['codigo_credito', 'periodo', 'valor_pagado', 'valor_pendiente', 'dias_atraso', 'fecha_pago'],
+  ahorros: ['agencia_codigo', 'numero_socio', 'saldo', 'fecha_apertura', 'estado_cuenta', 'producto', 'provincia', 'promedio_semestral', 'fecha_ultimo_movimiento', 'edad'],
+  dpf: ['agencia_codigo', 'numero_socio', 'monto', 'fecha_apertura', 'fecha_vencimiento', 'estado_deposito', 'plazo_meses', 'tasa', 'interes'],
 }
 
 // Etiquetas y tipo de control por campo del esquema inicial (sección 6.3)
@@ -52,6 +58,19 @@ export const CAMPOS_INFO = {
   valor_pendiente: { etiqueta: 'Valor pendiente (USD)', tipo: 'decimal' },
   dias_atraso: { etiqueta: 'Días de atraso', tipo: 'entero' },
   fecha_pago: { etiqueta: 'Fecha de pago', tipo: 'fecha' },
+  numero_socio: { etiqueta: 'Número de socio', sensible: true },
+  saldo: { etiqueta: 'Saldo contable (USD)', tipo: 'decimal' },
+  fecha_apertura: { etiqueta: 'Fecha de apertura', tipo: 'fecha' },
+  estado_cuenta: { etiqueta: 'Estado de la cuenta', ayuda: 'activa o inmovilizada' },
+  producto: { etiqueta: 'Producto' },
+  provincia: { etiqueta: 'Provincia de domicilio' },
+  promedio_semestral: { etiqueta: 'Promedio semestral (USD)', tipo: 'decimal' },
+  fecha_ultimo_movimiento: { etiqueta: 'Último movimiento', tipo: 'fecha' },
+  edad: { etiqueta: 'Edad', tipo: 'entero' },
+  fecha_vencimiento: { etiqueta: 'Fecha de vencimiento', tipo: 'fecha' },
+  estado_deposito: { etiqueta: 'Estado del depósito', ayuda: 'vigente o cancelado' },
+  tasa: { etiqueta: 'Tasa (%)', tipo: 'decimal' },
+  interes: { etiqueta: 'Interés al vencimiento (USD)', tipo: 'decimal' },
 }
 export const etiquetaCampo = (c) => CAMPOS_INFO[c]?.etiqueta || c
 

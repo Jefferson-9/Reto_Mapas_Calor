@@ -20,7 +20,7 @@ class ParametroSistema(models.Model):
     bandas_potencial = models.JSONField(default=bandas_por_defecto)
     # Límites de carga
     max_mb_carga = models.PositiveIntegerField(default=20)
-    max_filas_carga = models.PositiveIntegerField(default=100_000)
+    max_filas_carga = models.PositiveIntegerField(default=200_000)
     tamano_lote = models.PositiveIntegerField(default=500)
     decimales_minimos_coordenada = models.PositiveIntegerField(default=4)
     # Listados y mapa

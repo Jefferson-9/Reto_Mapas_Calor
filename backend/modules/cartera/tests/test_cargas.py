@@ -101,7 +101,7 @@ class TestCargaSocios:
         assert r.status_code == 400 and r.json()["error"]["code"] == codigo
 
     def test_rechaza_extension_tipo_y_periodo(self, api):
-        r = subir(api("admin"), SimpleUploadedFile("x.xlsx", b"a,b\n1,2\n"), tipo="otro", periodo="2026-13")
+        r = subir(api("admin"), SimpleUploadedFile("x.xls", b"a,b\n1,2\n"), tipo="otro", periodo="2026-13")
         campos = {e["campo"] for e in r.json()["error"]["details"]}
         assert r.status_code == 400 and {"tipo", "periodo", "archivo"} <= campos
 
